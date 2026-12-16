@@ -44,6 +44,15 @@ public class OrderAutoShipTask {
 
     @Scheduled(fixedDelay = 60_000, initialDelay = 90_000)
     public void autoShipAndRemind() {
+        try {
+            doAutoShipAndRemind();
+        } catch (Exception e) {
+            // Redis/数据库暂不可用时只记一行告警，不刷整屏堆栈；下一分钟会重试
+            log.warn("自动发货任务本次执行失败，将在下一轮重试: {}", e.getMessage());
+        }
+    }
+
+    private void doAutoShipAndRemind() {
         int minutes = sysConfigService.getInt(SysConfigKey.ORDER_AUTO_SHIP_MINUTES, 0);
         if (minutes <= 0) {
             return;
