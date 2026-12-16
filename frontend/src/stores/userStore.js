@@ -1,12 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { login as loginApi, getProfile, logout as logoutApi } from '@/api/user'
+import { getToken, saveAuth, clearAuth } from '@/utils/auth'
 
 export const useUserStore = defineStore('user', () => {
-  // S11（记档不改造）：token 存 localStorage，存在 XSS 可读风险；改 httpOnly Cookie 需后端登录/登出/刷新链路
-  // 全量改为 Cookie 读写并补 CSRF 防护，收益/成本高，毕设阶段保留现状，由 401 清理 + token 版本化兜底缓解。
-  const token = ref(localStorage.getItem('token') || '')
-  const userInfo = ref(JSON.parse(localStorage.getItem('userInfo') || 'null'))
+  // S11（记档不改造）：token 存本地（localStorage / sessionStorage 二选一，由"保存登录信息"开关决定），存在 XSS 可读风险；
+  // 改 httpOnly Cookie 需后端登录/登出/刷新链路全量改为 Cookie 读写并补 CSRF 防护，毕设阶段保留现状，由 401 清理 + token 版本化兜底缓解。
+  const token = ref(getToken() || '')
+  const userInfo = ref(JSON.parse(localStorage.getItem('userInfo') || sessionStorage.getItem('userInfo') || 'null'))
 
   // 登录弹窗（未登录操作时就地弹窗，不跳路由）：可见状态 + 登录成功后回调
   const loginDialogVisible = ref(false)
@@ -35,8 +36,7 @@ export const useUserStore = defineStore('user', () => {
     const res = await loginApi(data)
     token.value = res.token
     userInfo.value = res.userInfo
-    localStorage.setItem('token', res.token)
-    localStorage.setItem('userInfo', JSON.stringify(res.userInfo))
+    saveAuth(res.token, res.userInfo)
     return res
   }
 
@@ -44,7 +44,8 @@ export const useUserStore = defineStore('user', () => {
     try {
       const res = await getProfile()
       userInfo.value = res
-      localStorage.setItem('userInfo', JSON.stringify(res))
+      const s = getToken() ? localStorage.getItem('token') ? localStorage : sessionStorage : localStorage
+      s.setItem('userInfo', JSON.stringify(res))
     } catch (e) { /* */ }
   }
 
@@ -52,8 +53,7 @@ export const useUserStore = defineStore('user', () => {
     try { await logoutApi() } catch (e) { /* */ }
     token.value = ''
     userInfo.value = null
-    localStorage.removeItem('token')
-    localStorage.removeItem('userInfo')
+    clearAuth()
   }
 
   return { token, userInfo, isLoggedIn, login, fetchProfile, logout,

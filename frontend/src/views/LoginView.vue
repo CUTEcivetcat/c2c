@@ -91,6 +91,7 @@
 import { ref, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
+import { saveAuth } from '@/utils/auth'
 import { sendSms, login } from '@/api/user'
 import { ElMessage } from 'element-plus'
 
@@ -153,8 +154,7 @@ const handleSubmit = async () => {
     const res = await login(data)
     store.token = res.token
     store.userInfo = res.userInfo
-    localStorage.setItem('token', res.token)
-    localStorage.setItem('userInfo', JSON.stringify(res.userInfo))
+    saveAuth(res.token, res.userInfo)
     ElMessage.success(loginType.value === 2 && res.userInfo ? '登录成功（自动注册）' : '登录成功')
     router.push(resolveRedirect())
   } catch (e) { /* handled */ }

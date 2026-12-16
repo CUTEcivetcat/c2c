@@ -6,11 +6,13 @@ import com.c2c.common.enums.ProductStatus;
 import com.c2c.common.exception.BusinessException;
 import com.c2c.common.lock.RedisLock;
 import com.c2c.common.utils.PageUtil;
+import com.c2c.system.constant.SysConfigKey;
 import com.c2c.order.entity.Order;
 import com.c2c.order.delegate.ProductDelegate;
 import com.c2c.order.delegate.UserDelegate;
 import com.c2c.order.mapper.OrderMapper;
 import com.c2c.order.mq.OrderEventPublisher;
+import com.c2c.order.service.LogisticsSimulator;
 import com.c2c.order.service.OrderNoticeService;
 import com.c2c.order.service.OrderService;
 import com.c2c.product.dto.ProductVO;
@@ -53,6 +55,8 @@ public class OrderServiceImpl implements OrderService {
     private final ObjectMapper objectMapper;
     private final OrderNoticeService orderNoticeService;
     private final RedisLock redisLock;
+    private final LogisticsSimulator logisticsSimulator;
+    private final com.c2c.system.service.SysConfigService sysConfigService;
 
     @Override
     @Transactional
@@ -154,6 +158,11 @@ public class OrderServiceImpl implements OrderService {
         if (!order.getBuyerId().equals(userId) && !order.getSellerId().equals(userId)) {
             throw new BusinessException("无权查看该订单");
         }
+        // 已支付未发货且开启自动发货：告知前端系统代发的截止时间
+        int autoShipMinutes = sysConfigService.getInt(SysConfigKey.ORDER_AUTO_SHIP_MINUTES, 0);
+        if (order.getStatus() == 1 && autoShipMinutes > 0 && order.getPaymentTime() != null) {
+            order.setAutoShipAt(order.getPaymentTime().plusMinutes(autoShipMinutes));
+        }
         return order;
     }
 
@@ -221,6 +230,11 @@ public class OrderServiceImpl implements OrderService {
 
             // 【G4 接入点②】支付成功通知）：
             orderNoticeService.notifyOrderEvent(order, "订单已支付，等待卖家发货");
+            // 卖家侧：明确提醒尽快发货（开启自动发货时附带系统代发时限）
+            int autoShipMinutes = sysConfigService.getInt(SysConfigKey.ORDER_AUTO_SHIP_MINUTES, 0);
+            orderNoticeService.notifySeller(order, autoShipMinutes > 0
+                    ? "您有新订单待发货，请在 " + autoShipMinutes + " 分钟内发货，超时系统将自动代为发货"
+                    : "您有新订单待发货，请尽快发货");
 
             eventPublisher.publishOrderPaid(orderId);
             log.info("order paid into escrow: orderId={}, amount={}", orderId, amount);
@@ -238,15 +252,33 @@ public class OrderServiceImpl implements OrderService {
         if (order.getStatus() != 1) {
             throw new BusinessException("当前订单状态不允许发货");
         }
+        // 卖家未填运单：由模拟物流公司自动生成；只填了公司没填单号时补单号（反之亦然）
+        Map<String, String> waybill = logisticsSimulator.createWaybill();
+        if (isBlank(shipCompany)) shipCompany = waybill.get("shipCompany");
+        if (isBlank(shipNo)) shipNo = waybill.get("shipNo");
 
         order.setStatus(2);
+        order.setShipType(0);
         order.setShipCompany(shipCompany);
         order.setShipNo(shipNo);
         order.setShipTime(LocalDateTime.now());
         orderMapper.updateById(order);
         // 【G4 接入点③】发货通知（shipNo 可空，拼接前注意判空）：
         orderNoticeService.notifyOrderEvent(order, "卖家已发货（" + shipCompany + " " + shipNo + "），请注意查收");
-        log.info("order shipped: orderId={}", orderId);
+        log.info("order shipped: orderId={}, shipType=manual", orderId);
+    }
+
+    @Override
+    public List<Map<String, Object>> trace(Long orderId, Long userId) {
+        Order order = getDetail(orderId, userId);
+        if (order.getStatus() < 2) {
+            throw new BusinessException("订单尚未发货，暂无物流轨迹");
+        }
+        return logisticsSimulator.trace(order.getShipTime(), order.getReceiveTime(), order.getShipCompany(), order.getShipNo());
+    }
+
+    private boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
     }
 
     @Override

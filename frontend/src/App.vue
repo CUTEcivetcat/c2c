@@ -13,6 +13,8 @@
       </router-view>
     </main>
     <app-footer v-if="showFooter" />
+    <!-- 手机端底部导航（闲鱼式，独立流程页不显示） -->
+    <mobile-tab-bar v-if="showTabBar" />
     <!-- 回到顶部 -->
     <div v-show="showBackTop" class="back-top" @click="scrollToTop">
       <el-icon :size="22"><Top /></el-icon>
@@ -23,6 +25,10 @@
 
     <!-- 全局登录弹窗（未登录操作就地弹出，蒙版遮罩当前页） -->
     <login-dialog />
+    <!-- 二级列表页快捷抽屉（收藏 / 订单 / 公告等，可展开为整页） -->
+    <quick-drawer />
+    <!-- 全局右侧悬浮工具条（卖 / 消息 / 搜索 / 收藏 / 订单 / 客服 / 更多，桌面端） -->
+    <side-toolbar v-if="showSideToolbar" />
 
     <!-- 活动弹窗（登录后拉取生效中活动，按账号一次性；独立流程页不弹出） -->
     <activity-popup v-if="showGlobalPopup" />
@@ -59,8 +65,11 @@ import { useUserStore } from '@/stores/userStore'
 import { getAnnouncementForce } from '@/api/announcement'
 import AppHeader from './components/layout/AppHeader.vue'
 import AppFooter from './components/layout/AppFooter.vue'
+import MobileTabBar from './components/layout/MobileTabBar.vue'
 import ChatWidget from './components/chat/ChatWidget.vue'
 import LoginDialog from './components/layout/LoginDialog.vue'
+import QuickDrawer from './components/layout/QuickDrawer.vue'
+import SideToolbar from './components/layout/SideToolbar.vue'
 import ActivityPopup from './components/popup/ActivityPopup.vue'
 
 const route = useRoute()
@@ -141,9 +150,14 @@ const showHeader = computed(() => !hideLayoutPages.includes(route.name))
 const showFooter = computed(() => !hideLayoutPages.includes(route.name))
 // 悬浮客服窗：聊天全屏页与消息列表页不重复展示
 const showWidget = computed(() => !hideLayoutPages.includes(route.name))
+// 右侧工具条：聊天全屏页 / 登录等独立页不显示；个人主页自带左侧菜单，也不显示（避免重复入口）
+const showSideToolbar = computed(() => !hideLayoutPages.includes(route.name) && !['Chat', 'Profile'].includes(route.name))
+// 手机端底部导航：仅小屏 + 有头部的页面
+const showTabBar = computed(() => isMobile.value && showHeader.value)
 const mainClass = computed(() => ({
   'has-header': showHeader.value,
-  'chat-page': route.name === 'Chat'
+  'chat-page': route.name === 'Chat',
+  'has-tabbar': showTabBar.value
 }))
 const transitionName = computed(() => 'fade')
 
@@ -178,18 +192,19 @@ onUnmounted(() => {
 .main-content.has-header {
   margin-top: 60px;
 }
+/* 底部导航高度，避免遮挡内容 */
+.main-content.has-tabbar { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .main-content.chat-page {
   margin-top: 0;
   height: 100vh;
   overflow: hidden;
 }
 
-/* 路由过渡动画 */
+/* 路由过渡：仅轻微淡入，不做上下位移 */
 .fade-enter-active, .fade-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.15s ease;
 }
-.fade-enter-from { opacity: 0; transform: translateY(8px); }
-.fade-leave-to { opacity: 0; transform: translateY(-8px); }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
 
 /* 回到顶部 */
 .back-top {

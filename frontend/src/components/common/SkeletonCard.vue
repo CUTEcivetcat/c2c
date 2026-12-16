@@ -19,12 +19,13 @@ defineProps({
 </script>
 
 <style scoped>
-.skeleton-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+/* 与 .product-grid 同密度：auto-fill 210px、间距 12px，方图占位 */
+.skeleton-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
 .skeleton-list { grid-template-columns: 1fr; }
-.sk-card { background: var(--glass-bg-strong); border-radius: 20px; overflow: hidden; border: 1px solid var(--glass-border); }
-.sk-img { height: 200px; background: var(--c2c-bg-soft); }
-.sk-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
-.sk-line { height: 14px; border-radius: 8px; background: var(--c2c-bg-soft); }
+.sk-card { background: #fff; border-radius: 12px; overflow: hidden; }
+.sk-img { aspect-ratio: 1 / 1; background: var(--c2c-bg-soft); }
+.sk-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.sk-line { height: 13px; border-radius: 6px; background: var(--c2c-bg-soft); }
 .sk-animate {
   position: relative; overflow: hidden;
   background: linear-gradient(90deg, #e6e9ee 25%, #d4dae2 37%, #e6e9ee 63%);
@@ -38,6 +39,5 @@ defineProps({
 html.dark .sk-animate {
   background: linear-gradient(90deg, #2a2e36 25%, #22252c 37%, #2a2e36 63%);
 }
-@media (max-width: 768px) { .skeleton-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 480px) { .skeleton-grid { grid-template-columns: 1fr; } }
+@media (max-width: 768px) { .skeleton-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
 </style>

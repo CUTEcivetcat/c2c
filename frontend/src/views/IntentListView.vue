@@ -138,7 +138,7 @@ const close = async (it) => {
 <style scoped>
 .intent-list { display: flex; flex-direction: column; gap: 14px; }
 .intent-card {
-  display: flex; gap: 14px; background: #fff; border: 1px solid var(--c2c-line-soft);
+  display: flex; gap: 14px; background: var(--c2c-surface); border: 1px solid var(--c2c-line-soft);
   border-radius: 16px; padding: 16px; cursor: pointer; transition: all 0.2s;
 }
 .intent-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.06); transform: translateY(-1px); }

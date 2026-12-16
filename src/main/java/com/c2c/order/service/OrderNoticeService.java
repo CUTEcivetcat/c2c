@@ -29,6 +29,14 @@ public class OrderNoticeService {
         sendTo(order.getBuyerId(), order.getSellerId(), order.getProductId(), content); // 卖家收到的
     }
 
+    /** 只通知卖家（发货提醒、系统代发等卖家视角消息） */
+    public void notifySeller(Order order, String eventText) {
+        if (order == null || order.getSellerId() == null || order.getBuyerId() == null) {
+            return;
+        }
+        sendTo(order.getBuyerId(), order.getSellerId(), order.getProductId(), eventText + " #" + order.getOrderNo());
+    }
+
     private void sendTo(Long fromUserId, Long toUserId, Long productId, String content) {
         try {
             Conversation conv = imService.getOrCreateConversation(fromUserId, toUserId, productId);

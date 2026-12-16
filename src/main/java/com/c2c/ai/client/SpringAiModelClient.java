@@ -14,6 +14,7 @@ import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.util.MimeTypeUtils;
 import org.springframework.web.client.RestClient;
@@ -76,9 +77,13 @@ public class SpringAiModelClient {
             OpenAiChatOptions defaults = OpenAiChatOptions.builder()
                     .model(config.model())
                     .build();
+            // 重试收敛：只尝试 1 次（不重试）。连接/读取失败立刻上抛，
+            // 由调用方降级规则引擎并置熔断，避免默认 10 次指数退避把请求拖到分钟级。
+            RetryTemplate noRetry = RetryTemplate.builder().maxAttempts(1).build();
             cachedModel = OpenAiChatModel.builder()
                     .openAiApi(api)
                     .defaultOptions(defaults)
+                    .retryTemplate(noRetry)
                     .build();
             cachedFingerprint = fingerprint;
             log.info("Spring AI 模型客户端已构建：model={}, baseUrl={}", config.model(), config.baseUrl());
@@ -112,24 +117,22 @@ public class SpringAiModelClient {
     }
 
     /**
-     * 纯文本对话：传入消息列表与选项，返回模型文本；未配置/异常返回 null。
+     * 纯文本对话：传入消息列表与选项，返回模型文本；未配置/空回复返回 null。
+     *
+     * <p>调用失败（超时/连接拒绝/模型错误）时向上抛异常，由调用方统一降级并置熔断，
+     * 不在此吞掉异常，避免调用方无法区分"空回复"与"模型不可用"。</p>
      */
     public String chatText(List<Message> messages, OpenAiChatOptions options) {
         OpenAiChatModel model = model();
         if (model == null) {
             return null;
         }
-        try {
-            ChatResponse response = model.call(new Prompt(messages, options));
-            if (response == null || response.getResult() == null) {
-                return null;
-            }
-            String text = response.getResult().getOutput().getText();
-            return StrUtil.isBlank(text) ? null : text.trim();
-        } catch (Exception e) {
-            log.warn("Spring AI 文本对话失败: {}", e.getMessage());
+        ChatResponse response = model.call(new Prompt(messages, options));
+        if (response == null || response.getResult() == null) {
             return null;
         }
+        String text = response.getResult().getOutput().getText();
+        return StrUtil.isBlank(text) ? null : text.trim();
     }
 
     /**

@@ -13,6 +13,7 @@ import ProductCover from './components/common/ProductCover.vue'
 import ErrorPage from './components/common/ErrorPage.vue'
 import SkeletonCard from './components/common/SkeletonCard.vue'
 import LoadingSpinner from './components/common/LoadingSpinner.vue'
+import ProductCard from './components/common/ProductCard.vue'
 import './assets/styles/global.scss'
 // Element Plus 暗色主题变量（html.dark 下激活）
 import 'element-plus/theme-chalk/dark/css-vars.css'
@@ -33,6 +34,8 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
 app.component('PageBackBar', PageBackBar)
 // 全局注册商品图片组件（无图/加载失败显示"暂无图片"占位）
 app.component('ProductCover', ProductCover)
+// 全局注册闲鱼式商品卡片（首页 / 搜索页共用）
+app.component('ProductCard', ProductCard)
 // 全局注册通用组件（错误页 / 骨架屏 / 加载动画）
 app.component('ErrorPage', ErrorPage)
 app.component('SkeletonCard', SkeletonCard)

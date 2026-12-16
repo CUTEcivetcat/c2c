@@ -3,6 +3,7 @@ package com.c2c.product.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.c2c.common.enums.ProductCondition;
@@ -44,6 +45,10 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ProductServiceImpl implements ProductService {
+
+    /** 人气分：浏览量 + 收藏数×3 + 近 7 天发布加 50 分（作者 wzh） */
+    private static final String HOT_SCORE_SQL =
+            "(IFNULL(view_count, 0) + IFNULL(favorite_count, 0) * 3 + IF(created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY), 50, 0))";
 
     private final ProductMapper productMapper;
     private final ProductImageMapper imageMapper;
@@ -265,8 +270,9 @@ public class ProductServiceImpl implements ProductService {
             }
         }
 
-        LambdaQueryWrapper<Product> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Product::getStatus, ProductStatus.ON_SALE.getCode());
+        // 用字符串列名的 Wrapper，便于“人气”按 SQL 表达式排序
+        QueryWrapper<Product> wrapper = new QueryWrapper<>();
+        wrapper.eq("status", ProductStatus.ON_SALE.getCode());
 
         if (StrUtil.isNotBlank(keyword)) {
             wrapper.apply("MATCH(title, description) AGAINST({0})", keyword);
@@ -275,24 +281,24 @@ public class ProductServiceImpl implements ProductService {
             // 查询所有子分类
             List<Long> catIds = getAllChildCategoryIds(categoryId);
             catIds.add(categoryId);
-            wrapper.in(Product::getCategoryId, catIds);
+            wrapper.in("category_id", catIds);
         }
         if (condition != null) {
-            wrapper.eq(Product::getCondition, condition);
+            wrapper.eq("`condition`", condition);
         }
         if (minPrice != null) {
-            wrapper.ge(Product::getPrice, BigDecimal.valueOf(minPrice));
+            wrapper.ge("price", BigDecimal.valueOf(minPrice));
         }
         if (maxPrice != null) {
-            wrapper.le(Product::getPrice, BigDecimal.valueOf(maxPrice));
+            wrapper.le("price", BigDecimal.valueOf(maxPrice));
         }
 
-        // 排序
-        if ("price_asc".equals(sort)) wrapper.orderByAsc(Product::getPrice);
-        else if ("price_desc".equals(sort)) wrapper.orderByDesc(Product::getPrice);
-        else if ("view_count".equals(sort)) wrapper.orderByDesc(Product::getViewCount);
-        else if ("hot".equals(sort)) wrapper.orderByDesc(Product::getViewCount).orderByDesc(Product::getFavoriteCount);
-        else wrapper.orderByDesc(Product::getCreatedAt);
+        // 排序：人气 = 浏览量 + 收藏数×3 + 近 7 天新品加权（让“人气”与“最新发布/最多浏览”有区分度）
+        if ("price_asc".equals(sort)) wrapper.orderByAsc("price");
+        else if ("price_desc".equals(sort)) wrapper.orderByDesc("price");
+        else if ("view_count".equals(sort)) wrapper.orderByDesc("view_count");
+        else if ("hot".equals(sort)) wrapper.orderByDesc(HOT_SCORE_SQL).orderByDesc("id");
+        else wrapper.orderByDesc("created_at");
 
         Page<Product> result = productMapper.selectPage(new Page<>(page, size), wrapper);
 

@@ -27,8 +27,11 @@ public interface OrderService {
     /** 支付订单（模拟支付，并将商品置为已售状态） */
     void pay(Long orderId, Long buyerId);
 
-    /** 卖家发货（填写物流公司与运单号） */
+    /** 卖家发货（填写物流公司与运单号；两者都为空时由模拟物流自动生成） */
     void ship(Long orderId, Long sellerId, String shipCompany, String shipNo);
+
+    /** 模拟物流轨迹（买家或卖家可查） */
+    java.util.List<java.util.Map<String, Object>> trace(Long orderId, Long userId);
 
     /** 买家确认收货（订单自动进入完成状态） */
     void receive(Long orderId, Long buyerId);

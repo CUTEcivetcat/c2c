@@ -78,6 +78,10 @@ public interface ApiPath {
     String ORDER_SELL_LIST = "/order/sell/list";
     String ORDER_PAY = "/order/{id}/pay";
     String ORDER_SHIP = "/order/{id}/ship";
+    /** 模拟物流轨迹（买家或卖家可查） */
+    String ORDER_TRACE = "/order/{id}/trace";
+    /** 随机生成一组模拟运单（快递公司 + 运单号），供卖家手动发货时一键填充 */
+    String ORDER_WAYBILL = "/order/waybill";
     String ORDER_RECEIVE = "/order/{id}/receive";
     String ORDER_CANCEL = "/order/{id}/cancel";
     String ORDER_ADMIN_LIST = "/order/admin/list";

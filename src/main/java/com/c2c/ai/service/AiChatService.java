@@ -44,7 +44,12 @@ public class AiChatService {
     /** 平台助手账号（user.id 固定，data.sql 种子） */
     public static final long ASSISTANT_ID = 90000001L;
 
-    private static final String SYSTEM_PROMPT =
+    /** 模型熔断键：调用失败后置 60s，期间直接走规则引擎，避免反复撞不可用模型 */
+    private static final String MODEL_BREAKER_KEY = "ai:model:breaker";
+    private static final long BREAKER_TTL_SECONDS = 60;
+
+    /** 内置默认系统提示词（sys_config 的 ai.system-prompt 留空时回退到此） */
+    private static final String DEFAULT_SYSTEM_PROMPT =
             "你是「青禾集市」二手交易平台的官方智能助手。规则：\n"
             + "1. 你只能回答本平台相关问题；回答事实性问题优先使用工具返回的数据，禁止编造。\n"
             + "2. 你只能访问当前登录用户本人的订单/余额数据（工具已做权限收敛）。\n"
@@ -84,7 +89,12 @@ public class AiChatService {
                 source = "rule";
             }
         } catch (Exception e) {
-            log.warn("AI 客服生成失败，走规则兜底: {}", e.getMessage());
+            log.warn("AI 客服生成失败，熔断 {}s 并走规则兜底: {}", BREAKER_TTL_SECONDS, e.getMessage());
+            try {
+                redisTemplate.opsForValue().set(MODEL_BREAKER_KEY, "1", BREAKER_TTL_SECONDS, TimeUnit.SECONDS);
+            } catch (Exception ignore) {
+                // 熔断标记写入失败不影响本次规则兜底
+            }
             reply = ruleReply(userId, req.getContent());
             source = "rule";
         }
@@ -123,6 +133,10 @@ public class AiChatService {
 
     private void checkDailyLimit(Long userId) {
         int limit = sysConfigService.getInt(SysConfigKey.AI_ASSISTANT_DAILY_LIMIT, 30);
+        // 0 或负数 = 不限次数，直接放行（不计数）
+        if (limit <= 0) {
+            return;
+        }
         String key = "ai:chat:rate:" + userId + ":" + LocalDate.now();
         Long count = redisTemplate.opsForValue().increment(key);
         if (count != null && count == 1L) {
@@ -152,8 +166,14 @@ public class AiChatService {
         if (!springAiClient.configured()) {
             return null; // 未配置 Key → 规则兜底
         }
+        if (Boolean.TRUE.equals(redisTemplate.hasKey(MODEL_BREAKER_KEY))) {
+            return null; // 熔断期内不再撞模型 → 规则兜底（秒级返回）
+        }
         List<Faq> faqHits = faqSearchService.search(userText, 3);
-        StringBuilder system = new StringBuilder(SYSTEM_PROMPT);
+        String configuredPrompt = sysConfigService.get(SysConfigKey.AI_SYSTEM_PROMPT, "");
+        String basePrompt = cn.hutool.core.util.StrUtil.isBlank(configuredPrompt)
+                ? DEFAULT_SYSTEM_PROMPT : configuredPrompt;
+        StringBuilder system = new StringBuilder(basePrompt);
         if (!faqHits.isEmpty()) {
             system.append("\n\n相关平台规则（可引用）：\n")
                     .append(String.join("\n", faqHits.stream().map(f -> f.getQuestion() + "：" + f.getAnswer()).toList()));
@@ -191,6 +211,6 @@ public class AiChatService {
         String prefix = springAiClient.configured()
                 ? "我还不太理解你的问题～"
                 : "当前为本地规则问答，我还不太理解你的问题～";
-        return prefix + "可以试试问我：\n· 我的订单到哪了\n· 余额还有多少\n· 下单后多久付款\n· 如何退款\n也可以点下方常见问题直接查看。";
+        return prefix + "可以试试问我：\n· 我的订单到哪了\n· 余额还有多少\n· 搜一下 自行车（找商品）\n· 商品12（查商品详情）\n· 下单后多久付款\n· 如何退款\n也可以点下方常见问题直接查看。";
     }
 }

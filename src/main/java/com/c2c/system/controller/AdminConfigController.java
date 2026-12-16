@@ -36,9 +36,9 @@ public class AdminConfigController {
     private final UserMapper userMapper;
     private final AdminLogMapper adminLogMapper;
 
-    /** 允许写空值的 AI 接入键：清空即退回规则引擎模式 */
+    /** 允许写空值的键：AI 接入键清空即退回规则引擎模式；提示词清空即回退内置默认 */
     private static final Set<String> AI_CONNECTION_KEYS =
-            Set.of(SysConfigKey.AI_BASE_URL, SysConfigKey.AI_API_KEY);
+            Set.of(SysConfigKey.AI_BASE_URL, SysConfigKey.AI_API_KEY, SysConfigKey.AI_SYSTEM_PROMPT);
 
     @Operation(summary = "配置列表（总管理员）", description = "返回全部系统运行配置及说明")
     @GetMapping(ApiPath.ADMIN_CONFIG)

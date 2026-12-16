@@ -1,5 +1,6 @@
 <template>
-  <div class="page-back-bar fade-in-up">
+  <!-- 在快捷抽屉中嵌入时不渲染：返回键会触发 router.back() 导致整页退出 -->
+  <div v-if="!embedded" class="page-back-bar fade-in-up">
     <button class="back-btn" type="button" @click="goBack" :aria-label="'返回'">
       <el-icon :size="18"><ArrowLeft /></el-icon>
     </button>
@@ -9,11 +10,13 @@
 </template>
 
 <script setup>
+import { inject } from 'vue'
 import { useRouter } from 'vue-router'
 
 defineProps({
   title: { type: String, default: '' }
 })
+const embedded = inject('c2c-embedded', false)
 
 const router = useRouter()
 const goBack = () => {

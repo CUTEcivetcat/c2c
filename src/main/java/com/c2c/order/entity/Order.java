@@ -78,6 +78,13 @@ public class Order {
     /** 发货时间 */
     private LocalDateTime shipTime;
 
+    /** 发货方式：0/NULL 卖家手动 / 1 系统自动（模拟物流） */
+    private Integer shipType;
+
+    /** 自动发货截止时间（非表字段）：status=1 且开启自动发货时，= 支付时间 + 配置分钟数 */
+    @TableField(exist = false)
+    private LocalDateTime autoShipAt;
+
     /** 收货时间 */
     private LocalDateTime receiveTime;
 

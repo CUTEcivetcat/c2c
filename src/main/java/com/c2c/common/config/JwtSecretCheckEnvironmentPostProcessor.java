@@ -19,7 +19,7 @@ import org.springframework.core.env.ConfigurableEnvironment;
  *
  * <p>与在 main() 里手写校验的区别：本类能读到 yml 默认值与外部 config/ 配置的合并结果，
  * 本地开发（config/application-pro.yml 有本地密钥）无需设环境变量即可启动，
- * 生产（application-prod.yml 默认空）则必须注入 JWT_SECRET，防止弱密钥上线。</p>
+ * 生产（application-pro.yml 默认空）则必须注入 JWT_SECRET，防止弱密钥上线。</p>
  */
 public class JwtSecretCheckEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
 

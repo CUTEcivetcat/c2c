@@ -70,7 +70,7 @@ onMounted(load)
 
 <style scoped>
 .list { display: flex; flex-direction: column; gap: 12px; min-height: 120px; }
-.card { background: #fff; border-radius: 16px; padding: 14px 16px; border: 1px solid var(--c2c-line-soft); }
+.card { background: var(--c2c-surface); border-radius: 16px; padding: 14px 16px; border: 1px solid var(--c2c-line-soft); }
 .head { display: flex; gap: 12px; align-items: center; text-decoration: none; }
 .cover { width: 64px; height: 64px; border-radius: 12px; flex-shrink: 0; }
 .title-box { flex: 1; min-width: 0; }

@@ -44,6 +44,27 @@
         </el-form-item>
       </el-form>
     </el-card>
+
+    <!-- 订单自动发货 -->
+    <el-card style="border-radius:14px;margin-top:20px">
+      <template #header><span style="font-weight:700">订单自动发货（模拟物流）</span></template>
+      <p style="font-size:13px;color:#909399;margin:0 0 16px">
+        买家付款后，卖家超过设定时间仍未发货的，系统会调用模拟物流公司自动生成快递公司与运单号并代为发货；
+        到时间的一半时先给卖家发一次发货提醒。填 0 表示关闭自动发货，只保留手动发货。
+      </p>
+      <el-form label-width="120px" style="max-width:560px">
+        <el-form-item label="自动发货时限">
+          <el-input-number v-model="autoShipMinutes" :min="0" :max="1440" />
+          <span style="margin-left:10px;font-size:12px;color:#b2bec3">单位：分钟，0 = 关闭</span>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" :loading="savingAutoShip" @click="saveAutoShip">保存</el-button>
+          <span style="font-size:12px;color:#b2bec3;margin-left:10px">
+            {{ autoShipMinutes > 0 ? `付款后 ${autoShipMinutes} 分钟未发货即自动发货，${Math.floor(autoShipMinutes / 2)} 分钟时提醒卖家` : '当前：仅手动发货' }}
+          </span>
+        </el-form-item>
+      </el-form>
+    </el-card>
   </div>
 </template>
 
@@ -65,7 +86,23 @@ const KEY = {
   ECHO: 'sys.sms-echo-code',
   LOCK_ENABLED: 'security.admin-login-lock.enabled',
   LOCK_MAX: 'security.admin-login-lock.max-attempts',
-  LOCK_MINUTES: 'security.admin-login-lock.lock-minutes'
+  LOCK_MINUTES: 'security.admin-login-lock.lock-minutes',
+  AUTO_SHIP: 'order.auto-ship-minutes'
+}
+
+const autoShipMinutes = ref(0)
+const savingAutoShip = ref(false)
+
+const saveAutoShip = async () => {
+  savingAutoShip.value = true
+  try {
+    await adminApi.updateConfig({ key: KEY.AUTO_SHIP, value: String(autoShipMinutes.value) })
+    ElMessage.success('自动发货设置已保存并即时生效')
+  } catch {
+    /* 拦截器已统一提示错误 */
+  } finally {
+    savingAutoShip.value = false
+  }
 }
 
 const load = async () => {
@@ -78,6 +115,7 @@ const load = async () => {
     lockEnabled.value = map[KEY.LOCK_ENABLED] !== 'false'
     maxAttempts.value = parseInt(map[KEY.LOCK_MAX] || '5', 10)
     lockMinutes.value = parseInt(map[KEY.LOCK_MINUTES] || '15', 10)
+    autoShipMinutes.value = parseInt(map[KEY.AUTO_SHIP] || '0', 10)
   } finally {
     loading.value = false
   }

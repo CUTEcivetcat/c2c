@@ -134,7 +134,8 @@ public class AiChatAdminService {
                 .eq(Message::getMessageType, 4)
                 .eq(Message::getSenderId, AiChatService.ASSISTANT_ID);
         if (StrUtil.isNotBlank(source)) {
-            w.like(Message::getExtra, "\"source\":\"" + source + "\"");
+            // 列为 JSON 类型时 MySQL 会规范化输出（冒号两侧带空格），用正则匹配而非精确 LIKE
+            w.apply("extra REGEXP {0}", "\"source\"\\\\s*:\\\\s*\"" + source + "\"");
         }
         return w;
     }

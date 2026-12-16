@@ -88,13 +88,26 @@
         <div class="info-row"><span class="info-label">商品</span><span class="info-value">{{ order.productTitle }}</span></div>
         <div class="info-row"><span class="info-label">金额</span><span class="info-value price-highlight">¥{{ order.totalAmount }}</span></div>
         <div class="info-row"><span class="info-label">状态</span><el-tag :class="statusClass" size="large" effect="light">{{ statusMap[order.status] }}</el-tag></div>
-        <div class="info-row" v-if="order.shipCompany"><span class="info-label">快递</span><span class="info-value">{{ order.shipCompany }} · {{ order.shipNo }}</span></div>
+        <div class="info-row" v-if="order.shipCompany"><span class="info-label">快递</span><span class="info-value">{{ order.shipCompany }} · {{ order.shipNo }}<el-tag v-if="order.shipType === 1" size="small" type="info" style="margin-left:8px">系统自动发货</el-tag></span></div>
+        <div class="info-row" v-if="order.status === 1 && order.autoShipAt"><span class="info-label">发货时限</span><span class="info-value" style="font-weight:500;color:var(--c2c-text-muted);font-size:13px">{{ isSeller ? `请在 ${fmtTime(order.autoShipAt)} 前发货，超时系统将自动发货` : `卖家未及时发货时，系统将在 ${fmtTime(order.autoShipAt)} 自动发货` }}</span></div>
+      </div>
+
+      <!-- 物流轨迹（发货后展示） -->
+      <div class="info-card" v-if="order.status >= 2 && trace.length">
+        <div class="section-title">物流跟踪<span style="margin-left:10px;font-size:12px;color:var(--c2c-text-muted);font-weight:400">{{ order.shipCompany }} {{ order.shipNo }}</span></div>
+        <el-timeline style="padding-left:4px;margin-top:8px">
+          <el-timeline-item v-for="(node, i) in trace" :key="i" :timestamp="node.time" placement="top"
+                            :type="i === trace.length - 1 ? 'primary' : ''" :hollow="i !== trace.length - 1">
+            <div style="font-size:14px;font-weight:600;color:var(--c2c-text)">{{ node.status }}</div>
+            <div style="font-size:12px;color:var(--c2c-text-muted);margin-top:2px">{{ node.desc }}</div>
+          </el-timeline-item>
+        </el-timeline>
       </div>
 
       <!-- 操作 -->
       <div class="action-bar">
         <button v-if="order.status===0" class="btn-primary" @click="doPay">确认支付 ¥{{ order.totalAmount }}</button>
-        <button v-if="order.status===1 && isSeller" class="btn-primary" @click="showShip=true">去发货</button>
+        <button v-if="order.status===1 && isSeller" class="btn-primary" @click="openShip">{{ order.autoShipAt ? '去发货（也可等系统自动发货）' : '去发货' }}</button>
         <button v-if="order.status===2 && !isSeller" class="btn-success" @click="doReceive">确认收货</button>
         <button v-if="order.status===4 && !buyerRated" class="btn-outline" @click="$router.push(`/rating/${order.id}`)">去评价</button>
         <button v-if="order.status===0" class="btn-danger-text" @click="doCancel">取消订单</button>
@@ -104,6 +117,10 @@
       <el-dialog v-model="showShip" title="填写发货信息" width="400px" center>
         <el-input v-model="shipCompany" placeholder="快递公司（如：顺丰速运）" size="large" style="margin-bottom:12px" />
         <el-input v-model="shipNo" placeholder="快递单号" size="large" />
+        <div style="display:flex;align-items:center;gap:10px;margin-top:12px">
+          <el-button size="small" plain @click="fillWaybill">🎲 一键生成运单</el-button>
+          <span style="font-size:12px;color:var(--c2c-text-muted)">留空则由模拟物流自动生成</span>
+        </div>
         <template #footer><el-button type="primary" size="large" @click="doShip" style="width:100%;border-radius:12px">确认发货</el-button></template>
       </el-dialog>
     </div>
@@ -114,7 +131,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
-import { getOrderDetail, createOrder, payOrder, shipOrder, receiveOrder, cancelOrder } from '@/api/order'
+import { getOrderDetail, createOrder, payOrder, shipOrder, receiveOrder, cancelOrder, getOrderTrace, genWaybill } from '@/api/order'
 import { getProductDetail } from '@/api/product'
 import { getAddresses } from '@/api/user'
 import { getMyCoupons, calcCoupon } from '@/api/coupon'
@@ -135,6 +152,18 @@ const statusClass = computed(() => ({0:'status-pending',1:'status-paid',2:'statu
 const activeStep = computed(() => order.value?.status === 5 ? -1 : Math.min(order.value?.status || 0, 4))
 const isSeller = computed(() => order.value?.sellerId === store.userInfo?.id)
 const buyerRated = computed(() => !isSeller.value ? order.value?.buyerRated : order.value?.sellerRated)
+
+// 模拟物流轨迹
+const trace = ref([])
+const loadTrace = async () => {
+  if (!order.value || order.value.status < 2) { trace.value = []; return }
+  try { trace.value = (await getOrderTrace(order.value.id)) || [] } catch { trace.value = [] }
+}
+const fmtTime = (t) => t ? String(t).replace('T', ' ').slice(0, 16) : ''
+const openShip = () => { shipCompany.value = ''; shipNo.value = ''; showShip.value = true }
+const fillWaybill = async () => {
+  const w = await genWaybill(); shipCompany.value = w.shipCompany; shipNo.value = w.shipNo
+}
 
 // ==================== 确认下单 ====================
 const checkoutProduct = ref(null)
@@ -195,6 +224,7 @@ onMounted(async () => {
     await initCheckout()
   } else if (route.params.id) {
     order.value = await getOrderDetail(route.params.id)
+    loadTrace()
   } else {
     ElMessage.error('参数错误')
   }
@@ -230,9 +260,9 @@ const submitOrder = async () => {
   }
 }
 
-const doPay = async () => { await payOrder(order.value.id); order.value.status = 1; ElMessage.success('支付成功') }
-const doShip = async () => { await shipOrder(order.value.id, { shipCompany: shipCompany.value, shipNo: shipNo.value }); order.value.status = 2; showShip.value = false; ElMessage.success('发货成功') }
-const doReceive = async () => { await receiveOrder(order.value.id); order.value.status = 4; ElMessage.success('已确认收货') }
+const doShip = async () => { await shipOrder(order.value.id, { shipCompany: shipCompany.value, shipNo: shipNo.value }); order.value = await getOrderDetail(order.value.id); showShip.value = false; ElMessage.success('发货成功'); loadTrace() }
+const doReceive = async () => { await receiveOrder(order.value.id); order.value = await getOrderDetail(order.value.id); ElMessage.success('已确认收货'); loadTrace() }
+const doPay = async () => { await payOrder(order.value.id); order.value = await getOrderDetail(order.value.id); ElMessage.success('支付成功') }
 const doCancel = async () => {
   try { await ElMessageBox.confirm('确定取消订单？', '提示', { confirmButtonText: '确定', cancelButtonText: '返回' }) }
   catch { return }
@@ -242,8 +272,8 @@ const doCancel = async () => {
 
 <style scoped>
 .order-detail { animation: fadeInUp 0.4s ease-out; }
-.steps-card { background: #fff; border-radius: 20px; padding: 28px 32px; border: 1px solid var(--c2c-line-soft); margin-bottom: 20px; }
-.info-card { background: #fff; border-radius: 20px; padding: 24px; border: 1px solid var(--c2c-line-soft); margin-bottom: 20px; }
+.steps-card { background: var(--c2c-surface); border-radius: 20px; padding: 28px 32px; border: 1px solid var(--c2c-line-soft); margin-bottom: 20px; }
+.info-card { background: var(--c2c-surface); border-radius: 20px; padding: 24px; border: 1px solid var(--c2c-line-soft); margin-bottom: 20px; }
 .info-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--c2c-bg); }
 .info-row:last-child { border-bottom: none; }
 .info-label { font-size: 14px; color: var(--c2c-text-muted); }

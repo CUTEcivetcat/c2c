@@ -96,6 +96,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { getCategories, publishProduct, updateProduct, getProductDetail } from '@/api/product'
 import { getAnnouncementPublish } from '@/api/announcement'
 import { intelligentPublish } from '@/api/ai'
+import { getToken } from '@/utils/auth'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
@@ -108,7 +109,7 @@ const images = ref([])
 const existingImages = ref([])
 const uploadFiles = ref([])
 const form = ref({ title:'', description:'', categoryId:null, price:null, originalPrice:null, condition:2, freightType:1, location:'', images:[] })
-const uploadHeaders = { Authorization: `Bearer ${localStorage.getItem('token')}` }
+const uploadHeaders = { Authorization: `Bearer ${getToken()}` }
 
 // ============ AI 智能填写（参赛功能） ============
 const aiLoading = ref(false)
@@ -197,7 +198,7 @@ const submit = async () => {
 <style scoped>
 .publish-layout { display: flex; gap: 20px; align-items: flex-start; }
 .publish-left { flex: 1; min-width: 0; }
-.publish-card { background: #fff; border-radius: 20px; padding: 32px; border: 1px solid var(--c2c-line-soft); }
+.publish-card { background: var(--c2c-surface); border-radius: 20px; padding: 32px; border: 1px solid var(--c2c-line-soft); }
 .upload-tip { font-size: 12px; color: var(--c2c-text-muted); margin-top: 6px; }
 
 /* AI 智能填写 */
@@ -215,7 +216,7 @@ const submit = async () => {
 
 /* 右侧公告面板 */
 .publish-right { width: 280px; flex-shrink: 0; position: sticky; top: 76px; }
-.right-panel { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--c2c-line-soft); }
+.right-panel { background: var(--c2c-surface); border-radius: 16px; padding: 20px; border: 1px solid var(--c2c-line-soft); }
 .panel-title { font-size: 15px; font-weight: 700; color: var(--c2c-text); margin-bottom: 12px; }
 .ann-item { border-bottom: 1px solid #f5f5f5; padding: 8px 0; }
 .ann-item:last-child { border-bottom: none; }
@@ -223,7 +224,7 @@ const submit = async () => {
 .ann-item-title { flex: 1; font-size: 13px; color: var(--c2c-text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ann-item-head .el-icon { font-size: 12px; color: var(--c2c-text-muted); transition: transform 0.2s; }
 .ann-item-head .el-icon.rotated { transform: rotate(180deg); }
-.ann-item-body { margin-top: 8px; font-size: 12px; color: var(--c2c-text-secondary); line-height: 1.8; white-space: pre-wrap; word-break: break-word; background: #fafafa; border-radius: 8px; padding: 10px 12px; max-height: 200px; overflow-y: auto; }
+.ann-item-body { margin-top: 8px; font-size: 12px; color: var(--c2c-text-secondary); line-height: 1.8; white-space: pre-wrap; word-break: break-word; background: var(--c2c-bg-soft); border-radius: 8px; padding: 10px 12px; max-height: 200px; overflow-y: auto; }
 .panel-more { display: block; margin-top: 10px; font-size: 12px; color: var(--c2c-primary); text-align: center; text-decoration: none; }
 .panel-more:hover { text-decoration: underline; }
 

@@ -152,7 +152,58 @@ public class AiChatToolExecutor {
         if (text.contains("公告")) {
             return listAnnouncements();
         }
+        if (text.contains("商品") || text.contains("搜一下") || text.contains("搜索")) {
+            return productFromText(text);
+        }
         return null;
+    }
+
+    /** 商品ID：跟随在"商品"/"ID"/"#"之后的数字，或 /product/{id} 链接形式 */
+    private static final Pattern PRODUCT_ID_PATTERN =
+            Pattern.compile("(?:商品|ID|id|#|＃)\\s*(\\d{1,10})|/product/(\\d{1,10})");
+
+    /** 规则引擎：商品查询。带ID查详情，否则用剩余文字作关键词模糊搜在售商品标题 */
+    private String productFromText(String text) {
+        Matcher m = PRODUCT_ID_PATTERN.matcher(text);
+        if (m.find()) {
+            String id = m.group(1) != null ? m.group(1) : m.group(2);
+            return queryProduct(Long.valueOf(id), null);
+        }
+        String keyword = text.replaceAll("(帮|我|查|找|搜|搜一下|搜索|一下|有|没有|吗|呢|的|商品|东西|物品)", "")
+                .replaceAll("[\\s,，。？?！!]+", "").trim();
+        if (keyword.isEmpty()) {
+            return "请告诉我商品名称（例如\"搜一下 自行车\"）或商品ID（例如\"商品12\"）。";
+        }
+        return searchProducts(keyword);
+    }
+
+    /**
+     * 按关键词搜索在售商品，最多5条。
+     * 先走全文索引（ngram，按 2 字切词），无命中再退回 LIKE（单字关键词短于 ngram_token_size 时全文索引查不到）。
+     */
+    private String searchProducts(String keyword) {
+        List<Product> list = productMapper.selectList(new LambdaQueryWrapper<Product>()
+                .eq(Product::getStatus, 1)
+                .apply("MATCH(title, description) AGAINST({0} IN BOOLEAN MODE)", "\"" + keyword.replace("\\", "").replace("\"", "") + "\"")
+                .orderByDesc(Product::getCreatedAt)
+                .last("LIMIT 5"));
+        if (list.isEmpty()) {
+            list = productMapper.selectList(new LambdaQueryWrapper<Product>()
+                    .eq(Product::getStatus, 1)
+                    .like(Product::getTitle, keyword)
+                    .orderByDesc(Product::getCreatedAt)
+                    .last("LIMIT 5"));
+        }
+        if (list.isEmpty()) {
+            return "没有找到与\"" + keyword + "\"相关的在售商品，换个关键词试试～";
+        }
+        StringBuilder sb = new StringBuilder("找到 " + list.size() + " 个在售商品：");
+        for (Product p : list) {
+            sb.append("\n· 《").append(p.getTitle()).append("》 ¥").append(p.getPrice())
+              .append("，商品ID ").append(p.getId()).append("，链接：/product/").append(p.getId());
+        }
+        sb.append("\n想看详情可以发\"商品+ID\"，例如：商品").append(list.get(0).getId());
+        return sb.toString();
     }
 
     private String queryOrder(String orderNo, Long userId) {

@@ -87,7 +87,7 @@ const contact = async () => {
 
 <style scoped>
 .user-card {
-  background: #fff; border: 1px solid var(--c2c-line-soft); border-radius: 20px;
+  background: var(--c2c-surface); border: 1px solid var(--c2c-line-soft); border-radius: 20px;
   padding: 28px 24px; display: flex; align-items: flex-start; gap: 18px;
   margin-bottom: 24px; flex-wrap: wrap;
 }
@@ -106,7 +106,7 @@ const contact = async () => {
 .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,107,53,0.3); }
 .btn-outline {
   padding: 10px 22px; border: 2px solid var(--c2c-primary); border-radius: 12px; cursor: pointer;
-  background: #fff; color: var(--c2c-primary); font-size: 14px; font-weight: 600;
+  background: var(--c2c-surface); color: var(--c2c-primary); font-size: 14px; font-weight: 600;
   text-decoration: none; display: inline-block; transition: all 0.25s;
 }
 .btn-outline:hover { background: #fff5f0; }
@@ -120,7 +120,7 @@ const contact = async () => {
   gap: 14px;
 }
 .product-card {
-  background: #fff; border: 1px solid var(--c2c-line-soft); border-radius: 14px; overflow: hidden;
+  background: var(--c2c-surface); border: 1px solid var(--c2c-line-soft); border-radius: 14px; overflow: hidden;
   cursor: pointer; transition: all 0.25s;
 }
 .product-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }

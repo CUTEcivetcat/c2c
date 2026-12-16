@@ -9,30 +9,23 @@
         </div>
       </div>
       <nav class="sidebar-nav">
+        <!-- 分组小标题：展开态显示；收起态只留一条细分隔线 -->
+        <div class="nav-group-title" v-show="!collapsed">概览</div>
         <el-tooltip :content="'数据大屏'" placement="right" :disabled="!collapsed">
         <router-link v-if="hasPerm('dashboard')" to="/dashboard" class="nav-item"><el-icon><DataAnalysis /></el-icon><span v-show="!collapsed">数据大屏</span></router-link>
         </el-tooltip>
+
+        <div class="nav-group-title" v-show="!collapsed">用户与权限</div>
+        <div class="nav-divider" v-show="collapsed"></div>
         <el-tooltip :content="'用户管理'" placement="right" :disabled="!collapsed">
         <router-link v-if="hasPerm('users')" to="/users" class="nav-item"><el-icon><User /></el-icon><span v-show="!collapsed">用户管理</span></router-link>
         </el-tooltip>
         <el-tooltip :content="'权限管理'" placement="right" :disabled="!collapsed">
         <router-link v-if="isTop" to="/permissions" class="nav-item"><el-icon><Lock /></el-icon><span v-show="!collapsed">权限管理</span></router-link>
         </el-tooltip>
-        <el-tooltip :content="'系统设置'" placement="right" :disabled="!collapsed">
-        <router-link v-if="isTop" to="/config" class="nav-item"><el-icon><Setting /></el-icon><span v-show="!collapsed">系统设置</span></router-link>
-        </el-tooltip>
-        <el-tooltip :content="'AI 接入配置'" placement="right" :disabled="!collapsed">
-        <router-link v-if="isTop" to="/ai-config" class="nav-item"><el-icon><Cpu /></el-icon><span v-show="!collapsed">AI 接入</span></router-link>
-        </el-tooltip>
-        <el-tooltip :content="'安全设置'" placement="right" :disabled="!collapsed">
-        <router-link to="/security" class="nav-item"><el-icon><Key /></el-icon><span v-show="!collapsed">安全设置</span></router-link>
-        </el-tooltip>
-        <el-tooltip :content="'审核管理'" placement="right" :disabled="!collapsed">
-        <router-link v-if="hasPerm('review')" to="/review" class="nav-item"><el-icon><Checked /></el-icon><span v-show="!collapsed">审核管理</span></router-link>
-        </el-tooltip>
-        <el-tooltip :content="'建议反馈'" placement="right" :disabled="!collapsed">
-        <router-link v-if="hasPerm('review')" to="/suggestion" class="nav-item"><el-icon><ChatLineRound /></el-icon><span v-show="!collapsed">建议反馈</span></router-link>
-        </el-tooltip>
+
+        <div class="nav-group-title" v-show="!collapsed">交易</div>
+        <div class="nav-divider" v-show="collapsed"></div>
         <el-tooltip :content="'商品管理'" placement="right" :disabled="!collapsed">
         <router-link v-if="hasPerm('products')" to="/products" class="nav-item"><el-icon><Goods /></el-icon><span v-show="!collapsed">商品管理</span></router-link>
         </el-tooltip>
@@ -42,17 +35,35 @@
         <el-tooltip :content="'订单管理'" placement="right" :disabled="!collapsed">
         <router-link v-if="hasPerm('orders')" to="/orders" class="nav-item"><el-icon><Document /></el-icon><span v-show="!collapsed">订单管理</span></router-link>
         </el-tooltip>
-        <el-tooltip :content="'轮播图管理'" placement="right" :disabled="!collapsed">
-        <router-link v-if="hasPerm('banner')" to="/banner" class="nav-item"><el-icon><Picture /></el-icon><span v-show="!collapsed">轮播图管理</span></router-link>
-        </el-tooltip>
         <el-tooltip :content="'优惠券管理'" placement="right" :disabled="!collapsed">
         <router-link v-if="hasPerm('coupon')" to="/coupon" class="nav-item"><el-icon><Ticket /></el-icon><span v-show="!collapsed">优惠券管理</span></router-link>
+        </el-tooltip>
+
+        <div class="nav-group-title" v-show="!collapsed">内容与审核</div>
+        <div class="nav-divider" v-show="collapsed"></div>
+        <el-tooltip :content="'审核管理'" placement="right" :disabled="!collapsed">
+        <router-link v-if="hasPerm('review')" to="/review" class="nav-item"><el-icon><Checked /></el-icon><span v-show="!collapsed">审核管理</span></router-link>
+        </el-tooltip>
+        <el-tooltip :content="'建议反馈'" placement="right" :disabled="!collapsed">
+        <router-link v-if="hasPerm('review')" to="/suggestion" class="nav-item"><el-icon><ChatLineRound /></el-icon><span v-show="!collapsed">建议反馈</span></router-link>
         </el-tooltip>
         <el-tooltip :content="'公告管理'" placement="right" :disabled="!collapsed">
         <router-link v-if="hasPerm('announcement')" to="/announcement" class="nav-item"><el-icon><Bell /></el-icon><span v-show="!collapsed">公告管理</span></router-link>
         </el-tooltip>
         <el-tooltip :content="'活动弹窗'" placement="right" :disabled="!collapsed">
-        <router-link v-if="hasPerm('announcement')" to="/popup" class="nav-item"><el-icon><Megaphone /></el-icon><span v-show="!collapsed">活动弹窗</span></router-link>
+        <router-link v-if="hasPerm('announcement')" to="/popup" class="nav-item"><el-icon><Promotion /></el-icon><span v-show="!collapsed">活动弹窗</span></router-link>
+        </el-tooltip>
+
+        <div class="nav-group-title" v-show="!collapsed">系统与 AI</div>
+        <div class="nav-divider" v-show="collapsed"></div>
+        <el-tooltip :content="'系统设置'" placement="right" :disabled="!collapsed">
+        <router-link v-if="isTop" to="/config" class="nav-item"><el-icon><Setting /></el-icon><span v-show="!collapsed">系统设置</span></router-link>
+        </el-tooltip>
+        <el-tooltip :content="'安全设置'" placement="right" :disabled="!collapsed">
+        <router-link to="/security" class="nav-item"><el-icon><Key /></el-icon><span v-show="!collapsed">安全设置</span></router-link>
+        </el-tooltip>
+        <el-tooltip :content="'AI 接入配置'" placement="right" :disabled="!collapsed">
+        <router-link v-if="isTop" to="/ai-config" class="nav-item"><el-icon><Cpu /></el-icon><span v-show="!collapsed">AI 接入</span></router-link>
         </el-tooltip>
         <el-tooltip :content="'FAQ 知识库'" placement="right" :disabled="!collapsed">
         <router-link v-if="hasPerm('ai')" to="/faq" class="nav-item"><el-icon><QuestionFilled /></el-icon><span v-show="!collapsed">FAQ 知识库</span></router-link>
@@ -114,17 +125,23 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
 .admin-layout{display:flex;min-height:100vh}
 .admin-sidebar{width:220px;background:linear-gradient(180deg,#1a1a2e,#16213e);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:width 0.25s cubic-bezier(0.4,0,0.2,1)}
 .admin-sidebar.collapsed{width:60px}
-.sidebar-brand{display:flex;align-items:center;gap:10px;padding:20px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:20px;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0}
 .brand-icon{font-size:24px;flex-shrink:0}
 .brand-text{display:flex;flex-direction:column;line-height:1.2;overflow:hidden}
 .brand-text strong{font-size:17px;letter-spacing:1px;white-space:nowrap}
 .brand-text small{font-size:11px;color:rgba(255,255,255,0.5);margin-top:2px;white-space:nowrap}
-.sidebar-nav{flex:1;padding:12px 0;overflow:hidden}
+/* 菜单区可滚动：窗口高度不够时菜单内部滚动，底部收起按钮与管理员卡片始终可见 */
+.sidebar-nav{flex:1;min-height:0;padding:12px 0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.18) transparent}
+.sidebar-nav::-webkit-scrollbar{width:4px}
+.sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.18);border-radius:2px}
+/* 分组小标题（展开态）与细分隔线（收起态） */
+.nav-group-title{padding:14px 20px 6px;font-size:11px;letter-spacing:1px;color:rgba(255,255,255,0.35);white-space:nowrap}
+.nav-divider{height:1px;margin:8px 14px;background:rgba(255,255,255,0.08)}
 .nav-item{display:flex;align-items:center;gap:10px;padding:12px 20px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:14px;transition:all 0.2s;border-left:3px solid transparent;white-space:nowrap}
 .admin-sidebar.collapsed .nav-item{padding:14px 0;justify-content:center;border-left:none}
 .nav-item:hover{color:#fff;background:rgba(255,255,255,0.06)}
 .nav-item.router-link-active{color:#fff;background:rgba(255,255,255,0.1);border-left-color:#ff6b35}
-.sidebar-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,0.08);position:relative}
+.sidebar-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,0.08);position:relative;flex-shrink:0;background:inherit}
 .admin-sidebar.collapsed .sidebar-footer{padding:14px 8px}
 .admin-user{display:flex;align-items:center;gap:10px;padding:6px 4px 12px}
 .admin-sidebar.collapsed .admin-user{justify-content:center;padding:6px 0 12px}
@@ -138,7 +155,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
 
 /* 收起按钮容器（居中） */
 .sidebar-collapse {
-  display: flex; justify-content: center; padding: 8px 0;
+  display: flex; justify-content: center; padding: 8px 0; flex-shrink: 0;
   border-top: 1px solid rgba(255,255,255,0.06);
 }
 

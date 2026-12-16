@@ -1,31 +1,27 @@
 <template>
-  <div class="page-container">
-    <!-- 分类导航 -->
-    <div class="category-bar">
+  <div class="page-container home-page">
+    <div class="home-layout">
+    <!-- 左侧分类栏（闲鱼式：桌面端竖排在左；手机端横向滚动置顶） -->
+    <aside class="home-side">
+      <button :class="['cat-side-item', { active: selectedCat === null }]" @click="selectCat(null)">
+        <span class="cat-side-name">全部</span>
+        <span class="cat-side-label">全部</span>
+      </button>
       <button
         v-for="cat in categories"
         :key="cat.id"
-        :class="['cat-chip', { active: selectedCat === cat.id }]"
-        @click="selectedCat = selectedCat === cat.id ? null : cat.id; page=1; loadProducts()"
+        :class="['cat-side-item', { active: selectedCat === cat.id }]"
+        @click="selectCat(selectedCat === cat.id ? null : cat.id)"
       >
-        <img v-if="catIcon(cat.name)" :src="catIcon(cat.name)" class="cat-icon-img" alt="" />
-        <span>{{ cat.name }}</span>
+        <span class="cat-side-name">{{ cat.name }}</span>
+        <span class="cat-side-label">{{ cat.name }}</span>
       </button>
-    </div>
+    </aside>
 
-    <!-- 首页轮播图（运营位） -->
-    <div class="home-banner" v-if="banners.length">
-      <el-carousel height="200px" :interval="4000" arrow="hover">
-        <el-carousel-item v-for="b in banners" :key="b.id">
-          <div class="banner-slide" @click="goBanner(b)">
-            <img :src="b.imageUrl" alt="" class="banner-img" />
-          </div>
-        </el-carousel-item>
-      </el-carousel>
-    </div>
+    <div class="home-main">
 
-    <!-- Banner 横幅 + 公告轮播 -->
-    <div class="hero-banner fade-in-up" v-if="!selectedCat && products.length > 0">
+    <!-- 品牌横幅 + 公告轮播（仅全部商品时显示） -->
+    <div class="hero-banner" v-if="!selectedCat && products.length > 0">
       <div class="hero-content">
         <h1>发现好物，分享闲置</h1>
         <p>每个人都可以在这里买卖二手，让闲置流转起来</p>
@@ -74,54 +70,20 @@
       <router-link v-if="store.isLoggedIn()" to="/coupon/my" class="banner-more">我的券 ›</router-link>
     </div>
 
-    <!-- 排序 -->
-    <div class="toolbar" v-if="products.length > 0">
-      <span class="result-count">共 <strong>{{ total }}</strong> 件商品</span>
-      <div class="sort-tabs">
-        <button :class="{ active: sort === 'created_at' }" @click="sort='created_at';loadProducts()">最新</button>
-        <button :class="{ active: sort === 'hot' }" @click="sort='hot';loadProducts()">🔥 人气</button>
-        <button :class="{ active: sort === 'view_count' }" @click="sort='view_count';loadProducts()">最热</button>
-        <button :class="{ active: sort === 'price_asc' }" @click="sort='price_asc';loadProducts()">价格↑</button>
-        <button :class="{ active: sort === 'price_desc' }" @click="sort='price_desc';loadProducts()">价格↓</button>
+    <!-- 信息流标签栏（闲鱼式：左侧文字标签 + 橙色下划线，右侧计数） -->
+    <div class="feed-bar" v-if="products.length > 0">
+      <div class="feed-tabs" role="tablist">
+        <button v-for="t in feedTabs" :key="t.key" role="tab" :aria-selected="sort === t.key"
+          :class="['feed-tab', { active: sort === t.key }]" @click="sort = t.key; page = 1; loadProducts()">
+          {{ t.label }}
+        </button>
       </div>
+      <span class="feed-count">共 <strong>{{ total }}</strong> 件</span>
     </div>
 
-    <!-- 商品网格 -->
+    <!-- 商品瀑布（高密度白卡） -->
     <div class="product-grid" v-if="products.length > 0">
-      <article
-        v-for="(p, idx) in products"
-        :key="p.id"
-        class="product-card-new fade-in-up"
-        :style="{ animationDelay: idx * 0.04 + 's' }"
-        @click="$router.push(`/product/${p.id}`)"
-      >
-        <div class="card-img-wrap">
-          <product-cover :src="p.images?.[0]?.thumbUrl || p.images?.[0]?.url" :title="p.title" class="card-img" />
-          <span class="condition-badge">{{ conditionMap[p.condition] || '' }}</span>
-          <button class="favorite-btn-mini" @click.stop="toggleFav(p)" v-if="store.isLoggedIn()">
-            <el-icon :size="16" :style="{ color: p._fav ? 'var(--c2c-primary)' : 'var(--c2c-text-muted)' }">
-              <StarFilled v-if="p._fav" /><Star v-else />
-            </el-icon>
-          </button>
-        </div>
-        <div class="card-body">
-          <h3 class="card-title">{{ p.title }}</h3>
-          <p class="card-desc" v-if="p.description">{{ p.description.slice(0, 40) }}{{ p.description.length > 40 ? '...' : '' }}</p>
-          <div class="card-footer">
-            <div class="card-price">
-              <span class="price-val">{{ p.price }}</span>
-              <span class="price-yuan">元</span>
-              <span class="price-orig" v-if="p.originalPrice && p.originalPrice > p.price">¥{{ p.originalPrice }}</span>
-            </div>
-            <span class="card-views">{{ p.viewCount }} 人看过</span>
-          </div>
-          <div class="card-seller">
-            <el-avatar :size="20" style="background:var(--c2c-primary);font-size:10px">{{ p.sellerName?.charAt(0) || '?' }}</el-avatar>
-            <span>{{ p.sellerName || '匿名' }}</span>
-            <span class="seller-loc" v-if="p.location">{{ p.location }}</span>
-          </div>
-        </div>
-      </article>
+      <product-card v-for="p in products" :key="p.id" :product="p" :condition-map="conditionMap" />
     </div>
 
     <!-- 空状态 -->
@@ -134,7 +96,7 @@
       </router-link>
     </div>
 
-    <!-- 加载骨架（uiverse 风格 shimmer 动画） -->
+    <!-- 加载骨架 -->
     <skeleton-card v-if="loading" :count="8" />
 
     <!-- 分页 -->
@@ -144,34 +106,23 @@
         :page-size="20" v-model:current-page="page" @change="loadProducts"
       />
     </div>
+    </div>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
 import { useCouponStore } from '@/stores/couponStore'
 import { getCategories, searchProducts } from '@/api/product'
-import { addFavorite, removeFavorite } from '@/api/favorite'
 import { getAnnouncementLatest } from '@/api/announcement'
-import { getBanners } from '@/api/banner'
 import { claimCoupon } from '@/api/coupon'
 import { COUPON_TYPE_BALANCE, couponFaceText, couponThresholdText, couponCategoryText, balanceArrivedNotify } from '@/utils/coupon'
 import { ElMessage } from 'element-plus'
 
 const store = useUserStore()
 const couponStore = useCouponStore()
-const router = useRouter()
-// 本地分类图标（后端 iconUrl 未配置时兜底，与小程序同一套风格）
-const CAT_ICONS = {
-  书籍: '/images/category/book.jpg', 数码: '/images/category/digital.jpg',
-  手机: '/images/category/phone.jpg', 日用: '/images/category/daily.jpg',
-  教材: '/images/category/textbook.jpg', 英语: '/images/category/english.jpg',
-  笔记本电脑: '/images/category/laptop.jpg', 苹果手机: '/images/category/apple-phone.jpg',
-  宿舍用品: '/images/category/dorm.jpg'
-}
-const catIcon = (name) => CAT_ICONS[name] || ''
 const categories = ref([])
 const selectedCat = ref(null)
 const products = ref([])
@@ -180,13 +131,19 @@ const total = ref(0)
 const sort = ref('created_at')
 const loading = ref(false)
 const announcements = ref([])
-const banners = ref([])
 // 首页券活动栏：已持有未用券 + 可领券（登录后拉取，无券不展示）
 const ownedCoupons = ref([])
 const claimableCoupons = ref([])
 const claiming = ref(null)
 const bannerCoupons = computed(() => [...ownedCoupons.value, ...claimableCoupons.value].slice(0, 4))
 const conditionMap = { 1: '全新', 2: '几乎全新', 3: '轻微使用', 4: '明显使用' }
+// 信息流标签：与后端 sort 参数一一对应
+const feedTabs = [
+  { key: 'created_at', label: '最新发布' },
+  { key: 'hot', label: '人气' },
+  { key: 'price_asc', label: '价格从低到高' },
+  { key: 'price_desc', label: '价格从高到低' }
+]
 
 const annType = (a) => ({ 1: '公告', 2: '平台公约', 3: '通知' }[a?.type] || '公告')
 // 参与滚动的公告（scroll=1 或未设置），默认滚动显示
@@ -201,18 +158,16 @@ const loadProducts = async () => {
       size: 20,
       sort: sort.value
     })
-    products.value = (res.records || []).map(p => ({ ...p, _fav: false }))
+    products.value = res.records || []
     total.value = res.total || 0
   } catch (e) { products.value = [] }
   loading.value = false
 }
 
-const toggleFav = async (p) => {
-  if (!store.isLoggedIn()) return
-  try {
-    if (p._fav) { await removeFavorite(p.id); p._fav = false }
-    else { await addFavorite(p.id); p._fav = true }
-  } catch (e) { /* */ }
+const selectCat = (id) => {
+  selectedCat.value = id
+  page.value = 1
+  loadProducts()
 }
 
 // 券活动栏：我的未用券优先，其次可领未领券；首页不按分类过滤；游客也可看可领券；失败内部消化
@@ -251,81 +206,78 @@ const claimOne = async (c) => {
 
 onMounted(() => {
   // 首页各模块并行加载、互不阻塞：任一接口慢/失败不影响其他区域渲染
-  // （修复：登录后弹公告期间页面空白 = 原串行 await 分类接口被阻塞，整页等待）
   getCategories().then(r => { categories.value = r || []; couponStore.hydrateCategoryTree(r) }).catch(() => { categories.value = [] })
   loadProducts()
-  // 加载最新公告（hero 右侧轮播）
-  getAnnouncementLatest(6).then(r => {
-    announcements.value = r || []
-  }).catch(() => {})
-  // 加载轮播图
-  getBanners().then(r => { banners.value = r || [] }).catch(() => {})
-  // 加载券活动栏（登录后）
+  getAnnouncementLatest(6).then(r => { announcements.value = r || [] }).catch(() => {})
   loadCouponBanner()
 })
 
-const goBanner = (b) => { if (b.linkUrl) window.open(b.linkUrl, '_blank') }
 </script>
 
 <style scoped>
-/* 分类导航 */
-.category-bar {
-  display: flex; flex-wrap: wrap; gap: 8px;
-  margin-bottom: 24px; padding-bottom: 20px;
-  border-bottom: 1px solid var(--c2c-line-soft);
+/* 左侧分类栏：浅底、贴左缘、垂直居中，直接显示分类名；悬浮时右侧弹出完整名称 */
+.home-layout { display: block; }
+.home-side {
+  position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 800;
+  width: 72px; background: #fff; border: 1px solid var(--c2c-line-soft); border-left: none;
+  border-radius: 0 14px 14px 0; padding: 8px 0; display: flex; flex-direction: column; gap: 2px;
+  box-shadow: 2px 2px 12px rgba(31, 38, 51, 0.06); overflow: visible;
 }
-.cat-chip {
-  padding: 8px 18px; border-radius: 22px;
-  border: 1px solid var(--c2c-line-soft); background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-  font-size: 13px; font-weight: 500; color: var(--c2c-text-secondary);
-  cursor: pointer; transition: all 0.25s;
-  display: flex; align-items: center; gap: 6px;
-  white-space: nowrap;
+html.dark .home-side { background: var(--c2c-surface); }
+/* 内容区铺满视口：左侧贴着分类栏、右侧避开悬浮工具条，避免两侧出现大片空白 */
+.home-page { max-width: none; padding-left: 96px; padding-right: 104px; }
+.cat-side-item {
+  position: relative; width: 100%; display: flex; align-items: center; justify-content: center;
+  padding: 10px 4px; border: none; border-radius: 0; background: transparent;
+  cursor: pointer; transition: background 0.15s; color: var(--c2c-text-secondary);
 }
-.cat-chip:hover { border-color: var(--c2c-primary); color: var(--c2c-primary); background: #fff8f5; }
-.cat-chip.active { background: var(--c2c-primary); color: #fff; border-color: var(--c2c-primary); box-shadow: 0 4px 14px rgba(255,107,53,0.28); }
-.cat-icon-img { width: 20px; height: 20px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+.cat-side-item:hover { background: var(--c2c-bg-soft); color: var(--c2c-text-primary); }
+.cat-side-item.active { background: #fbede7; color: var(--c2c-primary); font-weight: 600; }
+.cat-side-item.active::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c2c-primary); }
+.cat-side-name { font-size: 13px; line-height: 1.35; text-align: center; word-break: break-all; max-width: 2em; }
+/* 悬浮时在右侧弹出完整名称（带小箭头） */
+.cat-side-label {
+  position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%) translateX(-4px);
+  padding: 7px 12px; border-radius: 6px; background: rgba(31, 38, 51, 0.92); color: #fff;
+  font-size: 13px; font-weight: 400; white-space: nowrap; pointer-events: none; opacity: 0;
+  transition: opacity 0.15s, transform 0.15s; z-index: 5; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.cat-side-label::before { content: ''; position: absolute; left: -5px; top: 50%; transform: translateY(-50%); border: 5px solid transparent; border-right-color: rgba(31, 38, 51, 0.92); border-left: none; }
+.cat-side-item:hover .cat-side-label { opacity: 1; transform: translateY(-50%) translateX(0); }
+.cat-side-item.active .cat-side-label { background: var(--c2c-primary); }
+.cat-side-item.active .cat-side-label::before { border-right-color: var(--c2c-primary); }
+.home-main { min-width: 0; }
 
-/* 首页轮播图 */
-.home-banner { margin-bottom: 16px; border-radius: 14px; overflow: hidden; }
-.banner-slide { position: relative; height: 100%; cursor: pointer; }
-.banner-img { width: 100%; height: 100%; object-fit: cover; }
-
-/* Banner + 公告轮播 */
+/* 品牌横幅 + 公告轮播（平铺白卡） */
 .hero-banner {
-  display: flex; align-items: center; gap: 32px;
-  background: linear-gradient(135deg, rgba(255,245,240,0.9) 0%, rgba(255,232,224,0.7) 50%, rgba(255,255,255,0.72) 100%);
-  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-  border-radius: 22px; padding: 40px 48px; margin-bottom: 28px;
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  display: flex; align-items: center; gap: 28px;
+  background: linear-gradient(135deg, #faf5f1 0%, #ffffff 70%);
+  border-radius: 14px; padding: 28px 32px; margin-bottom: 12px;
+  border: 1px solid var(--c2c-line-soft);
 }
 .hero-content { flex: 1; min-width: 0; }
-.hero-content h1 { font-size: 28px; font-weight: 800; color: var(--c2c-text); margin-bottom: 8px; }
-.hero-content p { font-size: 15px; color: var(--c2c-text-secondary); margin-bottom: 20px; }
+.hero-content h1 { font-size: 26px; font-weight: 800; color: var(--c2c-text); margin-bottom: 6px; }
+.hero-content p { font-size: 14px; color: var(--c2c-text-secondary); margin-bottom: 16px; }
 .hero-btn {
   display: inline-flex; align-items: center; gap: 6px;
-  background: var(--c2c-primary); color: #fff; padding: 12px 28px;
-  border-radius: 28px; font-size: 15px; font-weight: 600;
-  text-decoration: none; transition: all 0.25s;
+  background: var(--c2c-primary); color: #fff; padding: 10px 24px;
+  border-radius: 22px; font-size: 14px; font-weight: 600;
+  text-decoration: none; transition: background 0.15s;
 }
-.hero-btn:hover { background: var(--c2c-primary-dark); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,107,53,0.35); }
+.hero-btn:hover { background: var(--c2c-primary-dark); color: #fff; }
 
 /* hero 右侧公告轮播 */
 .hero-announce {
-  flex: 1.7; min-width: 0; background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border); border-radius: 18px; padding: 16px 22px;
-  box-shadow: var(--shadow-sm);
+  flex: 1.6; min-width: 0; background: var(--c2c-bg);
+  border-radius: 12px; padding: 12px 18px;
 }
-.ha-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.ha-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .ha-title-label { font-size: 13px; font-weight: 700; color: var(--c2c-text); }
 .ha-more { font-size: 12px; color: var(--c2c-primary); text-decoration: none; font-weight: 600; }
 .ha-slide { display: flex; align-items: center; gap: 10px; height: 100%; cursor: pointer; }
 .ha-label {
   flex-shrink: 0; font-size: 11px; color: var(--c2c-primary-dark); font-weight: 700;
-  background: #ffe8dc; padding: 2px 10px; border-radius: 8px;
+  background: #f7e9e1; padding: 2px 10px; border-radius: 6px;
 }
 .ha-text-wrap { min-width: 0; }
 .ha-title { font-size: 14px; font-weight: 600; color: var(--c2c-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -334,11 +286,8 @@ const goBanner = (b) => { if (b.linkUrl) window.open(b.linkUrl, '_blank') }
 /* 优惠券活动栏 */
 .coupon-banner {
   display: flex; align-items: center; gap: 12px;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border); border-radius: 18px;
-  padding: 12px 16px; margin-bottom: 20px;
-  box-shadow: var(--shadow-sm);
+  background: #fff; border: 1px solid var(--c2c-line-soft); border-radius: 12px;
+  padding: 10px 14px; margin-bottom: 12px;
 }
 .banner-head { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .banner-head .el-icon { color: var(--c2c-primary); }
@@ -346,8 +295,8 @@ const goBanner = (b) => { if (b.linkUrl) window.open(b.linkUrl, '_blank') }
 .banner-tags { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
 .banner-tag {
   display: inline-flex; align-items: center; gap: 8px;
-  background: var(--c2c-surface); border: 1px solid var(--c2c-primary-light);
-  border-radius: 10px; padding: 6px 10px; font-size: 12px;
+  background: #faf7f5; border: 1px solid #efe3dc;
+  border-radius: 8px; padding: 5px 10px; font-size: 12px;
 }
 .tag-main { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .banner-tag strong { color: var(--c2c-danger); font-size: 15px; }
@@ -357,87 +306,32 @@ const goBanner = (b) => { if (b.linkUrl) window.open(b.linkUrl, '_blank') }
 .tag-claim {
   flex-shrink: 0; border: none; cursor: pointer;
   background: var(--c2c-primary); color: #fff;
-  font-size: 12px; font-weight: 600; border-radius: 8px; padding: 3px 10px;
+  font-size: 12px; font-weight: 600; border-radius: 6px; padding: 3px 10px;
 }
 .tag-claim:disabled { opacity: 0.6; cursor: default; }
-.banner-tag.owned { border-color: var(--c2c-line-soft); }
+.banner-tag.owned { border-color: var(--c2c-line-soft); background: #fff; }
 .banner-more { flex-shrink: 0; font-size: 13px; color: var(--c2c-primary); text-decoration: none; font-weight: 600; }
 
-/* 工具栏 */
-.toolbar {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+/* 信息流标签栏 */
+.feed-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px; border-bottom: 1px solid var(--c2c-line-soft);
 }
-.result-count { font-size: 14px; color: var(--c2c-text-secondary); }
-.result-count strong { color: var(--c2c-text); }
-.sort-tabs { display: flex; gap: 4px; }
-.sort-tabs button {
-  padding: 6px 14px; border: none; background: transparent;
-  font-size: 13px; color: var(--c2c-text-secondary); cursor: pointer; border-radius: 6px;
-  transition: all 0.2s; font-weight: 500;
+.feed-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.feed-tabs::-webkit-scrollbar { display: none; }
+.feed-tab {
+  position: relative; padding: 10px 14px 12px; border: none; background: transparent;
+  font-size: 14px; font-weight: 500; color: var(--c2c-text-secondary); cursor: pointer;
+  white-space: nowrap; transition: color 0.2s;
 }
-.sort-tabs button:hover { background: var(--c2c-bg-soft); color: var(--c2c-text); }
-.sort-tabs button.active { background: var(--c2c-primary); color: #fff; box-shadow: 0 3px 10px rgba(255,107,53,0.25); }
-
-/* 商品卡片新版 */
-.product-card-new {
-  background: var(--glass-bg-strong);
-  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-  border-radius: 20px; overflow: hidden;
-  border: 1px solid var(--glass-border); cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
+.feed-tab:hover { color: var(--c2c-text); }
+.feed-tab.active { color: var(--c2c-primary); font-weight: 700; }
+.feed-tab.active::after {
+  content: ''; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 3px;
+  background: var(--c2c-primary); border-radius: 2px;
 }
-.product-card-new:hover {
-  transform: translateY(-8px);
-  box-shadow: var(--glass-shadow-hover);
-  border-color: transparent;
-}
-.card-img-wrap {
-  position: relative; overflow: hidden;
-  height: 200px; background: var(--c2c-bg);
-}
-.card-img-wrap::after {
-  content: ''; position: absolute; inset: 0;
-  opacity: 0; transition: opacity 0.35s ease;
-  background: linear-gradient(180deg, transparent 40%, rgba(255,107,53,0.08) 100%);
-}
-.product-card-new:hover .card-img-wrap::after { opacity: 1; }
-.card-img {
-  width: 100%; height: 100%; object-fit: cover;
-  transition: transform 0.5s ease;
-}
-.product-card-new:hover .card-img { transform: scale(1.08); }
-.condition-badge {
-  position: absolute; top: 10px; left: 10px;
-  background: rgba(0,0,0,0.55); color: #fff;
-  padding: 3px 10px; border-radius: 10px; font-size: 11px;
-  backdrop-filter: blur(4px);
-}
-.favorite-btn-mini {
-  position: absolute; top: 10px; right: 10px;
-  width: 32px; height: 32px; border-radius: 50%;
-  background: var(--glass-bg-strong); border: none;
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer; backdrop-filter: blur(4px);
-  transition: all 0.2s;
-}
-.favorite-btn-mini:hover { transform: scale(1.1); }
-.card-body { padding: 14px 16px; }
-.card-title {
-  font-size: 15px; font-weight: 600; color: var(--c2c-text);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  margin-bottom: 4px;
-}
-.card-desc { font-size: 12px; color: var(--c2c-text-muted); margin-bottom: 10px; }
-.card-footer { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-.price-val { font-size: 22px; font-weight: 700; color: var(--c2c-danger); }
-.price-yuan { font-size: 13px; color: var(--c2c-danger); margin-left: 2px; }
-.price-orig { font-size: 12px; color: var(--c2c-text-muted); text-decoration: line-through; margin-left: 6px; }
-.card-views { font-size: 11px; color: var(--c2c-text-muted); }
-.card-seller { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--c2c-text-secondary); }
-.seller-loc { margin-left: auto; color: var(--c2c-text-muted); }
+.feed-count { font-size: 12px; color: var(--c2c-text-muted); flex-shrink: 0; padding-left: 12px; }
+.feed-count strong { color: var(--c2c-text); }
 
 /* 空状态 */
 .empty-state {
@@ -447,26 +341,40 @@ const goBanner = (b) => { if (b.linkUrl) window.open(b.linkUrl, '_blank') }
 .empty-state h3 { font-size: 18px; color: var(--c2c-text-secondary); }
 .empty-state p { font-size: 14px; color: var(--c2c-text-muted); margin-bottom: 8px; }
 
-/* 骨架屏 */
-.skeleton-card { padding: 0; background: var(--glass-bg-strong); border-radius: 20px; overflow: hidden; }
-.skeleton-img { width: 100%; height: 200px; background: linear-gradient(90deg, var(--c2c-bg-soft) 25%, #e4e7ed 50%, var(--c2c-bg-soft) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
-.skeleton-line { height: 14px; margin: 10px 16px; background: var(--c2c-bg-soft); border-radius: 7px; }
-.skeleton-line.w80 { width: 80%; } .skeleton-line.w60 { width: 60%; } .skeleton-line.w40 { width: 40%; }
-@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-
 .pagination-wrap { display: flex; justify-content: center; margin-top: 32px; }
 
-/* 暗色覆盖 */
-html.dark .hero-banner {
-  background: linear-gradient(135deg, rgba(255,107,53,0.16) 0%, rgba(255,140,90,0.10) 50%, var(--glass-bg-strong) 100%);
-}
-html.dark .skeleton-img {
-  background: linear-gradient(90deg, var(--c2c-bg-soft) 25%, #2a2e36 50%, var(--c2c-bg-soft) 75%);
-}
-</style>
-@media (max-width: 480px) {
-  .hero-banner { flex-direction: column; align-items: stretch; gap: 16px; padding: 24px 20px; margin-bottom: 16px; }
-  .hero-content h1 { font-size: 22px; }
+html.dark .hero-banner { background: linear-gradient(135deg, rgba(255,107,53,0.14) 0%, var(--c2c-surface) 70%); }
+html.dark .cat-side-item:hover, html.dark .cat-side-item.active { background: var(--c2c-bg-soft); }
+html.dark .coupon-banner { background: var(--c2c-surface); }
+
+/* 平板及以下：分类栏改为顶部横向滚动条（图标 + 名称） */
+@media (max-width: 900px) {
+  .home-page { padding-left: 24px; padding-right: 104px; }
+  .home-side {
+    position: static; top: auto; bottom: auto; transform: none; width: auto; background: #fff; border: 1px solid var(--c2c-line-soft); border-radius: 14px;
+    flex-direction: row; padding: 8px; margin-bottom: 12px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; box-shadow: none;
+  }
+  html.dark .home-side { background: var(--c2c-surface); }
+  .home-side::-webkit-scrollbar { display: none; }
+  .cat-side-item { width: auto; flex: 0 0 auto; padding: 8px 12px; border-radius: 10px; }
+  .cat-side-item.active::before { display: none; }
+  .cat-side-name { max-width: none; white-space: nowrap; font-size: 13px; }
+  /* 手机端名称已直接显示，悬浮标签隐藏 */
+  .cat-side-label { display: none; }
+  .hero-banner { flex-direction: column; align-items: stretch; gap: 14px; padding: 18px; }
+  .hero-content h1 { font-size: 20px; }
   .coupon-banner { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
   .banner-more { width: 100%; text-align: right; }
+  .feed-tab { padding: 9px 10px 11px; font-size: 13px; }
 }
+@media (max-width: 480px) {
+  .hero-content h1 { font-size: 18px; }
+  .hero-content p { font-size: 12px; }
+  .hero-btn { padding: 8px 18px; font-size: 13px; }
+  .feed-count { display: none; }
+}
+/* 手机端右侧工具条隐藏，内容不再为其留白 */
+@media (max-width: 768px) {
+  .home-page { padding-right: 24px; }
+}
+</style>

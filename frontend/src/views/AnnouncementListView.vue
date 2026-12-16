@@ -61,7 +61,8 @@ onMounted(load)
 .ann-content {
   margin-top: 10px; font-size: 13px; color: var(--c2c-text-secondary); line-height: 1.8;
   white-space: pre-wrap; word-break: break-word;
-  background: #fafafa; border-radius: 10px; padding: 12px 14px;
+  background: var(--c2c-bg-soft); border-radius: 10px; padding: 12px 14px;
 }
+html.dark .ann-content { background: var(--c2c-bg-soft); color: var(--c2c-text-secondary); }
 .pager { display: flex; justify-content: center; margin-top: 16px; }
 </style>

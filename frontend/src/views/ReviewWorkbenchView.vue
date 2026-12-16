@@ -369,7 +369,7 @@ onMounted(() => { loadReports(); loadAppeals(); loadNicknames() })
 .wb-tip { font-size: 13px; color: var(--c2c-text-secondary); background: #fff8f5; border: 1px solid #ffe4d6; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
 .filter-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
 .card-list { display: flex; flex-direction: column; gap: 12px; min-height: 120px; }
-.review-card { background: #fff; border-radius: 16px; padding: 14px 16px; border: 1px solid var(--c2c-line-soft); }
+.review-card { background: var(--c2c-surface); border-radius: 16px; padding: 14px 16px; border: 1px solid var(--c2c-line-soft); }
 .old-nick { color: var(--c2c-text-muted); text-decoration: line-through; }
 .new-nick { color: var(--c2c-primary-dark); }
 .card-head { display: flex; gap: 12px; align-items: center; }

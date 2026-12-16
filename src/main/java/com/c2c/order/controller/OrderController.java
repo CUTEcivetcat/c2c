@@ -26,6 +26,7 @@ import java.util.Map;
 public class OrderController {
 
     private final OrderService orderService;
+    private final com.c2c.order.service.LogisticsSimulator logisticsSimulator;
     private final OrderMapper orderMapper;
 
     @Operation(summary = "创建订单", description = "body 传 productId、addressId，可选 userCouponId，需登录")
@@ -77,6 +78,19 @@ public class OrderController {
                         @Parameter(hidden = true) @RequestHeader("X-User-Id") Long userId) {
         orderService.ship(id, userId, body.get("shipCompany"), body.get("shipNo"));
         return R.ok();
+    }
+
+    @Operation(summary = "模拟物流轨迹", description = "买家或卖家可查，订单发货后才有数据")
+    @GetMapping(ApiPath.ORDER_TRACE)
+    public R<java.util.List<Map<String, Object>>> trace(@Parameter(description = "订单 ID") @PathVariable Long id,
+                                                        @Parameter(hidden = true) @RequestHeader("X-User-Id") Long userId) {
+        return R.ok(orderService.trace(id, userId));
+    }
+
+    @Operation(summary = "随机生成模拟运单", description = "返回 shipCompany / shipNo，供卖家发货时一键填充")
+    @GetMapping(ApiPath.ORDER_WAYBILL)
+    public R<Map<String, String>> waybill(@Parameter(hidden = true) @RequestHeader("X-User-Id") Long userId) {
+        return R.ok(logisticsSimulator.createWaybill());
     }
 
     @Operation(summary = "确认收货")

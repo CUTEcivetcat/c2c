@@ -52,7 +52,7 @@ onMounted(load)
 .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .history-list { display: flex; flex-direction: column; gap: 10px; }
 .history-card {
-  display: flex; gap: 12px; background: #fff; border-radius: 14px;
+  display: flex; gap: 12px; background: var(--c2c-surface); border-radius: 14px;
   padding: 12px; border: 1px solid var(--c2c-line-soft); cursor: pointer;
   transition: all 0.25s;
 }

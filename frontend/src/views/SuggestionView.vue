@@ -86,14 +86,14 @@ onMounted(load)
 
 <style scoped>
 .submit-card {
-  background: #fff; border-radius: 16px; padding: 18px 20px;
+  background: var(--c2c-surface); border-radius: 16px; padding: 18px 20px;
   border: 1px solid var(--c2c-line-soft); margin-bottom: 18px;
 }
 .submit-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: var(--c2c-text); }
 .tip { font-size: 13px; color: var(--c2c-text-muted); margin: 0 0 14px; line-height: 1.6; }
 .submit-ops { display: flex; justify-content: flex-end; }
 .list { display: flex; flex-direction: column; gap: 12px; min-height: 120px; }
-.card { background: #fff; border-radius: 16px; padding: 14px 16px; border: 1px solid var(--c2c-line-soft); }
+.card { background: var(--c2c-surface); border-radius: 16px; padding: 14px 16px; border: 1px solid var(--c2c-line-soft); }
 .head { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
 .content { font-weight: 600; color: var(--c2c-text); font-size: 14px; line-height: 1.7; flex: 1; }
 .line { margin-top: 8px; font-size: 13px; color: var(--c2c-text-secondary); line-height: 1.7; }

@@ -15,21 +15,21 @@
         <!-- 日期分隔条（今天/昨天/具体日期） -->
         <div v-if="item.showDate" class="date-divider"><span>{{ item.dateLabel }}</span></div>
 
-        <!-- 系统通知（审核结果等），居中灰条展示 -->
-        <div v-if="item.m.messageType === 4" class="sys-msg">
+        <!-- 系统通知（订单/审核结果等）居中灰条；助手回复走下方对话气泡 -->
+        <div v-if="item.m.messageType === 4 && item.m.senderId !== ASSISTANT_ID" class="sys-msg">
           <div class="sys-bubble">{{ item.m.content }}</div>
           <div class="sys-time">{{ item.timeLabel }}</div>
         </div>
 
-        <!-- 普通消息：本人右侧 / 他人左侧，均带头像 -->
+        <!-- 普通消息：本人右侧 / 他人（含 AI 助手）左侧，均带头像 -->
         <div v-else :class="['msg-row', item.m.senderId === myId ? 'msg-mine' : 'msg-other']">
           <el-avatar v-if="item.m.senderId !== myId" :size="34" class="msg-avatar"
-            style="background:linear-gradient(135deg,#a29bfe,#6c5ce7);font-size:13px;flex-shrink:0">{{ item.avatarText }}</el-avatar>
+            style="background:linear-gradient(135deg,#a29bfe,#6c5ce7);font-size:13px;flex-shrink:0">{{ item.m.senderId === ASSISTANT_ID ? '🤖' : item.avatarText }}</el-avatar>
           <div class="msg-bubble" :class="{ 'msg-mine-bubble': item.m.senderId === myId }">
             <div class="msg-text">{{ item.m.content }}</div>
             <div class="msg-meta">
               <span v-if="item.showTime" class="msg-time">{{ item.timeLabel }}</span>
-              <span v-if="item.m.senderId === myId" class="msg-read" :class="{ 'ok': item.m.isRead === 1 }">
+              <span v-if="item.m.senderId === myId && !isAssistant" class="msg-read" :class="{ 'ok': item.m.isRead === 1 }">
                 {{ item.m.isRead === 1 ? '已读' : '未读' }}
               </span>
             </div>
@@ -44,9 +44,15 @@
       </div>
     </div>
 
-    <!-- 快捷问题（仅助手会话） -->
-    <div v-if="isAssistant && faqChips.length" class="faq-chips">
-      <span v-for="q in faqChips" :key="q" class="faq-chip" @click="sendChip(q)">{{ q }}</span>
+    <!-- 快捷问题（仅助手会话，默认收起，点击展开） -->
+    <div v-if="isAssistant && faqChips.length" class="faq-chips-wrap">
+      <button class="faq-chips-toggle" :aria-expanded="chipsExpanded" @click="chipsExpanded = !chipsExpanded">
+        <span>常见问题（{{ faqChips.length }}）</span>
+        <el-icon :class="['faq-chips-arrow', { 'is-expanded': chipsExpanded }]" :size="14"><ArrowDown /></el-icon>
+      </button>
+      <div v-show="chipsExpanded" class="faq-chips">
+        <span v-for="q in faqChips" :key="q" class="faq-chip" @click="sendChip(q)">{{ q }}</span>
+      </div>
     </div>
 
     <!-- 输入栏 -->
@@ -82,6 +88,8 @@ const partnerId = ref(null)
 // 是否为平台助手会话（发送分流 + 快捷问题 chips）
 const isAssistant = computed(() => partnerId.value === ASSISTANT_ID)
 const faqChips = ref([])
+// 快捷问题 chips 折叠态（默认收起）
+const chipsExpanded = ref(false)
 const sending = ref(false)
 let lastId = 0
 let pollTimer = null
@@ -150,7 +158,11 @@ const pollNew = async () => {
 }
 
 const doMarkRead = async () => {
-  try { await markRead(route.params.id) } catch (e) { /* */ }
+  try {
+    await markRead(route.params.id)
+    // 通知头部角标同步清零（路由切换时的刷新与本请求并发，可能拿到标记前的旧值）
+    window.dispatchEvent(new CustomEvent('c2c-im-read'))
+  } catch (e) { /* */ }
 }
 
 const send = async () => {
@@ -242,10 +254,10 @@ const messageItems = computed(() => {
 </script>
 
 <style scoped>
-.chat-page-layout { display: flex; flex-direction: column; height: 100vh; background: #f5f6f8; max-width: 900px; margin: 0 auto; }
+.chat-page-layout { display: flex; flex-direction: column; height: 100vh; background: var(--c2c-bg); max-width: 900px; margin: 0 auto; }
 .chat-topbar {
   display: flex; align-items: center; gap: 12px; padding: 0 16px;
-  height: 56px; background: #fff; border-bottom: 1px solid var(--c2c-line-soft);
+  height: 56px; background: var(--c2c-surface); border-bottom: 1px solid var(--c2c-line-soft);
   position: sticky; top: 0; z-index: 10;
 }
 .back-btn { border: none; background: none; cursor: pointer; font-size: 20px; color: var(--c2c-text-secondary); padding: 4px; }
@@ -267,7 +279,7 @@ const messageItems = computed(() => {
 
 .msg-bubble {
   padding: 9px 14px; border-radius: 16px; font-size: 14px; line-height: 1.55;
-  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); word-break: break-word;
+  background: var(--c2c-surface); box-shadow: 0 1px 3px rgba(0,0,0,0.05); word-break: break-word;
 }
 .msg-other .msg-bubble { border-top-left-radius: 5px; }
 .msg-mine .msg-bubble {
@@ -294,13 +306,21 @@ const messageItems = computed(() => {
 .sys-time { font-size: 10px; color: var(--c2c-text-muted); }
 
 /* 输入栏 */
-/* 快捷问题 chips（助手会话） */
+/* 快捷问题 chips（助手会话，可折叠） */
+.faq-chips-wrap { padding: 6px 4px 4px; }
+.faq-chips-toggle {
+  display: flex; align-items: center; gap: 4px; background: none; border: none; cursor: pointer;
+  font-size: 12px; color: var(--c2c-text-muted, #909399); padding: 2px 0; user-select: none;
+}
+.faq-chips-toggle:hover { color: var(--c2c-primary, #ff6b35); }
+.faq-chips-arrow { transition: transform 0.2s; }
+.faq-chips-arrow.is-expanded { transform: rotate(180deg); }
 .faq-chips {
-  display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 4px 4px;
+  display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px;
 }
 .faq-chip {
   flex-shrink: 0; padding: 6px 14px; font-size: 12px;
-  background: #fff; border: 1px solid var(--c2c-line-soft, #e6e9ee);
+  background: var(--c2c-surface); border: 1px solid var(--c2c-line-soft, #e6e9ee);
   border-radius: 999px; color: var(--c2c-text-secondary, #52606d);
   cursor: pointer; transition: all 0.2s; user-select: none;
 }
@@ -311,7 +331,7 @@ const messageItems = computed(() => {
 }
 .chat-input-bar {
   display: flex; gap: 8px; padding: 12px 16px;
-  background: #fff; border-top: 1px solid var(--c2c-line-soft);
+  background: var(--c2c-surface); border-top: 1px solid var(--c2c-line-soft);
 }
 .chat-input {
   flex: 1; border: 2px solid var(--c2c-line-soft); border-radius: 24px;

@@ -1,5 +1,5 @@
 <template>
-  <div class="page-container" style="max-width:880px">
+  <div class="page-container wallet-page">
     <page-back-bar title="我的钱包" />
     <!-- 余额卡片 -->
     <div class="balance-card">
@@ -9,7 +9,8 @@
       <div class="balance-actions">
         <el-button type="primary" round @click="openRecharge('card')" :loading="recharging">充值</el-button>
         <el-button round class="ghost-btn" @click="openWithdraw">提现</el-button>
-        <el-button round class="back-btn" @click="$router.push('/profile')">返回个人中心</el-button>
+        <!-- 整页时才有"返回个人中心"；嵌入个人主页时外层已有返回按钮 -->
+        <el-button v-if="!embedded" round class="back-btn" @click="$router.push('/profile')">返回个人中心</el-button>
       </div>
     </div>
 
@@ -137,7 +138,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, inject } from 'vue'
+const embedded = inject('c2c-embedded', false) // 在个人主页右侧内嵌时为 true
 import { ElMessage, ElMessageBox } from 'element-plus'
 import QRCode from 'qrcode'
 import {
@@ -303,10 +305,11 @@ onMounted(load)
 </script>
 
 <style scoped>
-.balance-card { background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light)); border-radius: 20px; padding: 32px; text-align: center; color: #fff; }
+.wallet-page { max-width: 880px; }
+.balance-card { background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light)); border-radius: 20px; padding: 28px 24px; text-align: center; color: #fff; }
 .balance-icon { font-size: 40px; margin-bottom: 4px; }
 .balance-label { font-size: 13px; opacity: 0.85; }
-.balance-num { font-size: 42px; font-weight: 800; margin: 8px 0 16px; font-variant-numeric: tabular-nums; }
+.balance-num { font-size: 38px; font-weight: 800; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
 .balance-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .balance-actions .el-button--primary { background: #fff; border-color: transparent; color: var(--c2c-primary); font-weight: 700; }
 .balance-actions .el-button--primary:hover { background: #fff5f0; }
@@ -319,7 +322,7 @@ onMounted(load)
 .section-head h3 { font-size: 16px; color: var(--c2c-text); }
 .card-form { margin-bottom: 12px; }
 .card-list { display: flex; flex-direction: column; gap: 10px; }
-.bank-card { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid var(--c2c-line-soft); border-radius: 14px; padding: 16px; }
+.bank-card { display: flex; justify-content: space-between; align-items: center; background: var(--c2c-surface); border: 1px solid var(--c2c-line-soft); border-radius: 14px; padding: 16px; }
 .bank-card.default { border-color: var(--c2c-primary); }
 .bank-name { font-size: 15px; font-weight: 600; color: var(--c2c-text); }
 .bank-no { font-size: 14px; letter-spacing: 2px; margin: 4px 0; color: var(--c2c-text-secondary); }
@@ -342,7 +345,7 @@ onMounted(load)
 .log-type.pay { background: #fff3e0; color: #e65100; }
 .log-type.refund { background: #e3f2fd; color: #1565c0; }
 .log-type.receive { background: #fce4ec; color: #c62828; }
-.log-type.withdraw { background: #efebe9; color: #5d4037; }
+.log-type.withdraw { background: #efe.e9; color: #5d4037; }
 .log-type.bonus { background: #e8f5e9; color: #2e7d32; }
 .log-remark { font-size: 13px; color: var(--c2c-text); }
 .log-amount { font-size: 16px; font-weight: 700; }

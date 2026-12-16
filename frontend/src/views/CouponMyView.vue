@@ -56,7 +56,7 @@ onMounted(load)
 <style scoped>
 .coupon-list { display: flex; flex-direction: column; gap: 14px; }
 .coupon-card {
-  display: flex; align-items: stretch; background: #fff; border: 1px solid var(--c2c-line-soft); border-radius: 16px; overflow: hidden;
+  display: flex; align-items: stretch; background: var(--c2c-surface); border: 1px solid var(--c2c-line-soft); border-radius: 16px; overflow: hidden;
 }
 .coupon-card.inactive { opacity: 0.6; }
 .coupon-face {

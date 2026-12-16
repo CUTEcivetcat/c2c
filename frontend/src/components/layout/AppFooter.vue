@@ -26,6 +26,8 @@
   padding: 28px 20px;
   margin-top: auto;
 }
+/* 手机端底部有固定导航栏，页脚留出高度避免被遮挡 */
+@media (max-width: 768px) { .app-footer { padding-bottom: 76px; } }
 .footer-inner {
   max-width: 1600px; margin: 0 auto;
   display: flex; flex-direction: column; align-items: center; gap: 8px;

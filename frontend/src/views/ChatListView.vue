@@ -124,7 +124,7 @@ onUnmounted(() => clearInterval(timer))
 .assistant-title { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--c2c-text, #243b53); }
 .ai-tag {
   font-size: 10px; font-weight: 700; color: #fff;
-  background: linear-gradient(135deg, #ff6b35, #ff8c5a);
+  background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light));
   padding: 1px 7px; border-radius: 999px;
 }
 .assistant-sub { font-size: 12px; color: #9aa5b1; margin-top: 3px; }

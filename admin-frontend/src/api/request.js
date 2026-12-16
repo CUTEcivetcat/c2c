@@ -91,11 +91,6 @@ export const adminApi = {
   // 系统设置（运行时可调开关，仅总管理员）
   getConfigs: () => request.get('/admin/config'),
   updateConfig: (data) => request.put('/admin/config', data),
-  // 轮播图管理
-  getBanners: () => request.get('/admin/banner/list'),
-  createBanner: (data) => request.post('/admin/banner', data),
-  updateBanner: (id, data) => request.put(`/admin/banner/${id}`, data),
-  deleteBanner: (id) => request.delete(`/admin/banner/${id}`),
   // FAQ 知识库管理（AI 助手规则问答）
   getFaqs: (params) => request.get('/admin/faq/list', { params }),
   createFaq: (data) => request.post('/admin/faq', data),

@@ -281,8 +281,9 @@ const initOrderChart = (trends) => {
 </script>
 
 <style scoped>
-.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 20px }
-@media (max-width: 900px) { .stat-grid { grid-template-columns: repeat(2, 1fr) } }
+.stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px }
+@media (max-width: 1100px) { .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 700px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 .stat-card { background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); text-align: center; transition: transform 0.2s; cursor: pointer }
 .stat-card:hover { transform: translateY(-2px) }
 .stat-num { font-size: 36px; font-weight: 700; color: #409eff }

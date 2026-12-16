@@ -3,9 +3,9 @@
 // ========================================
 
 // 品牌色板
-$primary: #ff6b35;
-$primary-light: #ff8c5a;
-$primary-dark: #e55a2b;
+$primary: #f2764b;
+$primary-light: #f7977a;
+$primary-dark: #d95f38;
 $secondary: #2d3436;
 $accent: #00b894;
 $danger: #e74c3c;
@@ -39,11 +39,8 @@ $glass-shadow-hover: 0 16px 44px rgba(31, 38, 51, 0.14);
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   color: $text;
-  background:
-    radial-gradient(1200px 600px at 12% -10%, rgba(255, 107, 53, 0.08), transparent 60%),
-    radial-gradient(1000px 500px at 100% 0%, rgba(116, 185, 255, 0.10), transparent 55%),
-    linear-gradient(180deg, #f7f8fa 0%, #f1f3f7 100%);
-  background-attachment: fixed;
+  // 平铺浅灰底（对齐闲鱼：白色卡片直接压在浅灰背景上，不再用渐变光斑）
+  background: #f5f5f7;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -68,9 +65,9 @@ a { color: $primary; text-decoration: none; transition: $transition;
 
 // ====== 设计令牌（CSS 自定义属性，供 <style> 直接引用）======
 :root {
-  --c2c-primary: #ff6b35;
-  --c2c-primary-light: #ff8c5a;
-  --c2c-primary-dark: #e55a2b;
+  --c2c-primary: #f2764b;
+  --c2c-primary-light: #f7977a;
+  --c2c-primary-dark: #d95f38;
   --c2c-text: #1d2129;
   --c2c-text-secondary: #515a66;
   --c2c-text-muted: #86909c;
@@ -82,10 +79,10 @@ a { color: $primary; text-decoration: none; transition: $transition;
   --c2c-bg-soft: #eceff3;
   --c2c-line-soft: rgba(29, 33, 41, 0.08);
   --c2c-border: rgba(29, 33, 41, 0.10);
-  // 液态玻璃材质令牌
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-strong: rgba(255, 255, 255, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.65);
+  // 卡片材质令牌：亮色主题改为实色白卡（闲鱼式平铺），暗色主题仍保留半透明
+  --glass-bg: #ffffff;
+  --glass-bg-strong: #ffffff;
+  --glass-border: rgba(0, 0, 0, 0.06);
   --glass-blur: saturate(180%) blur(20px);
   --glass-shadow: 0 8px 30px rgba(31, 38, 51, 0.10);
   --glass-shadow-hover: 0 16px 44px rgba(31, 38, 51, 0.14);
@@ -119,7 +116,7 @@ html.dark {
 html.dark body {
   color: var(--c2c-text);
   background:
-    radial-gradient(1200px 600px at 12% -10%, rgba(255, 107, 53, 0.12), transparent 60%),
+    radial-gradient(1200px 600px at 12% -10%, rgba(242, 118, 75, 0.07), transparent 60%),
     radial-gradient(1000px 500px at 100% 0%, rgba(116, 185, 255, 0.10), transparent 55%),
     linear-gradient(180deg, #17191f 0%, #121418 100%);
 }
@@ -135,19 +132,19 @@ html.dark body {
   border-radius: $radius-sm;
   font-weight: 500;
   transition: $transition;
-  &:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba($primary, 0.3); }
+  &:hover { box-shadow: 0 2px 8px rgba($primary, 0.18); }
 }
 
 .el-card {
   border-radius: $radius-lg !important;
   border: 1px solid $border !important;
   background: $glass-bg-strong !important;
-  backdrop-filter: $glass-blur;
-  -webkit-backdrop-filter: $glass-blur;
   box-shadow: $shadow-sm;
-  transition: $transition;
-  &:hover { box-shadow: $glass-shadow !important; }
+  transition: box-shadow 0.2s ease;
+  &:hover { box-shadow: $shadow !important; }
 }
+/* 暗色主题：卡片不再沿用编译期的白色/浅灰边 */
+html.dark .el-card { background: var(--c2c-surface) !important; border-color: var(--c2c-line-soft) !important; color: var(--c2c-text); }
 
 .el-input__wrapper { border-radius: $radius-sm !important; }
 .el-select .el-input__wrapper { border-radius: $radius-sm !important; }
@@ -161,11 +158,11 @@ html.dark body {
   padding: 24px 24px 60px;
 }
 
-// ====== 商品网格 ======
+// ====== 商品网格（闲鱼式高密度：卡片约 210px 起，间距 12px）======
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
 }
 
 // ====== 商品卡片 ======
@@ -178,10 +175,9 @@ html.dark body {
   backdrop-filter: $glass-blur;
   -webkit-backdrop-filter: $glass-blur;
   box-shadow: $shadow-sm;
-  transition: $transition;
+  transition: box-shadow 0.2s ease;
   &:hover {
-    transform: translateY(-4px);
-    box-shadow: $glass-shadow-hover !important;
+    box-shadow: $shadow;
   }
   .product-img {
     width: 100%;
@@ -281,8 +277,8 @@ html.dark body {
 }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-.fade-in-up { animation: fadeInUp 0.4s ease-out; }
-.fade-in { animation: fadeIn 0.3s ease-out; }
+// 入场只做轻微淡入（不再位移），避免整页元素"飘进来"的模板感
+.fade-in-up, .fade-in { animation: fadeIn 0.18s ease-out; }
 
 // ====== 响应式系统 ======
 // 断点: 手机 < 480px, 大屏手机/小平板 < 768px, 平板 < 1024px, 桌面 >= 1024px
@@ -291,8 +287,7 @@ html.dark body {
 @media (max-width: 1024px) {
   .page-container { padding: 16px; }
   .page-title { font-size: 20px; }
-  .product-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-  .product-card-new .card-img-wrap { height: 160px; }
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
 }
 
 // ===== 小平板 / 大屏手机 (≤768px) =====
@@ -307,20 +302,18 @@ html.dark body {
   .product-card .product-info h3 { font-size: 13px; }
   .product-card .product-info .price { font-size: 17px; }
 
-  .product-card-new .card-img-wrap { height: 140px; }
-  .product-card-new .card-body { padding: 10px 12px; }
-  .product-card-new .card-title { font-size: 13px; }
-  .price-val { font-size: 18px; }
-
-  .category-bar { gap: 6px; padding-bottom: 12px; margin-bottom: 16px; }
-  .cat-chip { padding: 6px 12px; font-size: 12px; }
-
   .hero-banner { padding: 24px; }
   .hero-content h1 { font-size: 22px; }
   .hero-content p { font-size: 13px; }
 
   .toolbar { flex-direction: column; align-items: flex-start; }
   .result-count { font-size: 12px; }
+
+  // 触屏体验：去掉点击时的灰色闪烁、取消双击缩放延迟、加按压反馈、放大顶栏图标触控区
+  html { -webkit-tap-highlight-color: transparent; }
+  a, button, .el-button, .nav-item, .feed-tab, .el-input__inner, .el-textarea__inner { touch-action: manipulation; }
+  .product-card:active { opacity: 0.85; }
+  .nav-icon-btn { width: 40px; height: 40px; }
 }
 
 // ===== 手机 (≤480px) =====
@@ -336,26 +329,16 @@ html.dark body {
   .product-card .product-info .price { font-size: 15px; }
   .product-card .product-info .meta { font-size: 10px; margin-top: 4px; }
 
-  .product-card-new { border-radius: 10px; }
-  .product-card-new .card-img-wrap { height: 120px; }
-  .product-card-new .card-body { padding: 8px 10px; }
-  .product-card-new .card-title { font-size: 12px; }
-  .product-card-new .card-desc { display: none; }
-  .price-val { font-size: 16px; }
-  .price-yuan { font-size: 11px; }
-  .card-seller { font-size: 10px; }
-
-  .category-bar { gap: 4px; padding-bottom: 10px; }
-  .cat-chip { padding: 5px 10px; font-size: 11px; }
-
   .hero-banner { padding: 18px; border-radius: 14px; }
   .hero-content h1 { font-size: 19px; }
   .hero-content p { font-size: 12px; }
   .hero-btn { padding: 10px 20px; font-size: 13px; }
 
-  .sort-tabs button { padding: 4px 10px; font-size: 11px; }
-
   .pagination-wrap { margin-top: 20px; }
+
+  // iOS：输入框字号低于 16px 时聚焦会自动放大整页，手机端统一 16px
+  .el-input__inner, .el-textarea__inner, .el-select__placeholder, .el-select__selected-item,
+  input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea { font-size: 16px !important; }
 
   // Element Plus 移动优化
   .el-dialog { width: 95% !important; }
@@ -368,7 +351,7 @@ html.dark body {
 
 // ===== 超大屏 (≥1400px) =====
 @media (min-width: 1400px) {
-  .product-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
 }
 
 // ===== 横屏手机 =====
@@ -403,19 +386,19 @@ html.dark body {
 .skeleton-line.w60 { width: 60%; }
 .skeleton-line.w40 { width: 40%; }
 
-// 主按钮光晕（uiverse 风格 glow）
+// 主按钮：去掉光晕，仅保留极轻投影
 .el-button--primary {
-  box-shadow: 0 4px 14px rgba($primary, 0.28);
-  &:hover { box-shadow: 0 6px 20px rgba($primary, 0.4); }
-  &:active { box-shadow: 0 2px 8px rgba($primary, 0.25); transform: translateY(0); }
+  box-shadow: 0 1px 4px rgba($primary, 0.18);
+  &:hover { box-shadow: 0 2px 8px rgba($primary, 0.22); }
+  &:active { box-shadow: 0 1px 3px rgba($primary, 0.2); transform: translateY(0); }
 }
 
-// 输入框聚焦发光
+// 输入框聚焦：细描边，不做发光
 .el-input__wrapper,
 .el-textarea__inner {
-  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
   &.is-focus {
-    box-shadow: 0 0 0 3px rgba($primary, 0.15) !important;
+    box-shadow: 0 0 0 2px rgba($primary, 0.10) !important;
   }
 }
 

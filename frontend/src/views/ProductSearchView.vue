@@ -1,14 +1,14 @@
 <template>
   <div class="page-container search-page">
-    <page-back-bar title="搜索" />
-
-    <!-- 搜索框 -->
+    <!-- 搜索框（闲鱼式：大输入框 + 橙色搜索按钮 + 联想下拉） -->
     <div class="search-box">
-      <el-input v-model="filters.keyword" placeholder="搜索商品…" clearable size="large" @keyup.enter="doSearch" @input="onInput" @clear="clearSuggest">
-        <template #prefix><el-icon><Search /></el-icon></template>
-        <template #append><el-button @click="doSearch">搜索</el-button></template>
-      </el-input>
-      <!-- 联想下拉 -->
+      <div class="search-input-wrap">
+        <el-icon class="search-icon"><Search /></el-icon>
+        <input v-model="filters.keyword" type="search" placeholder="搜索你想要的二手好物…" class="search-input"
+          aria-label="搜索商品" @keyup.enter="doSearch" @input="onInput" />
+        <button v-if="filters.keyword" class="search-clear" @click="clearKeyword" type="button" aria-label="清空"><el-icon><Close /></el-icon></button>
+        <button class="search-btn" type="button" @click="doSearch">搜索</button>
+      </div>
       <div v-if="suggestions.length" class="suggest-list">
         <div v-for="s in suggestions" :key="s" class="suggest-item" @click="pickSuggestion(s)">
           <el-icon><Search /></el-icon><span>{{ s }}</span>
@@ -19,38 +19,47 @@
     <!-- 搜索历史 + 热门词（无关键词时显示） -->
     <div v-if="!filters.keyword" class="tag-area">
       <div class="tag-row" v-if="history.length">
-        <span class="tag-label">🕐 搜索历史</span>
-        <el-tag v-for="h in history" :key="h" class="tag" @click="quickSearch(h)">{{ h }}</el-tag>
+        <span class="tag-label">搜索历史</span>
+        <span v-for="h in history" :key="h" class="hist-tag" @click="quickSearch(h)">{{ h }}</span>
         <el-button size="small" text type="danger" @click="clearHistory">清空</el-button>
       </div>
       <div class="tag-row">
-        <span class="tag-label">🔥 热门搜索</span>
-        <el-tag v-for="h in hotWords" :key="h" class="tag hot" @click="quickSearch(h)">{{ h }}</el-tag>
+        <span class="tag-label">热门搜索</span>
+        <span v-for="(h, i) in hotWords" :key="h" :class="['hist-tag', { hot: i < 3 }]" @click="quickSearch(h)">{{ h }}</span>
       </div>
     </div>
 
-    <el-row :gutter="16" style="margin:16px 0">
-      <el-col :span="4"><el-select v-model="filters.categoryId" placeholder="分类" clearable @change="search"><el-option v-for="c in cats" :key="c.id" :label="c.name" :value="c.id" /></el-select></el-col>
-      <el-col :span="4"><el-select v-model="filters.condition" placeholder="成色" clearable @change="search"><el-option :value="1" label="全新"/><el-option :value="2" label="几乎全新"/><el-option :value="3" label="轻微使用"/></el-select></el-col>
-      <el-col :span="4"><el-select v-model="filters.sort" @change="search"><el-option value="created_at" label="最新"/><el-option value="hot" label="人气"/><el-option value="price_asc" label="价格↑"/><el-option value="price_desc" label="价格↓"/></el-select></el-col>
-    </el-row>
+    <!-- 筛选栏：分类 / 成色 横向胶囊，排序走标签栏 -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">分类</span>
+        <button :class="['filter-chip', { active: filters.categoryId === null }]" @click="setCategory(null)">全部</button>
+        <button v-for="c in cats" :key="c.id" :class="['filter-chip', { active: filters.categoryId === c.id }]" @click="setCategory(c.id)">{{ c.name }}</button>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">成色</span>
+        <button :class="['filter-chip', { active: !filters.condition }]" @click="setCondition(null)">不限</button>
+        <button v-for="c in conditions" :key="c.value" :class="['filter-chip', { active: filters.condition === c.value }]" @click="setCondition(c.value)">{{ c.label }}</button>
+      </div>
+    </div>
+
+    <!-- 排序标签栏 + 结果计数 -->
+    <div class="feed-bar">
+      <div class="feed-tabs" role="tablist">
+        <button v-for="t in sortTabs" :key="t.value" role="tab" :aria-selected="filters.sort === t.value"
+          :class="['feed-tab', { active: filters.sort === t.value }]" @click="setSort(t.value)">{{ t.label }}</button>
+      </div>
+      <span class="feed-count" v-if="filters.keyword">"{{ filters.keyword }}" 共 <strong>{{ total }}</strong> 件</span>
+    </div>
 
     <div v-loading="loading" class="product-grid">
       <skeleton-card v-if="loading" :count="8" />
-      <el-card v-for="p in products" :key="p.id" class="product-card" shadow="hover" @click="$router.push(`/product/${p.id}`)">
-        <product-cover :src="p.images?.[0]?.thumbUrl || p.images?.[0]?.url" :title="p.title" class="product-img" />
-        <div class="product-info">
-          <h3>{{ p.title }}</h3>
-          <div class="price">¥{{ p.price }}</div>
-          <div class="meta">
-            <span>{{ p.conditionText || '' }}</span>
-            <span>{{ p.location || '' }}</span>
-          </div>
-        </div>
-      </el-card>
+      <product-card v-for="p in products" :key="p.id" :product="p" />
     </div>
-    <el-empty v-if="!loading && !products.length" description="没有找到相关商品" />
-    <el-pagination v-if="total>0" layout="prev,pager,next" :total="total" :page-size="20" v-model:current-page="page" @change="search" />
+    <el-empty v-if="!loading && !products.length" description="没有找到相关商品，换个关键词试试～" />
+    <div class="pagination-wrap" v-if="total>20">
+      <el-pagination background layout="prev,pager,next" :total="total" :page-size="20" v-model:current-page="page" @change="search" />
+    </div>
   </div>
 </template>
 
@@ -66,6 +75,13 @@ const page = ref(1)
 const total = ref(0)
 const loading = ref(false)
 const filters = ref({ keyword: route.query.keyword || '', categoryId: null, condition: null, sort: 'created_at' })
+const conditions = [{ value: 1, label: '全新' }, { value: 2, label: '几乎全新' }, { value: 3, label: '轻微使用' }]
+const sortTabs = [
+  { value: 'created_at', label: '最新发布' },
+  { value: 'hot', label: '人气' },
+  { value: 'price_asc', label: '价格从低到高' },
+  { value: 'price_desc', label: '价格从高到低' }
+]
 
 // 搜索历史（localStorage）
 const HISTORY_KEY = 'c2c_search_history'
@@ -92,8 +108,9 @@ const search = async () => {
   loading.value = true
   try {
     const res = await searchProducts({ ...filters.value, page: page.value, size: 20 })
-    products.value = res.records; total.value = res.total
-  } catch (e) { /* */ } finally { loading.value = false }
+    products.value = res.records || []
+    total.value = res.total || 0
+  } catch (e) { products.value = [] } finally { loading.value = false }
 }
 
 const doSearch = () => {
@@ -103,6 +120,11 @@ const doSearch = () => {
   search()
 }
 const quickSearch = (kw) => { filters.value.keyword = kw; doSearch() }
+const clearKeyword = () => { filters.value.keyword = ''; suggestions.value = []; products.value = []; total.value = 0 }
+// 任一筛选条件变化都回到第 1 页重新查询
+const setCategory = (id) => { filters.value.categoryId = id; page.value = 1; search() }
+const setCondition = (v) => { filters.value.condition = v; page.value = 1; search() }
+const setSort = (v) => { filters.value.sort = v; page.value = 1; search() }
 
 // 联想：防抖 300ms 调搜索接口取前 5 个标题
 const onInput = () => {
@@ -117,7 +139,6 @@ const onInput = () => {
   }, 300)
 }
 const pickSuggestion = (s) => { filters.value.keyword = s; doSearch() }
-const clearSuggest = () => { suggestions.value = [] }
 
 onMounted(async () => {
   loadHistory()
@@ -129,24 +150,70 @@ onUnmounted(() => clearTimeout(suggestTimer))
 </script>
 
 <style scoped>
-.search-box { position: relative; margin-top: 8px; }
-.suggest-list {
-  position: absolute; top: 100%; left: 0; right: 0; z-index: 100;
-  background: #fff; border-radius: 0 0 12px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-  overflow: hidden;
+/* 搜索框 */
+.search-box { position: relative; max-width: 720px; margin: 0 auto 16px; }
+.search-input-wrap {
+  display: flex; align-items: center; gap: 8px; height: 46px;
+  background: var(--c2c-surface); border: 2px solid var(--c2c-primary); border-radius: 23px;
+  padding: 0 5px 0 16px; transition: box-shadow 0.2s;
 }
-.suggest-item { display: flex; align-items: center; gap: 8px; padding: 10px 16px; cursor: pointer; font-size: 13px; color: var(--c2c-text); }
-.suggest-item:hover { background: var(--c2c-bg); color: var(--c2c-primary); }
-.tag-area { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+html.dark .search-input-wrap { background: var(--c2c-surface); }
+.search-input-wrap:focus-within { box-shadow: 0 0 0 4px rgba(255,107,53,0.12); }
+.search-icon { color: var(--c2c-text-muted); }
+.search-input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 15px; color: var(--c2c-text); }
+.search-input::-webkit-search-cancel-button { display: none; }
+.search-clear { border: none; background: var(--c2c-border); cursor: pointer; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+.search-btn { flex-shrink: 0; height: 36px; padding: 0 26px; border: none; border-radius: 18px; background: var(--c2c-primary); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+.search-btn:hover { background: var(--c2c-primary-dark); }
+.suggest-list {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 100;
+  background: var(--c2c-surface); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.10); overflow: hidden;
+  border: 1px solid var(--c2c-line-soft);
+}
+.suggest-item { display: flex; align-items: center; gap: 8px; padding: 10px 16px; cursor: pointer; font-size: 14px; color: var(--c2c-text); }
+.suggest-item:hover { background: #fff5f0; color: var(--c2c-primary); }
+
+/* 历史 / 热门 */
+.tag-area { max-width: 720px; margin: 0 auto 16px; display: flex; flex-direction: column; gap: 8px; }
 .tag-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.tag-label { font-size: 13px; color: var(--c2c-text-muted); }
-.tag { cursor: pointer; }
-.tag.hot { border-color: #ffd9c4; color: var(--c2c-primary); background: #fff8f5; }
-.product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
-@media (max-width: 768px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
-.product-card { border-radius: 14px; cursor: pointer; }
-.product-img { width: 100%; height: 180px; }
-.product-info h3 { font-size: 14px; margin: 8px 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.price { font-size: 18px; font-weight: 700; color: var(--c2c-primary); }
-.meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--c2c-text-muted); }
+.tag-label { font-size: 13px; color: var(--c2c-text-muted); flex-shrink: 0; }
+.hist-tag {
+  font-size: 13px; color: var(--c2c-text-secondary); background: var(--c2c-surface); padding: 4px 12px; border-radius: 14px; cursor: pointer;
+  transition: all 0.2s;
+}
+.hist-tag:hover { color: var(--c2c-primary); background: #fff5f0; }
+.hist-tag.hot { color: var(--c2c-primary); background: #fff5f0; font-weight: 600; }
+
+/* 筛选栏 */
+.filter-bar { background: var(--c2c-surface); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+html.dark .filter-bar { background: var(--c2c-surface); }
+.filter-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.filter-label { font-size: 13px; color: var(--c2c-text-muted); flex-shrink: 0; min-width: 36px; }
+.filter-chip {
+  padding: 4px 12px; border-radius: 14px; border: 1px solid transparent; background: var(--c2c-bg-soft);
+  font-size: 13px; color: var(--c2c-text-secondary); cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.filter-chip:hover { color: var(--c2c-primary); }
+.filter-chip.active { background: #fff5f0; border-color: var(--c2c-primary); color: var(--c2c-primary); font-weight: 600; }
+
+/* 排序标签栏 */
+.feed-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid var(--c2c-line-soft); }
+.feed-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.feed-tabs::-webkit-scrollbar { display: none; }
+.feed-tab {
+  position: relative; padding: 10px 14px 12px; border: none; background: transparent;
+  font-size: 14px; font-weight: 500; color: var(--c2c-text-secondary); cursor: pointer; white-space: nowrap;
+}
+.feed-tab:hover { color: var(--c2c-text); }
+.feed-tab.active { color: var(--c2c-primary); font-weight: 700; }
+.feed-tab.active::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 3px; background: var(--c2c-primary); border-radius: 2px; }
+.feed-count { font-size: 12px; color: var(--c2c-text-muted); flex-shrink: 0; padding-left: 12px; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-count strong { color: var(--c2c-text); }
+
+.pagination-wrap { display: flex; justify-content: center; margin-top: 24px; }
+@media (max-width: 768px) {
+  .search-input-wrap { height: 40px; border-radius: 20px; }
+  .search-btn { height: 30px; padding: 0 18px; font-size: 14px; }
+  .feed-tab { padding: 9px 10px 11px; font-size: 13px; }
+}
 </style>

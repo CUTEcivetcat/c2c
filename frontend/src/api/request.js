@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
+import { getToken, clearAuth } from '@/utils/auth'
 
 const request = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_PATH || '/api/v1',
@@ -9,7 +10,7 @@ const request = axios.create({
 // 请求拦截器
 request.interceptors.request.use(
   config => {
-    const token = localStorage.getItem('token')
+    const token = getToken()
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
@@ -24,8 +25,7 @@ request.interceptors.response.use(
     const { code, message, data } = response.data
     if (code === 200) return data
     if (code === 401) {
-      localStorage.removeItem('token')
-      localStorage.removeItem('userInfo')
+      clearAuth()
       window.location.href = '/login'
       return Promise.reject(new Error('请先登录'))
     }

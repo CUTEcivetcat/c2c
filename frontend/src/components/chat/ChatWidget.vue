@@ -31,8 +31,8 @@
       <div ref="msgBox" class="cw-messages">
         <div v-if="loading" class="cw-empty">加载中…</div>
         <template v-for="(m, i) in messages" :key="m.id || 'k' + i">
-          <!-- 系统灰条（AI 回复 messageType=4） -->
-          <div v-if="m.messageType === 4" class="cw-sys-msg">
+          <!-- 系统灰条（订单/审核等通知；助手回复走下方对话气泡） -->
+          <div v-if="m.messageType === 4 && m.senderId !== ASSISTANT_ID" class="cw-sys-msg">
             <div class="cw-sys-bubble">{{ m.content }}</div>
           </div>
           <!-- 普通消息：本人右 / 助手左 -->
@@ -47,9 +47,15 @@
         </div>
       </div>
 
-      <!-- 常用语句 chips（输入框上方） -->
-      <div v-if="faqChips.length" class="cw-chips">
-        <span v-for="q in faqChips" :key="q" class="cw-chip" @click="sendChip(q)">{{ q }}</span>
+      <!-- 常用语句 chips（输入框上方，默认收起，点击展开） -->
+      <div v-if="faqChips.length" class="cw-chips-wrap">
+        <button class="cw-chips-toggle" :aria-expanded="chipsExpanded" @click="chipsExpanded = !chipsExpanded">
+          <span>常见问题（{{ faqChips.length }}）</span>
+          <el-icon :class="['cw-chips-arrow', { 'is-expanded': chipsExpanded }]" :size="14"><ArrowDown /></el-icon>
+        </button>
+        <div v-show="chipsExpanded" class="cw-chips">
+          <span v-for="q in faqChips" :key="q" class="cw-chip" @click="sendChip(q)">{{ q }}</span>
+        </div>
       </div>
 
       <!-- 输入栏 -->
@@ -77,7 +83,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onUnmounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
 import { getOrCreateConversation, getMessages, markRead } from '@/api/im'
@@ -99,11 +105,14 @@ const humanMode = ref(false)
 const convId = ref(null)
 const messages = ref([])
 const faqChips = ref([])
+// 常见问题 chips 折叠态（默认收起，避免一次性占满面板）
+const chipsExpanded = ref(false)
 // 是否已接入大模型（默认 true，接口异常时保持原 AI 口径）
 const modelConfigured = ref(true)
 const text = ref('')
 const msgBox = ref(null)
 let pollTimer = null
+let lastMsgId = 0   // 上次拉取到的最后一条消息 id，用于判断是否有新回复
 
 const myId = computed(() => store.userInfo?.id ?? null)
 
@@ -142,9 +151,16 @@ const loadMessages = async (silent = false) => {
   if (!silent) loading.value = true
   try {
     const res = await getMessages(convId.value, { size: 200 })
-    messages.value = res.records || []
+    const records = res.records || []
+    // 只有列表末尾的消息变了（有新回复）才广播已读事件，避免 4s 轮询时反复触发头部角标请求
+    const lastId = records.length ? records[records.length - 1].id : 0
+    const changed = lastId !== lastMsgId
+    lastMsgId = lastId
+    messages.value = records
     scrollBottom()
-    markRead(convId.value).catch(() => {})
+    markRead(convId.value)
+      .then(() => { if (changed) window.dispatchEvent(new CustomEvent('c2c-im-read')) })
+      .catch(() => {})
   } catch (e) { /* */ } finally {
     if (!silent) loading.value = false
   }
@@ -204,18 +220,28 @@ const scrollBottom = () => nextTick(() => {
 })
 
 onUnmounted(clearTimer)
+// 其他页面（如个人主页右侧工具条「客服」）通过此事件打开悬浮窗
+const onOpenWidget = () => { if (!open.value) openPanel() }
+onMounted(() => { window.addEventListener('c2c-open-widget', onOpenWidget) })
+onUnmounted(() => { window.removeEventListener('c2c-open-widget', onOpenWidget) })
 </script>
 
 <style scoped>
-/* 悬浮按钮 */
+/* 悬浮按钮：桌面端由右侧工具条「客服」承担入口（c2c-open-widget 事件），悬浮按钮仅在手机端显示 */
 .chat-widget-fab {
-  position: fixed; right: 24px; bottom: 92px; z-index: 1000;
-  width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
-  background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light));
-  color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  box-shadow: 0 6px 18px rgba(255, 107, 53, 0.35); transition: all 0.25s ease;
+  display: none;
 }
-.chat-widget-fab:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(255, 107, 53, 0.45); }
+@media (max-width: 900px) {
+  .chat-widget-fab {
+    display: flex;
+    position: fixed; right: 24px; bottom: 92px; z-index: 1000;
+    width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light));
+    color: #fff; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(255, 107, 53, 0.35); transition: box-shadow 0.2s ease;
+  }
+}
+.chat-widget-fab:hover { box-shadow: 0 8px 22px rgba(255, 107, 53, 0.45); }
 .fab-tip { font-size: 10px; margin-top: 1px; }
 
 /* 面板 */
@@ -275,8 +301,16 @@ onUnmounted(clearTimer)
   border-radius: 12px; padding: 7px 12px; font-size: 12px; line-height: 1.6; word-break: break-word;
 }
 
-/* chips */
-.cw-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px 4px; }
+/* chips（可折叠） */
+.cw-chips-wrap { padding: 6px 12px 4px; }
+.cw-chips-toggle {
+  display: flex; align-items: center; gap: 4px; background: none; border: none; cursor: pointer;
+  font-size: 12px; color: var(--c2c-text-muted); padding: 2px 0; user-select: none;
+}
+.cw-chips-toggle:hover { color: var(--c2c-primary); }
+.cw-chips-arrow { transition: transform 0.2s; }
+.cw-chips-arrow.is-expanded { transform: rotate(180deg); }
+.cw-chips { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; max-height: 132px; overflow-y: auto; }
 .cw-chip {
   flex-shrink: 0; padding: 6px 12px; font-size: 12px; background: var(--c2c-surface);
   border: 1px solid var(--c2c-line-soft); border-radius: 999px; color: var(--c2c-text-secondary);

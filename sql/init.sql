@@ -90,7 +90,8 @@ CREATE TABLE `product` (
   INDEX `idx_price` (`price`),
   INDEX `idx_view_count` (`view_count`),
   INDEX `idx_status_created` (`status`, `created_at`),
-  FULLTEXT INDEX `ft_search` (`title`, `description`)
+  -- 全文索引：必须带 ngram 解析器才能按中文切词（默认解析器把整句中文当一个词，搜不到）
+  FULLTEXT INDEX `ft_search` (`title`, `description`) WITH PARSER ngram
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `product_image` (
@@ -126,6 +127,7 @@ CREATE TABLE `order` (
   `ship_company` VARCHAR(50),
   `ship_no` VARCHAR(50),
   `ship_time` DATETIME,
+  `ship_type` TINYINT DEFAULT 0 COMMENT '发货方式：0 卖家手动 / 1 系统自动（模拟物流）',
   `receive_time` DATETIME,
   `complete_time` DATETIME,
   `cancel_time` DATETIME,

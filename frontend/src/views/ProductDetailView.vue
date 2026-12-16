@@ -53,12 +53,32 @@
           <router-link v-if="store.isLoggedIn()" to="/coupon/my" class="banner-more">我的券 ›</router-link>
         </div>
 
+        <!-- 标签行：成色 / 包邮 / 地区（闲鱼式标签） -->
+        <div class="detail-tags">
+          <span class="dtag hot" v-if="product.freightType === 1">包邮</span>
+          <span class="dtag" v-if="product.conditionText">{{ product.conditionText }}</span>
+          <span class="dtag" v-if="product.location">{{ product.location }}</span>
+        </div>
+
+        <!-- 卖家卡片（放在操作按钮上方，先看人再决定买） -->
+        <div class="seller-card">
+          <router-link :to="`/user/${product.sellerId}`" class="seller-link">
+            <el-avatar :size="44" style="background:linear-gradient(135deg,var(--c2c-primary),var(--c2c-primary-light));font-size:18px">
+              {{ product.sellerName?.charAt(0) || '?' }}
+            </el-avatar>
+            <div class="seller-info">
+              <strong>{{ product.sellerName || '匿名用户' }}</strong>
+              <div class="seller-rep">
+                <el-rate :model-value="Number(product.sellerReputation || 5)" disabled size="small" />
+                <span>{{ product.sellerReputation || '5.0' }}</span>
+              </div>
+            </div>
+            <span class="seller-enter">进入主页 ›</span>
+          </router-link>
+        </div>
+
         <!-- 属性 -->
         <div class="detail-attrs">
-          <div class="attr-item">
-            <span class="attr-label">成色</span>
-            <span class="attr-val">{{ product.conditionText }}</span>
-          </div>
           <div class="attr-item">
             <span class="attr-label">运费</span>
             <span class="attr-val" :style="{color: product.freightType === 1 ? 'var(--c2c-accent)' : 'var(--c2c-text-secondary)'}">
@@ -66,13 +86,17 @@
               <span v-if="product.freightAmount > 0">(¥{{ product.freightAmount }})</span>
             </span>
           </div>
-          <div class="attr-item" v-if="product.location">
+          <div class="attr-item">
+            <span class="attr-label">成色</span>
+            <span class="attr-val">{{ product.conditionText }}</span>
+          </div>
+          <div class="attr-item">
             <span class="attr-label">所在地</span>
-            <span class="attr-val">{{ product.location }}</span>
+            <span class="attr-val">{{ product.location || '未填写' }}</span>
           </div>
           <div class="attr-item">
             <span class="attr-label">浏览</span>
-            <span class="attr-val">{{ product.viewCount }} 次</span>
+            <span class="attr-val">{{ product.viewCount }} 次 · {{ product.favoriteCount || 0 }} 人收藏</span>
           </div>
         </div>
 
@@ -109,22 +133,6 @@
             <p>请按原因整改后提交申诉，审核通过后重新上架。</p>
           </div>
           <el-button type="danger" size="small" @click="showAppealDialog = true">整改申诉</el-button>
-        </div>
-
-        <!-- 卖家卡片 -->
-        <div class="seller-card">
-          <router-link :to="`/user/${product.sellerId}`" class="seller-link">
-            <el-avatar :size="44" style="background:linear-gradient(135deg,var(--c2c-primary),var(--c2c-primary-light));font-size:18px">
-              {{ product.sellerName?.charAt(0) || '?' }}
-            </el-avatar>
-            <div class="seller-info">
-              <strong>{{ product.sellerName || '匿名用户' }}</strong>
-              <div class="seller-rep">
-                <el-rate :model-value="Number(product.sellerReputation || 5)" disabled size="small" />
-                <span>{{ product.sellerReputation || '5.0' }}</span>
-              </div>
-            </div>
-          </router-link>
         </div>
       </div>
     </div>
@@ -188,14 +196,8 @@
     <!-- 猜你喜欢（同分类在售商品） -->
     <div class="detail-section" v-if="similar.length">
       <h2 class="section-title">猜你喜欢</h2>
-      <div class="similar-grid">
-        <div v-for="p in similar" :key="p.id" class="similar-card" @click="$router.push(`/product/${p.id}`)">
-          <product-cover :src="p.images?.[0]?.thumbUrl || p.images?.[0]?.url" :title="p.title" class="similar-img" />
-          <div class="similar-info">
-            <div class="similar-title">{{ p.title }}</div>
-            <div class="similar-price">¥{{ p.price }}</div>
-          </div>
-        </div>
+      <div class="product-grid">
+        <product-card v-for="p in similar" :key="p.id" :product="p" />
       </div>
     </div>
 
@@ -513,15 +515,18 @@ const contactSeller = async () => {
 </script>
 
 <style scoped>
+/* 主体：白卡内左图右文（闲鱼式） */
 .detail-grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
-  margin-bottom: 40px;
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px;
+  background: var(--c2c-surface); border-radius: 14px; padding: 24px;
+  margin-bottom: 16px;
 }
+html.dark .detail-grid { background: var(--c2c-surface); }
 @media (max-width: 768px) {
-  .detail-grid { grid-template-columns: 1fr; gap: 20px; }
+  .detail-grid { grid-template-columns: 1fr; gap: 20px; padding: 16px 12px; }
   .detail-gallery { position: static; }
-  .main-image-wrap { aspect-ratio: 4/3; border-radius: 14px; }
-  .detail-title { font-size: 18px; }
+  .main-image-wrap { aspect-ratio: 4/3; border-radius: 12px; }
+  .detail-title { font-size: 17px; }
   .detail-price { font-size: 28px; }
   .detail-attrs { grid-template-columns: 1fr 1fr; }
   .detail-actions { flex-wrap: wrap; }
@@ -529,8 +534,8 @@ const contactSeller = async () => {
   .action-chat { flex: 1; }
 }
 @media (max-width: 480px) {
-  .detail-grid { gap: 14px; }
-  .main-image-wrap { aspect-ratio: 1/1; border-radius: 12px; }
+  .detail-grid { gap: 14px; padding: 12px; }
+  .main-image-wrap { aspect-ratio: 1/1; border-radius: 10px; }
   .detail-title { font-size: 16px; }
   .detail-price { font-size: 24px; }
   .detail-original { font-size: 12px; }
@@ -547,21 +552,20 @@ const contactSeller = async () => {
 }
 
 /* 图片画廊 */
-.detail-gallery { position: sticky; top: 80px; }
+.detail-gallery { position: sticky; top: 84px; align-self: start; }
 .main-image-wrap {
-  position: relative; border-radius: 20px; overflow: hidden;
-  background: var(--c2c-bg); aspect-ratio: 1;
+  position: relative; border-radius: 12px; overflow: hidden;
+  background: var(--c2c-bg-soft); aspect-ratio: 1;
 }
 .main-image { width: 100%; height: 100%; object-fit: contain; }
 .img-badge {
   position: absolute; top: 12px; left: 12px;
   background: rgba(0,0,0,0.5); color: #fff;
-  padding: 4px 14px; border-radius: 12px; font-size: 13px;
-  backdrop-filter: blur(4px);
+  padding: 4px 12px; border-radius: 6px; font-size: 12px;
 }
-.thumb-list { display: flex; gap: 10px; margin-top: 12px; }
+.thumb-list { display: flex; gap: 8px; margin-top: 10px; }
 .thumb {
-  width: 68px; height: 68px; border-radius: 12px; overflow: hidden;
+  width: 64px; height: 64px; border-radius: 10px; overflow: hidden;
   cursor: pointer; border: 2px solid transparent;
   transition: all 0.2s; opacity: 0.6;
 }
@@ -570,15 +574,21 @@ const contactSeller = async () => {
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
 
 /* 详情信息 */
-.detail-title { font-size: 22px; font-weight: 700; color: var(--c2c-text); line-height: 1.4; margin-bottom: 16px; }
-.detail-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
-.detail-price { font-size: 36px; font-weight: 800; color: var(--c2c-danger); font-family: "SF Pro Display", sans-serif; }
-.detail-unit { font-size: 16px; color: var(--c2c-danger); }
-.detail-original { font-size: 14px; color: var(--c2c-text-muted); text-decoration: line-through; margin-left: 8px; }
+.detail-info { min-width: 0; }
+.detail-title { font-size: 20px; font-weight: 600; color: var(--c2c-text); line-height: 1.45; margin-bottom: 12px; }
+.detail-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.detail-price { font-size: 34px; font-weight: 800; color: var(--c2c-danger); font-family: "SF Pro Display", sans-serif; letter-spacing: -0.5px; }
+.detail-price::before { content: '¥'; font-size: 18px; font-weight: 600; margin-right: 1px; }
+.detail-unit { font-size: 14px; color: var(--c2c-danger); }
+.detail-original { font-size: 13px; color: var(--c2c-text-muted); text-decoration: line-through; margin-left: 4px; }
 .discount-tag {
   font-size: 12px; font-weight: 700; color: #fff;
-  background: var(--c2c-danger); padding: 3px 10px; border-radius: 10px;
+  background: var(--c2c-danger); padding: 2px 8px; border-radius: 4px;
 }
+/* 标签行 */
+.detail-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.dtag { font-size: 12px; line-height: 1; padding: 4px 8px; border-radius: 4px; color: var(--c2c-text-secondary); background: var(--c2c-bg-soft); }
+.dtag.hot { color: var(--c2c-primary); background: #fff5f0; }
 
 /* 优惠券活动栏 */
 .coupon-banner {
@@ -612,77 +622,81 @@ const contactSeller = async () => {
 
 /* 属性 */
 .detail-attrs {
-  background: var(--c2c-bg); border-radius: 14px; padding: 16px 20px;
-  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-  margin-bottom: 24px;
+  background: var(--c2c-bg-soft); border-radius: 10px; padding: 12px 16px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-bottom: 18px;
 }
 .attr-item { display: flex; flex-direction: column; gap: 2px; }
 .attr-label { font-size: 12px; color: var(--c2c-text-muted); }
-.attr-val { font-size: 14px; font-weight: 600; color: var(--c2c-text); }
+.attr-val { font-size: 14px; font-weight: 500; color: var(--c2c-text); }
 
 /* 操作按钮 */
-.detail-actions { display: flex; gap: 10px; margin-bottom: 20px; }
+.detail-actions { display: flex; gap: 10px; margin-bottom: 14px; }
 .action-buy {
-  flex: 1; height: 52px; border: none;
+  flex: 1; height: 48px; border: none;
   background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light));
   color: #fff; font-size: 16px; font-weight: 700;
-  border-radius: 16px; cursor: pointer;
-  transition: all 0.3s;
+  border-radius: 24px; cursor: pointer;
+  transition: all 0.2s;
 }
-.action-buy:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,53,0.35); }
+.action-buy:hover { filter: brightness(0.95); }
 .action-chat {
-  height: 52px; border: 2px solid var(--c2c-border); background: #fff;
-  color: var(--c2c-text); font-size: 14px; font-weight: 600;
-  padding: 0 20px; border-radius: 16px; cursor: pointer;
+  height: 48px; border: 2px solid var(--c2c-primary); background: #fff5f0;
+  color: var(--c2c-primary); font-size: 14px; font-weight: 600;
+  padding: 0 18px; border-radius: 24px; cursor: pointer;
   display: flex; align-items: center; gap: 6px;
-  transition: all 0.25s;
+  transition: background 0.15s, color 0.15s;
 }
-.action-chat:hover { border-color: var(--c2c-primary); color: var(--c2c-primary); background: #fff8f5; }
+.action-chat:hover { background: var(--c2c-primary); color: #fff; }
 .action-fav {
-  width: 52px; height: 52px; border: 2px solid var(--c2c-border);
-  background: #fff; border-radius: 16px; cursor: pointer;
+  width: 48px; height: 48px; border: 2px solid var(--c2c-border);
+  background: var(--c2c-surface); border-radius: 24px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  transition: all 0.25s; color: var(--c2c-text-muted);
+  transition: all 0.2s; color: var(--c2c-text-muted);
 }
-.action-fav:hover { border-color: var(--c2c-primary); background: #fff8f5; }
+.action-fav:hover { border-color: var(--c2c-primary); background: #fff5f0; }
 .action-fav.favorited { border-color: var(--c2c-primary); color: var(--c2c-primary); background: #fff5f0; }
 
 /* 举报入口 / 违规整改卡片 */
-.report-entry { margin: -8px 0 14px; text-align: right; }
+.report-entry { margin: -4px 0 12px; text-align: right; }
 .banned-card {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  background: #fef2f0; border: 1px solid #fde0da; border-radius: 14px;
+  background: #fef2f0; border: 1px solid #fde0da; border-radius: 12px;
   padding: 14px 18px; margin-bottom: 18px;
 }
 .banned-tip strong { color: var(--c2c-danger); font-size: 14px; display: block; margin-bottom: 4px; }
 .banned-tip p { margin: 0; font-size: 13px; color: var(--c2c-text-secondary); line-height: 1.6; }
 .banned-tip .banned-reason { color: var(--c2c-danger); font-weight: 600; }
 
-/* 卖家卡片 */
+/* 卖家卡片：浅灰底横条，右侧"进入主页" */
 .seller-card {
-  background: #fff; border: 1px solid var(--c2c-line-soft); border-radius: 16px;
-  padding: 16px 20px;
+  background: var(--c2c-bg-soft); border-radius: 10px;
+  padding: 12px 16px; margin-bottom: 18px;
 }
 .seller-link { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.seller-info { flex: 1; min-width: 0; }
 .seller-info strong { font-size: 15px; color: var(--c2c-text); display: block; }
 .seller-rep { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
 .seller-rep span { font-size: 13px; color: var(--c2c-primary); font-weight: 600; }
+.seller-enter { flex-shrink: 0; font-size: 13px; color: var(--c2c-primary); font-weight: 600; }
 
-/* 描述区 */
-.detail-section { margin-bottom: 32px; }
+/* 描述 / 评论：分区白卡 */
+.detail-section { margin-bottom: 16px; }
 .section-title {
-  font-size: 18px; font-weight: 700; color: var(--c2c-text);
-  margin-bottom: 16px; padding-left: 14px; border-left: 4px solid var(--c2c-primary);
+  font-size: 17px; font-weight: 700; color: var(--c2c-text);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
 }
+.section-title::before { content: ''; width: 4px; height: 16px; border-radius: 2px; background: var(--c2c-primary); }
 .desc-content {
-  background: #fff; border-radius: 16px; padding: 24px;
-  border: 1px solid var(--c2c-line-soft); font-size: 15px; line-height: 1.8;
+  background: var(--c2c-surface); border-radius: 14px; padding: 20px 24px;
+  font-size: 15px; line-height: 1.8;
   color: var(--c2c-text-secondary); white-space: pre-wrap;
 }
+html.dark .desc-content, html.dark .comment-box { background: var(--c2c-surface); }
 .desc-content.empty { color: var(--c2c-text-muted); text-align: center; padding: 40px; }
 
 /* 评论区 */
-.comment-box { background: #fff; border-radius: 16px; padding: 24px; border: 1px solid var(--c2c-line-soft); }
+.comment-box { background: var(--c2c-surface); border-radius: 14px; padding: 20px 24px; }
 .comment-input { margin-bottom: 20px; }
 .comment-input-actions { text-align: right; margin-top: 10px; }
 .comment-login-tip { text-align: center; padding: 24px; color: var(--c2c-text-muted); font-size: 14px; }
@@ -693,7 +707,7 @@ const contactSeller = async () => {
 .comment-item.is-reply {
   margin-left: 48px;
   padding: 10px 12px;
-  background: #f8f9fb;
+  background: var(--c2c-bg-soft);
   border-radius: 12px;
 }
 .comment-item.is-reply .reply-to {
@@ -711,15 +725,7 @@ const contactSeller = async () => {
 .comment-reply-actions { text-align: right; margin-top: 8px; }
 .comment-empty { text-align: center; color: var(--c2c-text-muted); padding: 32px; font-size: 14px; }
 
-/* 猜你喜欢 */
-.similar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-@media (max-width: 768px) { .similar-grid { grid-template-columns: repeat(2, 1fr); } }
-.similar-card { background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--c2c-line-soft); cursor: pointer; transition: all 0.25s; }
-.similar-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
-.similar-img { width: 100%; height: 130px; }
-.similar-info { padding: 8px 10px; }
-.similar-title { font-size: 13px; font-weight: 600; color: var(--c2c-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.similar-price { font-size: 15px; font-weight: 700; color: var(--c2c-primary); margin-top: 2px; }
+/* 猜你喜欢：复用通用商品卡片（.product-grid） */
 @media (max-width: 480px) {
   .comment-box { padding: 16px; }
 }

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { getToken } from '@/utils/auth'
 
 const routes = [
   {
@@ -174,7 +175,7 @@ const router = createRouter({
 // 路由守卫
 const AUTH_ROUTE_NAMES = ['Login', 'Register', 'ForgotPassword']
 router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('token')
+  const token = getToken()
   if (to.meta.requiresAuth && !token) {
     // 回跳目标若是认证页自身则不带 redirect，避免 /login?redirect=/login 无限嵌套
     const redirect = AUTH_ROUTE_NAMES.includes(to.name) ? undefined : to.fullPath

@@ -37,4 +37,10 @@ public interface SysConfigKey {
 
     /** AI 调用超时（毫秒） */
     String AI_TIMEOUT = "ai.timeout";
+
+    /** AI 客服系统提示词（运行时热更新；留空使用代码内置默认提示词） */
+    String AI_SYSTEM_PROMPT = "ai.system-prompt";
+
+    /** 订单自动发货：买家付款后超过该分钟数卖家未发货，系统按模拟物流自动发货；0 = 关闭 */
+    String ORDER_AUTO_SHIP_MINUTES = "order.auto-ship-minutes";
 }

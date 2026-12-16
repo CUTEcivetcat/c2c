@@ -14,7 +14,7 @@
           <div v-else class="pe-tip">修改昵称需审核：自动拦截敏感词，通过后由审核员人工审核</div>
         </el-form-item>
         <el-form-item label="性别">
-          <el-radio-group v-model="profile.gender">
+          <el-radio-group v-model="profile.gender" class="gender-segment">
             <el-radio-button :value="1">男</el-radio-button>
             <el-radio-button :value="2">女</el-radio-button>
             <el-radio-button :value="0">保密</el-radio-button>
@@ -177,7 +177,7 @@ const submitEmail = async () => {
 <style scoped>
 .profile-edit { display: flex; flex-direction: column; gap: 20px; }
 .pe-card {
-  background: #fff; border-radius: 20px; padding: 28px;
+  background: var(--c2c-surface); border-radius: 20px; padding: 28px;
   border: 1px solid var(--c2c-line-soft);
 }
 .pe-title { margin: 0 0 18px; font-size: 16px; font-weight: 700; color: var(--c2c-text); }
@@ -191,5 +191,19 @@ const submitEmail = async () => {
 .bind-value { font-weight: 600; color: var(--c2c-text); }
 .bind-form { max-width: 420px; }
 .code-row { display: flex; gap: 10px; }
-:deep(.el-radio-button__inner) { border-radius: 10px !important; }
+/* 性别选择：分段控件（整体浅灰底，选中项橙字白底），不再是三个拼接的胶囊 */
+.gender-segment { display: inline-flex; background: #f5f5f7; border-radius: 12px; padding: 3px; gap: 2px; }
+html.dark .gender-segment { background: var(--c2c-bg-soft); }
+.gender-segment :deep(.el-radio-button__inner) {
+  border: none !important; border-radius: 9px !important; background: transparent;
+  padding: 7px 20px; font-size: 14px; color: var(--c2c-text-secondary);
+  box-shadow: none !important; line-height: 1.2; transition: background 0.15s, color 0.15s;
+}
+.gender-segment :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) {
+  background: var(--c2c-surface); color: var(--c2c-primary); font-weight: 600;
+  box-shadow: 0 1px 4px rgba(31, 38, 51, 0.08) !important;
+}
+html.dark .gender-segment :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) { background: var(--c2c-surface); }
+.gender-segment :deep(.el-radio-button:first-child .el-radio-button__inner),
+.gender-segment :deep(.el-radio-button:last-child .el-radio-button__inner) { border-radius: 9px !important; }
 </style>

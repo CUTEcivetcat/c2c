@@ -284,11 +284,20 @@ INSERT INTO `faq` (`question`, `answer`, `category`, `keywords`, `status`, `sort
 -- 系统配置：AI 客服总开关与限频（管理端「系统设置」可调）
 INSERT INTO `sys_config` (`config_key`, `config_value`, `remark`) VALUES
 ('sys.ai-assistant.enabled', 'true', 'AI 客服总开关（关闭则助手提示维护中）'),
-('sys.ai-assistant.daily-limit', '30', '单用户每日 AI 客服问答上限');
+('sys.ai-assistant.daily-limit', '30', '单用户每日 AI 客服问答上限（0=不限次数）');
 
 -- AI 模型接入配置（管理端「AI 接入配置」页可调，运行时热更新；留空 Base URL/Key 走本地规则引擎）
 INSERT INTO `sys_config` (`config_key`, `config_value`, `remark`) VALUES
 ('ai.base-url', '', 'OpenAI 兼容接口 Base URL，如 https://ark.cn-beijing.volces.com/api/v3'),
 ('ai.api-key', '', '模型 API Key（留空 = 规则引擎模式，不发起真实调用）'),
 ('ai.model', 'doubao-1-5-vision-pro-250828', '模型名（客服与多模态发布共用，需支持 vision）'),
-('ai.timeout', '15000', '模型调用超时（毫秒）');
+('ai.timeout', '15000', '模型调用超时（毫秒）'),
+('ai.system-prompt', '', 'AI 客服系统提示词（留空 = 使用代码内置默认；管理端「AI 接入配置」可热更新）');
+
+-- -------------------------------------------------------------
+-- 订单自动发货配置（模拟物流；0 = 关闭，管理端「系统设置」可改）
+-- 生效：后端 OrderAutoShipTask 每 60 秒按该值扫描已支付未发货订单
+INSERT IGNORE INTO `sys_config` (`config_key`, `config_value`, `remark`) VALUES
+('order.auto-ship-minutes', '10', '订单自动发货：买家付款后超过该分钟数卖家未发货，系统按模拟物流自动发货；0 = 关闭');
+
+-- 演示数据补充（更多用户/分类/商品/公告/优惠券/活动弹窗）见 sql/sqlgx/2026-12-16_demo-data.sql，幂等可重复执行

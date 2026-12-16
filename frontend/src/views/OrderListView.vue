@@ -13,9 +13,13 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { getBuyerOrders, getSellerOrders } from '@/api/order'
 
-const tab = ref('buy')
+const route = useRoute()
+// 支持两种入口：整页 ?tab=sell|buy，或快捷抽屉透传 props.tab
+const props = defineProps({ tab: String })
+const tab = ref(props.tab || (route.query.tab === 'sell' ? 'sell' : 'buy'))
 const orders = ref([])
 const statusMap = {0:'待支付',1:'已支付',2:'已发货',3:'已收货',4:'已完成',5:'已取消'}
 
