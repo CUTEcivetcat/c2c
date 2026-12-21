@@ -158,10 +158,10 @@ html.dark .el-card { background: var(--c2c-surface) !important; border-color: va
   padding: 24px 24px 60px;
 }
 
-// ====== 商品网格（闲鱼式高密度：卡片约 210px 起，间距 12px）======
+// ====== 商品网格（固定响应式列数，与每页 24 件配套，避免非末页出现残缺行）======
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -287,7 +287,7 @@ html.dark .el-card { background: var(--c2c-surface) !important; border-color: va
 @media (max-width: 1024px) {
   .page-container { padding: 16px; }
   .page-title { font-size: 20px; }
-  .product-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 }
 
 // ===== 小平板 / 大屏手机 (≤768px) =====
@@ -351,7 +351,7 @@ html.dark .el-card { background: var(--c2c-surface) !important; border-color: va
 
 // ===== 超大屏 (≥1400px) =====
 @media (min-width: 1400px) {
-  .product-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .product-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
 }
 
 // ===== 横屏手机 =====

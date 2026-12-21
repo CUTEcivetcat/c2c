@@ -1,6 +1,11 @@
 <template>
   <!-- 闲鱼式商品卡片：方图 / 两行标题 / 标签 / 大号价格 / 卖家行 -->
-  <article class="pc" @click="$router.push(`/product/${product.id}`)">
+  <article
+    ref="cardRef"
+    :class="['pc', { 'reveal-pending': revealPending, 'reveal-visible': revealVisible }]"
+    :style="revealStyle"
+    @click="$router.push(`/product/${product.id}`)"
+  >
     <div class="pc-img-wrap">
       <product-cover :src="cover" :title="product.title" class="pc-img" />
       <span class="pc-cond" v-if="conditionText">{{ conditionText }}</span>
@@ -38,15 +43,26 @@
  *   conditionMap - 成色码表，默认 1 全新 / 2 几乎全新 / 3 轻微使用 / 4 明显使用
  * 收藏状态由组件内部维护，同时回写 product._fav 供父组件读取。
  */
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useUserStore } from '@/stores/userStore'
 import { addFavorite, removeFavorite } from '@/api/favorite'
 
 const props = defineProps({
   product: { type: Object, required: true },
-  conditionMap: { type: Object, default: () => ({ 1: '全新', 2: '几乎全新', 3: '轻微使用', 4: '明显使用' }) }
+  conditionMap: { type: Object, default: () => ({ 1: '全新', 2: '几乎全新', 3: '轻微使用', 4: '明显使用' }) },
+  reveal: { type: Boolean, default: false },
+  revealDelay: { type: Number, default: 0 }
 })
 const store = useUserStore()
+const cardRef = ref(null)
+const revealPending = ref(props.reveal)
+const revealVisible = ref(!props.reveal)
+const revealStyle = computed(() => (
+  props.reveal
+    ? { '--reveal-delay': `${Math.max(0, props.revealDelay)}ms` }
+    : undefined
+))
+let revealObserver = null
 
 const cover = computed(() => props.product.images?.[0]?.thumbUrl || props.product.images?.[0]?.url || '')
 const conditionText = computed(() => props.conditionMap[props.product.condition] || props.product.conditionText || '')
@@ -56,6 +72,31 @@ const priceParts = computed(() => {
   return { int, dec: dec === '00' ? '' : '.' + dec }
 })
 
+onMounted(() => {
+  if (!props.reveal || !cardRef.value) return
+
+  const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    revealPending.value = false
+    revealVisible.value = true
+    return
+  }
+
+  revealObserver = new IntersectionObserver((entries) => {
+    if (!entries.some(entry => entry.isIntersecting)) return
+    revealVisible.value = true
+    window.setTimeout(() => { revealPending.value = false }, Math.max(0, props.revealDelay) + 260)
+    revealObserver?.disconnect()
+    revealObserver = null
+  }, { threshold: 0.1, rootMargin: '0px 0px -24px 0px' })
+  revealObserver.observe(cardRef.value)
+})
+
+onBeforeUnmount(() => {
+  revealObserver?.disconnect()
+  revealObserver = null
+})
+
 const emit = defineEmits(['unfav']) // 取消收藏后通知父组件（如收藏页需移除该卡片）
 const fav = ref(!!props.product._fav)
 const toggleFav = async () => {
@@ -63,6 +104,8 @@ const toggleFav = async () => {
   try {
     if (fav.value) { await removeFavorite(props.product.id); fav.value = false; emit('unfav', props.product.id) }
     else { await addFavorite(props.product.id); fav.value = true }
+    // 保持列表对象中的收藏状态同步，供父组件后续读取
+    // eslint-disable-next-line vue/no-mutating-props
     props.product._fav = fav.value
   } catch (e) { /* 拦截器已提示 */ }
 }
@@ -71,7 +114,17 @@ const toggleFav = async () => {
 <style scoped>
 .pc {
   background: #fff; border-radius: 12px; overflow: hidden;
-  cursor: pointer; transition: box-shadow 0.2s ease;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, opacity 0.24s ease-out, transform 0.24s ease-out;
+}
+.pc.reveal-pending {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.pc.reveal-pending.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: var(--reveal-delay, 0ms);
 }
 html.dark .pc { background: var(--c2c-surface); }
 .pc:hover { box-shadow: 0 4px 16px rgba(31, 38, 51, 0.10); }
@@ -122,5 +175,15 @@ html.dark .pc { background: var(--c2c-surface); }
   .pc-int { font-size: 17px; }
   .pc-foot { font-size: 11px; }
   .pc-views { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc,
+  .pc.reveal-pending,
+  .pc.reveal-pending.reveal-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 </style>

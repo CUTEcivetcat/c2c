@@ -52,13 +52,19 @@
       <span class="feed-count" v-if="filters.keyword">"{{ filters.keyword }}" 共 <strong>{{ total }}</strong> 件</span>
     </div>
 
-    <div v-loading="loading" class="product-grid">
-      <skeleton-card v-if="loading" :count="8" />
-      <product-card v-for="p in products" :key="p.id" :product="p" />
+    <skeleton-card v-if="loading" :count="8" />
+    <div v-else-if="products.length" class="product-grid">
+      <product-card
+        v-for="(p, index) in products"
+        :key="p.id"
+        :product="p"
+        reveal
+        :reveal-delay="(index % 6) * 35"
+      />
     </div>
     <el-empty v-if="!loading && !products.length" description="没有找到相关商品，换个关键词试试～" />
-    <div class="pagination-wrap" v-if="total>20">
-      <el-pagination background layout="prev,pager,next" :total="total" :page-size="20" v-model:current-page="page" @change="search" />
+    <div class="pagination-wrap" v-if="total > PAGE_SIZE">
+      <el-pagination background layout="prev,pager,next" :total="total" :page-size="PAGE_SIZE" v-model:current-page="page" @change="search" />
     </div>
   </div>
 </template>
@@ -87,6 +93,8 @@ const sortTabs = [
 const HISTORY_KEY = 'c2c_search_history'
 const history = ref([])
 const hotWords = ['教材', '手机', '电脑', '自行车', '耳机', '图书']
+// 与固定响应式列数配套：24 可被 6 / 4 / 3 / 2 整除，非末页不会留下残缺行
+const PAGE_SIZE = 24
 
 const suggestions = ref([])
 let suggestTimer = null
@@ -107,7 +115,7 @@ const clearHistory = () => { history.value = []; localStorage.removeItem(HISTORY
 const search = async () => {
   loading.value = true
   try {
-    const res = await searchProducts({ ...filters.value, page: page.value, size: 20 })
+    const res = await searchProducts({ ...filters.value, page: page.value, size: PAGE_SIZE })
     products.value = res.records || []
     total.value = res.total || 0
   } catch (e) { products.value = [] } finally { loading.value = false }

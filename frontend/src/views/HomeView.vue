@@ -83,7 +83,14 @@
 
     <!-- 商品瀑布（高密度白卡） -->
     <div class="product-grid" v-if="products.length > 0">
-      <product-card v-for="p in products" :key="p.id" :product="p" :condition-map="conditionMap" />
+      <product-card
+        v-for="(p, index) in products"
+        :key="p.id"
+        :product="p"
+        :condition-map="conditionMap"
+        reveal
+        :reveal-delay="(index % 6) * 35"
+      />
     </div>
 
     <!-- 空状态 -->
@@ -100,10 +107,10 @@
     <skeleton-card v-if="loading" :count="8" />
 
     <!-- 分页 -->
-    <div class="pagination-wrap" v-if="total > 20">
+    <div class="pagination-wrap" v-if="total > PAGE_SIZE">
       <el-pagination
         background layout="prev, pager, next" :total="total"
-        :page-size="20" v-model:current-page="page" @change="loadProducts"
+        :page-size="PAGE_SIZE" v-model:current-page="page" @change="loadProducts"
       />
     </div>
     </div>
@@ -137,6 +144,8 @@ const claimableCoupons = ref([])
 const claiming = ref(null)
 const bannerCoupons = computed(() => [...ownedCoupons.value, ...claimableCoupons.value].slice(0, 4))
 const conditionMap = { 1: '全新', 2: '几乎全新', 3: '轻微使用', 4: '明显使用' }
+// 与固定响应式列数配套：24 可被 6 / 4 / 3 / 2 整除，非末页不会留下残缺行
+const PAGE_SIZE = 24
 // 信息流标签：与后端 sort 参数一一对应
 const feedTabs = [
   { key: 'created_at', label: '最新发布' },
@@ -155,7 +164,7 @@ const loadProducts = async () => {
     const res = await searchProducts({
       categoryId: selectedCat.value,
       page: page.value,
-      size: 20,
+      size: PAGE_SIZE,
       sort: sort.value
     })
     products.value = res.records || []
