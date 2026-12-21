@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getAvailableCoupons, getMyCoupons } from '@/api/coupon'
 import { getCategories } from '@/api/product'
+import { getToken } from '@/utils/auth'
 
 /**
  * 券相关前端共享状态：
@@ -62,8 +63,16 @@ export const useCouponStore = defineStore('coupon', () => {
   // 我的未用券缓存
   const mineUnused = ref([])
   const mineLoaded = ref(false)
+  // 缓存归属的登录态：登录/切换账号后「已领」标记会变，缓存必须按登录态隔离，
+  // 否则游客时拉的「可领」列表在登录后仍显示「领取」，点击却被后端拒绝（已领取过该券）
+  let cacheOwner = null
+  const syncOwner = () => {
+    const owner = getToken() || ''
+    if (cacheOwner !== owner) { invalidate(); cacheOwner = owner }
+  }
 
   const fetchAvailable = async (categoryId, force = false) => {
+    syncOwner()
     const key = categoryId ? String(categoryId) : ''
     if (!force && availCache.value[key]) return availCache.value[key]
     const params = { page: 1, size: 3 }
@@ -75,6 +84,7 @@ export const useCouponStore = defineStore('coupon', () => {
   }
 
   const fetchMine = async (force = false) => {
+    syncOwner()
     if (!force && mineLoaded.value) return mineUnused.value
     const mine = await getMyCoupons(0)
     mineUnused.value = mine || []
