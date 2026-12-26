@@ -14,9 +14,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import os
 import re
-import stat
 import sys
 import time
 from datetime import datetime
@@ -25,10 +25,9 @@ from pathlib import Path, PurePosixPath
 import paramiko
 
 # Windows 控制台默认可能是 GBK，统一按 UTF-8 输出避免中文日志乱码
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-if hasattr(sys.stderr, "reconfigure"):
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+for _stream in (sys.stdout, sys.stderr):
+    if isinstance(_stream, io.TextIOWrapper):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
 
 # ---------------------------------------------------------------------------
 # 环境常量（服务器地址/端口/用户可通过环境变量覆盖，密码禁止写入代码）
