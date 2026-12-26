@@ -50,6 +50,10 @@ target/
 **/dist/
 *.class
 
+# ===== Python 缓存（部署脚本本地运行产物）=====
+__pycache__/
+*.pyc
+
 # ===== 运行数据 =====
 logs/
 uploads/
