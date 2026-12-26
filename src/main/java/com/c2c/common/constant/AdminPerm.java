@@ -23,8 +23,6 @@ public final class AdminPerm {
     public static final String REVIEW = "review";
     /** 公告管理 */
     public static final String ANNOUNCEMENT = "announcement";
-    /** 轮播图管理 */
-    public static final String BANNER = "banner";
     /** 权限管理（角色分配，仅总管理员） */
     public static final String PERMISSIONS = "permissions";
     /** 安全设置（设置二级密码为管理员基础能力；次级管理员管理仅总管理员） */
@@ -40,7 +38,7 @@ public final class AdminPerm {
     /** 全部可分配权限码（总管理员给次级/子级管理员勾选） */
     public static final String[] ASSIGNABLE = {
             DASHBOARD, USERS, PRODUCTS, ORDERS, REVIEW,
-            ANNOUNCEMENT, BANNER, PERMISSIONS, SECURITY, AI, COUPON
+            ANNOUNCEMENT, PERMISSIONS, SECURITY, AI, COUPON
     };
 
     private AdminPerm() {

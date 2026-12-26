@@ -14,13 +14,6 @@
     </view>
   </view>
 
-  <!-- 轮播图 -->
-  <swiper class="banner" wx:if="{{banners.length}}" autoplay circular interval="4000" indicator-dots indicator-color="rgba(255,255,255,.5)" indicator-active-color="#ffffff">
-    <swiper-item wx:for="{{banners}}" wx:key="id">
-      <image class="banner-img" src="{{item.imageUrl}}" mode="aspectFill" binderror="onBannerError" data-index="{{index}}"/>
-    </swiper-item>
-  </swiper>
-
   <!-- 公告横幅 -->
   <view class="notice-bar glass-card hover-fade" hover-class="hover-fade-hover" wx:if="{{notices.length}}" bindtap="goNotices">
     <text class="notice-tag">公告</text>

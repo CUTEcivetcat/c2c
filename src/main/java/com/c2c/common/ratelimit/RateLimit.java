@@ -21,6 +21,12 @@ public @interface RateLimit {
     /** 时间窗口（秒） */
     int windowSec() default 60;
 
-    /** 超限提示语 */
-    String message() default "操作过于频繁，请稍后再试";
+    /**
+     * 可选：sys_config 配置前缀（如 security.user-login-rate-limit）。
+     * 非空时运行时读取 {前缀}.limit 与 {前缀}.window-seconds 覆盖上面的静态默认值，支持管理端热更新。
+     */
+    String configPrefix() default "";
+
+    /** 超限提示语；支持占位符 {minutes}，会替换为按剩余锁定时长向上取整的分钟数 */
+    String message() default "操作过于频繁，请 {minutes} 分钟后重试";
 }

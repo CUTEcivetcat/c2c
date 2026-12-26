@@ -35,7 +35,7 @@ public class CouponController {
     }
 
     @Operation(summary = "领取优惠券", description = "并发扣库存，防超发与重复领取")
-    @RateLimit(limit = 10, windowSec = 60, message = "领券过于频繁，请稍后再试")
+    @RateLimit(limit = 10, windowSec = 60, message = "领券过于频繁，请 {minutes} 分钟后重试")
     @PostMapping(ApiPath.COUPON_CLAIM)
     public R<Map<String, Object>> claim(@Parameter(description = "券模板 ID") @PathVariable Long couponId,
                                         @Parameter(hidden = true) @RequestHeader("X-User-Id") Long userId) {

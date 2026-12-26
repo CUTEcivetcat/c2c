@@ -24,6 +24,13 @@
           <span class="auto-reg-tip" v-if="loginType === 2">· 未注册则自动创建账号</span>
         </p>
 
+        <!-- 登录态失效 / 封禁提示 -->
+        <div v-if="loginNotice" class="login-notice" role="alert">
+          <el-icon><WarnTriangleFilled /></el-icon>
+          <span>{{ loginNotice }}</span>
+          <button type="button" class="notice-close" aria-label="关闭提示" @click="loginNotice=''">×</button>
+        </div>
+
         <!-- 模式切换 -->
         <div class="mode-switch">
           <button type="button" :class="{ active: loginType === 1 }" @click="loginType=1">密码登录</button>
@@ -88,16 +95,20 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
-import { saveAuth } from '@/utils/auth'
+import { saveAuth, consumeLoginNotice } from '@/utils/auth'
 import { sendSms, login } from '@/api/user'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 const route = useRoute()
 const store = useUserStore()
+
+// 被踢出登录（如账号封禁）时携带的提示，展示在登录页顶部
+const loginNotice = ref('')
+onMounted(() => { loginNotice.value = consumeLoginNotice() })
 
 // 回跳目标校验：仅放行站内相对路径，排除认证页与外链，避免 /login?redirect 嵌套与开放重定向
 const resolveRedirect = () => {
@@ -157,7 +168,10 @@ const handleSubmit = async () => {
     saveAuth(res.token, res.userInfo)
     ElMessage.success(loginType.value === 2 && res.userInfo ? '登录成功（自动注册）' : '登录成功')
     router.push(resolveRedirect())
-  } catch (e) { /* handled */ }
+  } catch (e) {
+    // 被封禁账号登录失败：同时保留页面提示，避免 toast 消失后看不到原因
+    if (e?.message && /封禁|禁用/.test(e.message)) loginNotice.value = e.message
+  }
   loading.value = false
 }
 
@@ -231,6 +245,22 @@ const goAdmin = () => {
 .login-form-wrap h3 { font-size: 22px; font-weight: 700; color: var(--c2c-text); }
 .form-subtitle { font-size: 13px; color: var(--c2c-text-muted); margin: 6px 0 16px; }
 .auto-reg-tip { color: var(--c2c-accent); font-weight: 600; }
+
+/* 登录页顶部提示条（封禁/登录态失效） */
+.login-notice {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; margin-bottom: 16px; border-radius: 12px;
+  background: #fef0f0; border: 1px solid #fbc4c4; color: #c45656;
+  font-size: 13px; line-height: 1.5;
+}
+.login-notice .el-icon { font-size: 16px; flex-shrink: 0; }
+.login-notice span { flex: 1; }
+.login-notice .notice-close {
+  border: none; background: transparent; color: #c45656; cursor: pointer;
+  font-size: 18px; line-height: 1; padding: 0 2px; flex-shrink: 0;
+}
+html.dark .login-notice { background: rgba(245, 108, 108, 0.12); border-color: rgba(245, 108, 108, 0.35); color: #f89898; }
+html.dark .login-notice .notice-close { color: #f89898; }
 
 /* 模式切换 */
 .mode-switch { display: flex; background: var(--c2c-bg-soft); border-radius: 12px; padding: 4px; margin-bottom: 24px; }

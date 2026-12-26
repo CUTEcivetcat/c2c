@@ -35,7 +35,7 @@ public class AiChatController {
     private final AiChatService aiChatService;
 
     @Operation(summary = "助手对话", description = "body: {conversationId, content}；返回助手回复（已落库），source=model/rule")
-    @RateLimit(limit = 15, windowSec = 60, message = "咨询过于频繁，请稍后再试")
+    @RateLimit(limit = 15, windowSec = 60, message = "咨询过于频繁，请 {minutes} 分钟后重试")
     @PostMapping(ApiPath.AI_CHAT)
     public R<AiChatVO> chat(@Parameter(hidden = true) @RequestHeader("X-User-Id") Long userId,
                             @Valid @RequestBody AiChatRequest req) {

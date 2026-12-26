@@ -7,6 +7,8 @@ import com.c2c.common.utils.JwtUtils;
 import com.c2c.common.utils.SensitiveWordUtils;
 import com.c2c.review.entity.NicknameAudit;
 import com.c2c.review.mapper.NicknameAuditMapper;
+import com.c2c.system.constant.SysConfigKey;
+import com.c2c.system.service.SysConfigService;
 import com.c2c.user.dto.LoginVO;
 import com.c2c.user.dto.RegisterDTO;
 import com.c2c.user.dto.ResetPasswordDTO;
@@ -49,6 +51,7 @@ public class UserServiceImpl implements UserService {
     private final StringRedisTemplate redisTemplate;
     private final NicknameAuditMapper nicknameAuditMapper;
     private final WechatService wechatService;
+    private final SysConfigService sysConfigService;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -103,6 +106,10 @@ public class UserServiceImpl implements UserService {
         if (user == null) {
             user = autoRegister(account);
         }
+        if (user.getStatus() != null && user.getStatus() == 0) {
+            log.warn("login failed: account disabled, userId={}", user.getId());
+            throw new BusinessException("账号已被封禁");
+        }
 
         clearLoginLock(account);
         redisTemplate.delete(codeKey);
@@ -137,25 +144,55 @@ public class UserServiceImpl implements UserService {
         return buildLoginVO(user);
     }
 
-    /** 登录失败锁定：15 分钟内累计 5 次失败则锁定 15 分钟 */
+    /** 用户登录失败锁定开关（sys_config 可调，默认开启） */
+    private boolean userLoginLockEnabled() {
+        return sysConfigService.getBool(SysConfigKey.USER_LOGIN_LOCK_ENABLED, true);
+    }
+
+    /** 登录失败锁定：窗口内累计失败达到上限后锁定，提示剩余分钟数 */
     private void checkLoginLock(String account) {
+        if (!userLoginLockEnabled()) {
+            return;
+        }
         String lockKey = "login:lock:" + account;
         String v = redisTemplate.opsForValue().get(lockKey);
         if (v != null && "lock".equals(v)) {
-            throw new BusinessException("尝试次数过多，账号已临时锁定，请 15 分钟后再试");
+            int lockMinutes = sysConfigService.getInt(SysConfigKey.USER_LOGIN_LOCK_LOCK_MINUTES, 15);
+            long minutes = remainingMinutes(lockKey, lockMinutes);
+            throw new BusinessException("尝试次数过多，账号已临时锁定，请 " + minutes + " 分钟后重试");
         }
     }
 
     private void failLoginLock(String account) {
+        if (!userLoginLockEnabled()) {
+            return;
+        }
+        int maxAttempts = Math.max(1, sysConfigService.getInt(SysConfigKey.USER_LOGIN_LOCK_MAX_ATTEMPTS, 5));
+        int lockMinutes = Math.max(1, sysConfigService.getInt(SysConfigKey.USER_LOGIN_LOCK_LOCK_MINUTES, 15));
         String countKey = "login:fail:" + account;
         Long n = redisTemplate.opsForValue().increment(countKey);
         if (n != null && n == 1) {
-            redisTemplate.expire(countKey, 15, TimeUnit.MINUTES);
+            redisTemplate.expire(countKey, lockMinutes, TimeUnit.MINUTES);
         }
-        if (n != null && n >= 5) {
-            redisTemplate.opsForValue().set("login:lock:" + account, "lock", 15, TimeUnit.MINUTES);
+        if (n != null && n >= maxAttempts) {
+            redisTemplate.opsForValue().set("login:lock:" + account, "lock", lockMinutes, TimeUnit.MINUTES);
             redisTemplate.delete(countKey);
+            log.warn("用户登录连续失败 {} 次，锁定 {} 分钟：account={}", maxAttempts, lockMinutes, account);
+            throw new BusinessException("登录失败" + maxAttempts + "次，账号已锁定，请 " + lockMinutes + " 分钟后重试");
         }
+    }
+
+    /** 按 Redis 键剩余 TTL 向上取整为分钟；读不到 TTL 时回退到配置的锁定时长 */
+    private long remainingMinutes(String key, int fallbackMinutes) {
+        try {
+            Long ttl = redisTemplate.getExpire(key, TimeUnit.SECONDS);
+            if (ttl != null && ttl > 0) {
+                return (ttl + 59) / 60;
+            }
+        } catch (Exception ignored) {
+            // 读取 TTL 失败时按配置时长提示，不影响锁定拦截
+        }
+        return Math.max(1, fallbackMinutes);
     }
 
     private void clearLoginLock(String account) {
@@ -281,6 +318,26 @@ public class UserServiceImpl implements UserService {
         redisTemplate.delete(codeKey);
         invalidateTokens(user.getId());
         log.info("password reset: account={}", dto.getAccount());
+    }
+
+    @Override
+    @Transactional
+    public void changePassword(Long userId, String oldPassword, String newPassword) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException("用户不存在");
+        }
+        if (StrUtil.isBlank(user.getPassword()) || !passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new BusinessException("原密码错误");
+        }
+        if (passwordEncoder.matches(newPassword, user.getPassword())) {
+            throw new BusinessException("新密码不能与原密码相同");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userMapper.updateById(user);
+        // 改密后使该用户已签发的全部 token 失效，需重新登录
+        invalidateTokens(userId);
+        log.info("password changed: userId={}", userId);
     }
 
     @Override
@@ -480,8 +537,11 @@ public class UserServiceImpl implements UserService {
         }
         Long userId = Long.valueOf(claims.getSubject());
         User user = userMapper.selectById(userId);
-        if (user == null || (user.getStatus() != null && user.getStatus() == 0)) {
-            throw new BusinessException(401, "账号不存在或已被禁用");
+        if (user == null) {
+            throw new BusinessException(401, "账号不存在，请重新登录");
+        }
+        if (user.getStatus() != null && user.getStatus() == 0) {
+            throw new BusinessException(401, "账号已被封禁，请联系管理员");
         }
         // 旋转校验：Redis 中的记录必须与传入的一致，防止旧刷新令牌重放
         String cached = redisTemplate.opsForValue().get("refresh:token:" + userId);

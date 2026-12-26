@@ -38,3 +38,17 @@ export const migrateAuth = () => {
 export const clearAuth = () => {
   for (const s of [localStorage, sessionStorage]) { s.removeItem('token'); s.removeItem('userInfo') }
 }
+
+// 跳转登录页时携带的提示（如账号已被封禁）：一次性读取后清除，页面刷新仍可见
+const LOGIN_NOTICE_KEY = 'c2c_login_notice'
+
+export const setLoginNotice = (message) => {
+  if (!message) return
+  sessionStorage.setItem(LOGIN_NOTICE_KEY, String(message))
+}
+
+export const consumeLoginNotice = () => {
+  const message = sessionStorage.getItem(LOGIN_NOTICE_KEY)
+  if (message) sessionStorage.removeItem(LOGIN_NOTICE_KEY)
+  return message || ''
+}

@@ -73,14 +73,13 @@ public class AuthTokenFilter extends OncePerRequestFilter {
             "/announcement/latest", // 首页最新公告横幅（游客可看）
             "/announcement/force",   // 强制弹窗公告（登录后前端调用）
             "/announcement/publish", // 发布页展示公告
-            "/banner/list",          // 首页轮播图
             "/coupon/available",     // 可领券列表（游客可看；领取/我的券仍需登录）
             "/placeholder.svg"       // 商品占位图（游客浏览列表也需要）
     ));
 
     /** 游客可访问的只读 GET 前缀（静态资源） */
     private static final List<String> READ_ONLY_GET_PREFIX = Arrays.asList(
-            "/files"                 // 上传的图片（游客浏览商品/轮播也需要）
+            "/files"                 // 上传的图片（游客浏览商品也需要）
     );
 
     /** 游客可访问的只读 GET 数字 ID 路径（正则精确到 ID，避免前缀误放行） */
@@ -107,6 +106,11 @@ public class AuthTokenFilter extends OncePerRequestFilter {
                 request.setAttribute(ATTR_USER_ID, uid);
                 chain.doFilter(new UserHeaderRequestWrapper(request, uid), response);
             } else {
+                String bannedMsg = bannedMessage(request);
+                if (bannedMsg != null) {
+                    unauthorized(response, bannedMsg);
+                    return;
+                }
                 chain.doFilter(request, response);
             }
             return;
@@ -140,7 +144,9 @@ public class AuthTokenFilter extends OncePerRequestFilter {
                 }
                 Long userId = Long.valueOf(claims.getSubject());
                 if (isTokenVersionStale(claims, userId)) {
-                    unauthorized(response, "登录状态已失效，请重新登录");
+                    unauthorized(response, isUserDisabled(userId)
+                            ? "该账号已被禁用，请联系管理员"
+                            : "登录状态已失效，请重新登录");
                     return;
                 }
                 // 三级权限校验：admin_level=2 总管理员全放行；次级/子级管理员按 token 内的 adminPerms 校验模块权限
@@ -189,7 +195,9 @@ public class AuthTokenFilter extends OncePerRequestFilter {
                 }
                 Long userId = Long.valueOf(claims.getSubject());
                 if (isTokenVersionStale(claims, userId)) {
-                    unauthorized(response, "登录状态已失效，请重新登录");
+                    unauthorized(response, isUserDisabled(userId)
+                            ? "该账号已被禁用，请联系管理员"
+                            : "登录状态已失效，请重新登录");
                     return;
                 }
                 request.setAttribute(ATTR_USER_ID, userId);
@@ -205,11 +213,51 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         // 普通用户接口
         Long userId = resolveNormalUserId(request);
         if (userId == null) {
-            unauthorized(response, "请先登录");
+            // 凭证本身有效但用户已被封禁：明确提示封禁原因（前端跳登录页时展示）
+            String bannedMsg = bannedMessage(request);
+            unauthorized(response, bannedMsg != null ? bannedMsg : "请先登录");
             return;
         }
         request.setAttribute(ATTR_USER_ID, userId);
         chain.doFilter(new UserHeaderRequestWrapper(request, userId), response);
+    }
+
+    /** 用户是否已被禁用（status=0） */
+    private boolean isUserDisabled(Long userId) {
+        try {
+            com.c2c.user.entity.User user = userMapper.selectById(userId);
+            return user != null && user.getStatus() != null && user.getStatus() == 0;
+        } catch (Exception e) {
+            log.warn("查询用户状态失败: userId={}, {}", userId, e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * 若请求携带的 token 本身有效（未过期/未登出/非刷新令牌），但对应账号已被封禁，
+     * 返回封禁提示；否则返回 null（视为普通未登录/凭证失效）。
+     */
+    private String bannedMessage(HttpServletRequest request) {
+        String token = extractToken(request);
+        if (StrUtil.isBlank(token)) {
+            return null;
+        }
+        try {
+            if (JwtUtils.isExpired(token, jwtSecret)) {
+                return null;
+            }
+            if (Boolean.TRUE.equals(redisTemplate.hasKey("logout:token:" + token))) {
+                return null;
+            }
+            Claims claims = JwtUtils.parseToken(token, jwtSecret);
+            if (isRefreshToken(claims)) {
+                return null;
+            }
+            Long userId = Long.valueOf(claims.getSubject());
+            return isUserDisabled(userId) ? "账号已被封禁，请联系管理员" : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /**
@@ -385,7 +433,6 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         if (path.startsWith("/admin/suggestion")) return AdminPerm.REVIEW;
         if (path.startsWith("/admin/announcement")) return AdminPerm.ANNOUNCEMENT;
         if (path.startsWith("/admin/popup")) return AdminPerm.ANNOUNCEMENT;
-        if (path.startsWith("/admin/banner")) return AdminPerm.BANNER;
         if (path.startsWith("/admin/auth")) return AdminPerm.SECURITY;
         if (path.startsWith("/admin/faq")) return AdminPerm.AI;
         if (path.startsWith("/admin/ai")) return AdminPerm.AI;

@@ -70,7 +70,6 @@ function makeWx(loggedIn) {
 function mockDataFor(url, method) {
   const emptyPage = { records: [], total: 0, page: 1, size: 20 }
   if (/\/category/.test(url)) return []
-  if (/\/banner/.test(url)) return []
   if (/\/product\/list|my\/published|user\/\d+|favorite\/list|order\/list|order\/sell|product\/comment|product\/intent|announcement|rating\/user|report\/my|conversation|message\/|unread/.test(url)) {
     return emptyPage
   }

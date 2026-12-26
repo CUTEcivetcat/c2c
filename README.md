@@ -23,7 +23,7 @@
 | 🎯 活动弹窗 | 管理员配置的活动提示弹窗，可绑定优惠券等活动；绑券时有效期跟随券，支持优惠券/商品/公告/外链跳转 |
 | 💬 意见反馈 | 用户在个人中心提交建议/反馈（联系方式可空），管理端分页查看（状态/关键字筛选）并回复是否采纳（已采纳/未采纳），用户端可查看我的建议与回复 |
 | ⚑ 审核 | 举报/违规下架/申诉/昵称审核，审核员工作台 |
-| 🖥️ 管理后台 | 仪表盘（ECharts、**7日/30日/自定义趋势**、**待处理卡片**、**低碳循环看板**）、用户/商品/**分类管理**/订单/审核/公告/**轮播图**管理、**登录来源**、**二级密码 + 次级管理员 + 删除账户**、**侧边栏折叠**、**uiverse 风格** |
+| 🖥️ 管理后台 | 仪表盘（ECharts、**7日/30日/自定义趋势**、**待处理卡片**、**低碳循环看板**）、用户/商品/**分类管理**/订单/审核/公告管理、**登录来源**、**二级密码 + 次级管理员 + 删除账户**、**侧边栏折叠**、**uiverse 风格** |
 | 🤖 AI 智能发布 | **拍照即发布**：基于 Spring AI 多模态识别首图 → 一键回填标题/描述/分类/成色 + AI 建议价区间；**未配置 API Key 自动降级本地规则引擎**；同分类已售历史成交均价修正估价；Redis 按图 24h 缓存 |
 | 💬 AI 智能客服 | **平台助手会话**：Spring AI 工具回调查订单状态/余额/公告（权限收敛）、FAQ 规则问答；大模型 + 规则引擎三层降级；快捷问题 chips；日限频；管理端「AI 接入」页配置 Base URL/Key/模型/超时（表单 + JSON 导入导出，运行时热更新），「系统设置」可开关 |
 | 🌱 低碳循环 | **我的环保贡献**（成交笔数/累计省钱/减排量/植树等效）+ 管理端**低碳循环看板**（平台总览三卡 + 近 30 日减排趋势）；减排量为平台估算口径 |
@@ -57,7 +57,6 @@ c2c/
 │   ├── suggestion/               # 意见反馈：用户提交建议/我的建议 / 管理端分页查看与回复是否采纳
 │   ├── ai/                       # AI 智能发布(多模态识别+规则引擎降级+历史价修正) / 智能客服会话看板与 FAQ 管理
 │   ├── eco/                      # 低碳循环：用户环保贡献 / 平台减排总览与趋势
-│   ├── banner/                   # 首页轮播图管理
 │   ├── announcement/             # 平台公告管理
 │   └── admin/                    # 管理端接口：认证/统计/角色
 ├── src/main/resources/           # 配置（脱敏占位符版，真实值走外部 config/）
@@ -87,7 +86,7 @@ c2c/
 ### 1. 数据库
 ```sql
 -- 全新部署：建库 + 建表 + 演示数据（init 会清空重建 c2c 库）
-source sql/init.sql;      -- 全量建表（26 张表 + 字段注释）
+source sql/init.sql;      -- 全量建表（25 张表 + 字段注释）
 source sql/data.sql;      -- 全量演示数据（8 用户含 admin 总管理员 + 30 商品覆盖全部分类）
 
 -- 注意：历史增量脚本（二级密码、管理员等级等）已全部并入全量脚本并删除，
@@ -100,7 +99,6 @@ source sql/data.sql;      -- 全量演示数据（8 用户含 admin 总管理员
 cp config/application.example.yml config/application-pro.yml
 
 mkdir logs        # Windows 先手动建日志目录（Spring Boot 不会自动创建父目录）
-cp -r assets/banners/. uploads/banners/   # 演示轮播图资源复制到上传目录（刷新首页可见）
 mvn clean package -DskipTests
 java -jar target/c2c-monolith.jar
 # 默认激活 pro profile（读取 config/application-pro.yml）；本地开发也可 --spring.profiles.active=test
@@ -165,7 +163,7 @@ cd frontend && npm run lint   # ESLint 检查 Vue 项目
 | 级别 | 标识 | 权限范围 |
 |---|---|---|
 | **总管理员（母管理）** | `admin_level=2`，username=admin | 最高权限：全部模块 + 配置次级/子级管理员并赋权 + 角色分配 + 删除账户（需二级密码） |
-| **次级/子级管理员** | `admin_level=1`，role=1 | 拥有 `admin_perms` 中勾选的模块权限（数据大屏/用户/商品/订单/审核/公告/轮播/权限），可设置自己的二级密码 |
+| **次级/子级管理员** | `admin_level=1`，role=1 | 拥有 `admin_perms` 中勾选的模块权限（数据大屏/用户/商品/订单/审核/公告/权限），可设置自己的二级密码 |
 | **审核员** | `role=2` | **最低级别**：仅可进入用户端「审核工作台」（/review/**），**不能登录管理端口**（/admin/login 仅接受 role=1） |
 | 普通用户 | role=0 | 用户端功能 |
 
@@ -191,7 +189,7 @@ cd frontend && npm run lint   # ESLint 检查 Vue 项目
 
 ## 📊 数据库表结构
 
-共 26 张表，287 个字段。
+共 25 张表，279 个字段。
 
 ### 关系图（E-R图）
 
@@ -235,7 +233,6 @@ flowchart LR
   end
   subgraph 其他
     N[NICKNAME_AUDIT 昵称审核]
-    B[BANNER 轮播图]
     CAT[CATEGORY 分类]
     CFG[SYS_CONFIG 系统配置]
     FAQ[FAQ 客服知识库]
@@ -315,21 +312,6 @@ flowchart LR
 |`replied_at`|datetime|回复时间|Y||
 |`created_at`|datetime|提交时间|N|CURRENT_TIMESTAMP|
 |`updated_at`|datetime|更新时间|N|CURRENT_TIMESTAMP|
-
-### `banner`
-
-> 首页轮播图
-
-|字段|类型|注释|可空|默认|
-|:---|---|:---|:---:|---|
-|`id`|bigint(20)|ID|N||
-|`title`|varchar(100)|标题|Y||
-|`image_url`|varchar(500)|图片地址|N||
-|`link_url`|varchar(500)|跳转链接|Y||
-|`sort_order`|int(11)|排序|Y|0|
-|`status`|tinyint(4)|状态 1启用0停用|Y|1|
-|`created_at`|datetime|创建时间|Y|CURRENT_TIMESTAMP|
-|`updated_at`|datetime|更新时间|Y|CURRENT_TIMESTAMP|
 
 ### `category`
 

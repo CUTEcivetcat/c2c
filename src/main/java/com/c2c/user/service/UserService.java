@@ -33,6 +33,9 @@ public interface UserService {
     /** 找回密码 */
     void resetPassword(ResetPasswordDTO dto);
 
+    /** 修改密码（校验原密码，成功后使该用户全部已签发令牌失效） */
+    void changePassword(Long userId, String oldPassword, String newPassword);
+
     /** 绑定手机号 */
     void bindPhone(Long userId, String phone, String smsCode);
 

@@ -2,7 +2,6 @@ const request = require('./request.js')
 
 module.exports = {
   // ==================== 公共 ====================
-  getBanners: () => request.get('/banner/list'),
   getAnnouncements: (params) => request.get('/announcement/list', params),
   getAnnouncementLatest: (limit) => request.get('/announcement/latest', { limit: limit || 3 }),
   getAnnouncementForce: () => request.get('/announcement/force'),

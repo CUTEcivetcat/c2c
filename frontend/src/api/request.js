@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
-import { getToken, clearAuth } from '@/utils/auth'
+import { getToken, clearAuth, setLoginNotice } from '@/utils/auth'
 
 const request = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_PATH || '/api/v1',
@@ -19,15 +19,25 @@ request.interceptors.request.use(
   error => Promise.reject(error)
 )
 
+// 登录态失效：清理本地登录态，记录提示（封禁/过期原因）并跳转登录页
+const goLogin = (message) => {
+  clearAuth()
+  setLoginNotice(message || '请先登录')
+  if (!window.location.pathname.startsWith('/login')) {
+    window.location.href = '/login'
+  } else if (message) {
+    ElMessage.error(message)
+  }
+}
+
 // 响应拦截器（含 GET 弱网自动重试一次：仅网络层失败重试，写请求不重试避免重复下单/支付）
 request.interceptors.response.use(
   response => {
     const { code, message, data } = response.data
     if (code === 200) return data
     if (code === 401) {
-      clearAuth()
-      window.location.href = '/login'
-      return Promise.reject(new Error('请先登录'))
+      goLogin(message)
+      return Promise.reject(new Error(message || '请先登录'))
     }
     ElMessage.error(message || '请求失败')
     return Promise.reject(new Error(message))
@@ -38,10 +48,7 @@ request.interceptors.response.use(
     const cfg = error.config || {}
     if (status === 401) {
       // 后端返回真实 HTTP 401（AuthTokenFilter），清理本地登录态并跳登录
-      localStorage.removeItem('token')
-      localStorage.removeItem('userInfo')
-      ElMessage.error(msg || '请先登录')
-      if (!window.location.pathname.startsWith('/login')) window.location.href = '/login'
+      goLogin(msg)
     } else if (!status && cfg.method === 'get' && !cfg._retried) {
       // 网络层失败（无响应状态）→ GET 幂等请求重试一次
       cfg._retried = true

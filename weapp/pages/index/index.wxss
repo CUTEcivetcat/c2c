@@ -46,9 +46,6 @@
 .search-ico { color: var(--primary); font-size: 32rpx; margin-right: 14rpx; }
 .search-ph { color: var(--ink-3); font-size: 27rpx; }
 
-/* 轮播图 */
-.banner { height: 260rpx; margin-top: 44rpx; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
-.banner-img { width: 100%; height: 260rpx; background: #eef1f5; }
 
 /* 公告横幅 */
 .notice-bar {

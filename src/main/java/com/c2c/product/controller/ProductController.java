@@ -36,7 +36,7 @@ public class ProductController {
     private final ProductMapper productMapper;
 
     @Operation(summary = "发布商品", description = "需登录")
-    @RateLimit(limit = 20, windowSec = 60, message = "发布过于频繁，请稍后再试")
+    @RateLimit(limit = 20, windowSec = 60, message = "发布过于频繁，请 {minutes} 分钟后重试")
     @PostMapping(ApiPath.PRODUCT)
     public R<Long> publish(@Valid @RequestBody ProductCreateDTO dto,
                            @Parameter(hidden = true) @RequestHeader("X-User-Id") Long userId) {

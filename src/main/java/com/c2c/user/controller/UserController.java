@@ -51,7 +51,7 @@ public class UserController {
      * <p>安全说明：默认不回显验证码，仅当 app.sms-echo-code=true（本地开发）时返回 code 字段，生产必须保持 false。</p>
      */
     @Operation(summary = "发送验证码", description = "account 自动识别手机号或邮箱。验证码仅通过短信/邮件下发，生产环境不回显")
-    @RateLimit(limit = 5, windowSec = 60, message = "验证码发送过于频繁，请 1 分钟后再试")
+    @RateLimit(limit = 5, windowSec = 60, message = "验证码发送过于频繁，请 {minutes} 分钟后重试")
     @PostMapping(ApiPath.USER_SMS_SEND)
     public R<Map<String, String>> sendSms(@Parameter(description = "手机号或邮箱") @RequestParam("account") String account) {
         String code = userService.sendVerificationCodeAndReturn(account);
@@ -71,7 +71,8 @@ public class UserController {
      * account 自动识别手机号或邮箱
      */
     @Operation(summary = "登录", description = "loginType=1 密码登录 / loginType=2 验证码登录；account 自动识别手机号或邮箱")
-    @RateLimit(limit = 10, windowSec = 60, message = "登录尝试过于频繁，请稍后再试")
+    @RateLimit(limit = 10, windowSec = 60, configPrefix = "security.user-login-rate-limit",
+            message = "登录尝试过于频繁，请 {minutes} 分钟后重试")
     @PostMapping(ApiPath.USER_LOGIN)
     public R<LoginVO> login(@Valid @RequestBody LoginDTO dto) {
         LoginVO vo;
@@ -87,7 +88,7 @@ public class UserController {
 
     @Operation(summary = "注册")
     @PostMapping(ApiPath.USER_REGISTER)
-    @RateLimit(limit = 5, windowSec = 60, message = "注册请求过于频繁，请稍后再试")
+    @RateLimit(limit = 5, windowSec = 60, message = "注册请求过于频繁，请 {minutes} 分钟后重试")
     public R<Void> register(@Valid @RequestBody RegisterDTO dto) {
         userService.register(dto);
         return R.ok();
@@ -107,6 +108,15 @@ public class UserController {
     @PostMapping(ApiPath.USER_RESET_PASSWORD)
     public R<Void> resetPassword(@Valid @RequestBody ResetPasswordDTO dto) {
         userService.resetPassword(dto);
+        return R.ok();
+    }
+
+    @Operation(summary = "修改密码", description = "登录用户校验原密码后修改密码，成功后旧令牌全部失效需重新登录")
+    @RateLimit(limit = 10, windowSec = 60, message = "操作过于频繁，请 {minutes} 分钟后重试")
+    @PostMapping(ApiPath.USER_CHANGE_PASSWORD)
+    public R<Void> changePassword(@Valid @RequestBody ChangePasswordDTO dto,
+                                  @Parameter(hidden = true) @RequestHeader("X-User-Id") Long userId) {
+        userService.changePassword(userId, dto.getOldPassword(), dto.getNewPassword());
         return R.ok();
     }
 

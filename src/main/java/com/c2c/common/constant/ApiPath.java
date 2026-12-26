@@ -18,6 +18,7 @@ public interface ApiPath {
     String USER_WECHAT_LOGIN = "/user/wechat-login";
     String USER_REGISTER = "/user/register";
     String USER_RESET_PASSWORD = "/user/reset-password";
+    String USER_CHANGE_PASSWORD = "/user/change-password";
     String USER_BIND_PHONE = "/user/bind-phone";
     String USER_BIND_EMAIL = "/user/bind-email";
     String USER_LOGOUT = "/user/logout";
@@ -177,12 +178,6 @@ public interface ApiPath {
     String POPUP_ADMIN = "/admin/popup";
     String POPUP_ADMIN_ID = "/admin/popup/{id}";
     String POPUP_ADMIN_STATUS = "/admin/popup/{id}/status";
-
-    // ==================== 轮播图 /banner ====================
-    String BANNER_LIST = "/banner/list";
-    String BANNER_ADMIN_LIST = "/admin/banner/list";
-    String BANNER_ADMIN = "/admin/banner";
-    String BANNER_ADMIN_ID = "/admin/banner/{id}";
 
     // ==================== AI 智能发布 /ai（需登录） ====================
     String AI = "/ai";

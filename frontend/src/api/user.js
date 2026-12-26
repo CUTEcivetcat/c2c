@@ -12,6 +12,9 @@ export const register = (data) => request.post('/user/register', data)
 // 找回密码
 export const resetPassword = (data) => request.post('/user/reset-password', data)
 
+// 修改密码（需登录，校验原密码）
+export const changePassword = (data) => request.post('/user/change-password', data)
+
 // 绑定手机号
 export const bindPhone = (data) => request.post('/user/bind-phone', data)
 

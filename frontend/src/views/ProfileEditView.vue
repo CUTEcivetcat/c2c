@@ -31,6 +31,30 @@
       </el-form>
     </div>
 
+    <!-- 修改密码 -->
+    <div class="pe-card">
+      <h3 class="pe-title">修改密码</h3>
+      <el-form label-position="top" class="bind-form" @submit.prevent="submitPassword">
+        <el-form-item label="原密码">
+          <el-input v-model="pwdForm.oldPassword" type="password" show-password
+                    placeholder="请输入当前登录密码" maxlength="32" autocomplete="current-password" />
+        </el-form-item>
+        <el-form-item label="新密码">
+          <el-input v-model="pwdForm.newPassword" type="password" show-password
+                    placeholder="8-32 位新密码" maxlength="32" autocomplete="new-password" />
+        </el-form-item>
+        <el-form-item label="确认新密码">
+          <el-input v-model="pwdForm.confirmPassword" type="password" show-password
+                    placeholder="再次输入新密码" maxlength="32" autocomplete="new-password"
+                    @keyup.enter="submitPassword" />
+        </el-form-item>
+        <p class="pe-tip" style="margin:-6px 0 14px">修改成功后需使用新密码重新登录。</p>
+        <el-button type="primary" plain :loading="pwdBusy" @click="submitPassword" style="border-radius:12px">
+          修改密码
+        </el-button>
+      </el-form>
+    </div>
+
     <!-- 账号绑定：手机号 -->
     <div class="pe-card">
       <h3 class="pe-title">绑定手机号</h3>
@@ -85,14 +109,41 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
-import { updateProfile, bindPhone, bindEmail, sendSms } from '@/api/user'
+import { updateProfile, bindPhone, bindEmail, sendSms, changePassword } from '@/api/user'
+import { clearAuth } from '@/utils/auth'
 import { ElMessage } from 'element-plus'
 
 const store = useUserStore()
+const router = useRouter()
 const saving = ref(false)
 
 const profile = ref({ nickname: '', gender: 0, bio: '' })
+
+// 修改密码
+const pwdForm = ref({ oldPassword: '', newPassword: '', confirmPassword: '' })
+const pwdBusy = ref(false)
+
+const submitPassword = async () => {
+  const { oldPassword, newPassword, confirmPassword } = pwdForm.value
+  if (!oldPassword) return ElMessage.warning('请输入原密码')
+  if (!newPassword) return ElMessage.warning('请输入新密码')
+  if (newPassword.length < 8 || newPassword.length > 32) return ElMessage.warning('新密码长度需为 8-32 位')
+  if (newPassword !== confirmPassword) return ElMessage.warning('两次输入的新密码不一致')
+  if (newPassword === oldPassword) return ElMessage.warning('新密码不能与原密码相同')
+  pwdBusy.value = true
+  try {
+    await changePassword({ oldPassword, newPassword })
+    pwdForm.value = { oldPassword: '', newPassword: '', confirmPassword: '' }
+    // 后端已递增令牌版本使旧 token 失效，清理本地登录态并引导重新登录
+    clearAuth()
+    store.token = ''
+    store.userInfo = null
+    ElMessage.success('密码修改成功，请重新登录')
+    router.push('/login')
+  } catch (e) { /* 拦截器已提示 */ } finally { pwdBusy.value = false }
+}
 
 // 手机号绑定/换绑
 const phoneForm = ref({ phone: '', code: '' })

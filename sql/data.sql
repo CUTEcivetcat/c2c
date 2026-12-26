@@ -211,14 +211,6 @@ VALUES
 (3, 24, 3, 5, '折叠桌还在吗？', 35.00, 1, NULL, NOW(), NOW());
 
 -- -------------------------------------------------------------
--- 首页轮播图（banner）
--- -------------------------------------------------------------
-INSERT INTO `banner` (`id`, `title`, `image_url`, `link_url`, `sort_order`, `status`, `created_at`, `updated_at`) VALUES
-(1, '开学季 · 数码好物专场', '/files/banners/banner-digital.png', '/pages/product/detail?id=24', 1, 1, NOW(), NOW()),
-(2, '宿舍收纳神器 · 二手价带走', '/files/banners/banner-storage.png', '/pages/product/detail?id=27', 2, 1, NOW(), NOW()),
-(3, '考研资料一站备齐', '/files/demo/cet4.jpg', '/pages/product/detail?id=13', 3, 1, NOW(), NOW());
-
--- -------------------------------------------------------------
 -- 公告（登录弹窗 + 滚动公告）
 -- -------------------------------------------------------------
 INSERT INTO `announcement` (`id`, `title`, `content`, `type`, `status`, `pinned`, `is_force`, `min_seconds`, `scroll`, `show_on_publish`, `created_by`, `created_at`, `updated_at`) VALUES
@@ -236,7 +228,14 @@ INSERT INTO `sys_config` (`config_key`, `config_value`, `remark`) VALUES
 ('sys.sms-echo-code', 'false', '验证码是否在接口响应中回显（仅本地/演示环境允许开启，生产必须关闭）'),
 ('security.admin-login-lock.enabled', 'true', '管理员登录失败锁定开关'),
 ('security.admin-login-lock.max-attempts', '5', '管理员登录连续失败次数上限（达到后锁定）'),
-('security.admin-login-lock.lock-minutes', '15', '管理员登录锁定时长（分钟）');
+('security.admin-login-lock.lock-minutes', '15', '管理员登录锁定时长（分钟）'),
+('security.admin-login-rate-limit.limit', '10', '管理员登录频率限制：窗口内最大尝试次数'),
+('security.admin-login-rate-limit.window-seconds', '60', '管理员登录频率限制：统计窗口（秒）'),
+('security.user-login-lock.enabled', 'true', '用户登录失败锁定开关'),
+('security.user-login-lock.max-attempts', '5', '用户登录连续失败次数上限（达到后锁定）'),
+('security.user-login-lock.lock-minutes', '15', '用户登录锁定时长（分钟）'),
+('security.user-login-rate-limit.limit', '10', '用户登录频率限制：窗口内最大尝试次数'),
+('security.user-login-rate-limit.window-seconds', '60', '用户登录频率限制：统计窗口（秒）');
 
 -- -------------------------------------------------------------
 -- 平台助手账号（AI 客服对端，id 固定 90000001；不参与登录与统计）

@@ -33,7 +33,7 @@ JwtUtils.validate(token, secret)        // 是否有效
 4. 通过 → 写入请求头 `X-User-Id` → 放行
 5. 失败 → 返回 401
 
-**白名单示例**：`/user/login`、`/user/register`、`/product/list`、`/banner/list`、`/v3/api-docs`...
+**白名单示例**：`/user/login`、`/user/register`、`/product/list`、`/v3/api-docs`...
 
 **Controller 取值**：`@RequestHeader("X-User-Id") Long userId`
 

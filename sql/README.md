@@ -1,13 +1,14 @@
 # SQL 目录说明
 
-> **当前只有一套全量脚本**：历史增量（banner 表、二级密码、三级权限、扩充数据）已全部并入 `init.sql` + `data.sql`，无需再执行任何增量/归档脚本。
+> **当前只有一套全量脚本**：历史增量（二级密码、三级权限、扩充数据）已全部并入 `init.sql` + `data.sql`，无需再执行任何增量/归档脚本。
+> 轮播图（banner）功能已废弃并清理，全量脚本不再包含 `banner` 表；存量库可执行 `sql/sqlgx/2026-12-26_1300.sql` 删除旧表并补齐登录重试配置项。
 
 ## 一、全量脚本（全新环境 / 重灌唯一入口）
 
 | 文件 | 用途 | 用法 |
 |---|---|---|
-| `init.sql` | **全量建表**：21 张表 + 全部字段（含 `secondary_pwd`、`admin_level`、`admin_perms`、`banner`、`sys_config`、`faq` 客服知识库） | `mysql -uroot -p c2c < init.sql` |
-| `data.sql` | **全量演示数据**：8 用户（admin 总管理员）+ 平台助手账号 + 30 条 FAQ + 6 项系统配置 + 30 商品、图、订单/钱包等 | `mysql -uroot -p c2c < data.sql` |
+| `init.sql` | **全量建表**：25 张表 + 全部字段（含 `secondary_pwd`、`admin_level`、`admin_perms`、`sys_config`、`faq` 客服知识库） | `mysql -uroot -p c2c < init.sql` |
+| `data.sql` | **全量演示数据**：8 用户（admin 总管理员）+ 平台助手账号 + 30 条 FAQ + 登录锁定/限流等系统配置 + 30 商品、图、订单/钱包等 | `mysql -uroot -p c2c < data.sql` |
 
 ```bash
 mysql -uroot -p c2c < init.sql   # ① 建表（会清空重建 c2c 库）

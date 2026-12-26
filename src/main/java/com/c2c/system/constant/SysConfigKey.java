@@ -20,6 +20,27 @@ public interface SysConfigKey {
     /** 管理员登录锁定时长（分钟） */
     String ADMIN_LOGIN_LOCK_LOCK_MINUTES = "security.admin-login-lock.lock-minutes";
 
+    /** 用户登录失败锁定开关 */
+    String USER_LOGIN_LOCK_ENABLED = "security.user-login-lock.enabled";
+
+    /** 用户登录连续失败次数上限（达到后锁定） */
+    String USER_LOGIN_LOCK_MAX_ATTEMPTS = "security.user-login-lock.max-attempts";
+
+    /** 用户登录锁定时长（分钟） */
+    String USER_LOGIN_LOCK_LOCK_MINUTES = "security.user-login-lock.lock-minutes";
+
+    /** 用户登录频率限制：窗口内最大尝试次数（@RateLimit configPrefix=security.user-login-rate-limit） */
+    String USER_LOGIN_RATE_LIMIT_MAX = "security.user-login-rate-limit.limit";
+
+    /** 用户登录频率限制：统计窗口（秒） */
+    String USER_LOGIN_RATE_LIMIT_WINDOW_SECONDS = "security.user-login-rate-limit.window-seconds";
+
+    /** 管理员登录频率限制：窗口内最大尝试次数（@RateLimit configPrefix=security.admin-login-rate-limit） */
+    String ADMIN_LOGIN_RATE_LIMIT_MAX = "security.admin-login-rate-limit.limit";
+
+    /** 管理员登录频率限制：统计窗口（秒） */
+    String ADMIN_LOGIN_RATE_LIMIT_WINDOW_SECONDS = "security.admin-login-rate-limit.window-seconds";
+
     /** AI 客服总开关 */
     String AI_ASSISTANT_ENABLED = "sys.ai-assistant.enabled";
 

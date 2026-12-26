@@ -4,6 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.c2c.common.constant.ApiPath;
 import com.c2c.common.exception.BusinessException;
+import com.c2c.common.ratelimit.RateLimit;
 import com.c2c.common.result.R;
 import com.c2c.common.utils.JwtUtils;
 import com.c2c.system.constant.SysConfigKey;
@@ -57,6 +58,8 @@ public class AdminAuthController {
      * 管理员登录：account 支持 手机号 / 邮箱 / 用户名
      */
     @Operation(summary = "管理员登录", description = "account 支持手机号 / 邮箱 / 用户名，密码用 BCrypt 校验，成功返回带 role=ADMIN 的 token")
+    @RateLimit(limit = 10, windowSec = 60, configPrefix = "security.admin-login-rate-limit",
+            message = "登录尝试过于频繁，请 {minutes} 分钟后重试")
     @PostMapping(ApiPath.ADMIN_LOGIN)
     public R<Map<String, Object>> login(@RequestBody Map<String, String> body) {
         String account = body.get("account");
@@ -162,8 +165,11 @@ public class AdminAuthController {
         if (!lockEnabled()) {
             return;
         }
-        if (Boolean.TRUE.equals(redisTemplate.hasKey(LOCK_KEY_PREFIX + account))) {
-            throw new BusinessException("登录失败次数过多，账号已锁定，请稍后再试");
+        String lockKey = LOCK_KEY_PREFIX + account;
+        if (Boolean.TRUE.equals(redisTemplate.hasKey(lockKey))) {
+            int lockMinutes = sysConfigService.getInt(SysConfigKey.ADMIN_LOGIN_LOCK_LOCK_MINUTES, 15);
+            long minutes = remainingMinutes(lockKey, lockMinutes);
+            throw new BusinessException("登录失败次数过多，账号已锁定，请 " + minutes + " 分钟后重试");
         }
     }
 
@@ -171,8 +177,8 @@ public class AdminAuthController {
         if (!lockEnabled()) {
             return;
         }
-        int maxAttempts = sysConfigService.getInt(SysConfigKey.ADMIN_LOGIN_LOCK_MAX_ATTEMPTS, 5);
-        int lockMinutes = sysConfigService.getInt(SysConfigKey.ADMIN_LOGIN_LOCK_LOCK_MINUTES, 15);
+        int maxAttempts = Math.max(1, sysConfigService.getInt(SysConfigKey.ADMIN_LOGIN_LOCK_MAX_ATTEMPTS, 5));
+        int lockMinutes = Math.max(1, sysConfigService.getInt(SysConfigKey.ADMIN_LOGIN_LOCK_LOCK_MINUTES, 15));
         String failKey = FAIL_KEY_PREFIX + account;
         Long fails = redisTemplate.opsForValue().increment(failKey);
         if (fails != null && fails == 1L) {
@@ -182,8 +188,21 @@ public class AdminAuthController {
             redisTemplate.opsForValue().set(LOCK_KEY_PREFIX + account, "1", lockMinutes, TimeUnit.MINUTES);
             redisTemplate.delete(failKey);
             log.warn("管理员登录连续失败 {} 次，锁定 {} 分钟：account={}", maxAttempts, lockMinutes, account);
-            throw new BusinessException("登录失败" + maxAttempts + "次，账号已锁定" + lockMinutes + "分钟");
+            throw new BusinessException("登录失败" + maxAttempts + "次，账号已锁定，请 " + lockMinutes + " 分钟后重试");
         }
+    }
+
+    /** 按 Redis 键剩余 TTL 向上取整为分钟；读不到 TTL 时回退到配置的锁定时长 */
+    private long remainingMinutes(String key, int fallbackMinutes) {
+        try {
+            Long ttl = redisTemplate.getExpire(key, TimeUnit.SECONDS);
+            if (ttl != null && ttl > 0) {
+                return (ttl + 59) / 60;
+            }
+        } catch (Exception ignored) {
+            // 读取 TTL 失败时按配置时长提示，不影响锁定拦截
+        }
+        return Math.max(1, fallbackMinutes);
     }
 
     private void clearLoginLock(String account) {

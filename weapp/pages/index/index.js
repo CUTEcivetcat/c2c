@@ -15,7 +15,6 @@ const CAT_ICONS = {
 
 Page({
   data: {
-    banners: [],
     notices: [],
     categories: [],
     products: [],
@@ -35,7 +34,6 @@ Page({
   catIcon: function (name) { return CAT_ICONS[name] || '' },
 
   onLoad: function () {
-    this.loadBanners()
     this.loadNotices()
     this.loadCategories()
     this.loadProducts()
@@ -43,7 +41,6 @@ Page({
 
   onPullDownRefresh: function () {
     var that = this
-    this.loadBanners()
     this.loadNotices()
     this.setData({ page: 1, hasMore: true }, function () {
       that.loadProducts(true)
@@ -54,22 +51,6 @@ Page({
     if (this.data.hasMore && !this.data.loading) {
       this.loadProducts()
     }
-  },
-
-  loadBanners: function () {
-    var that = this
-    api.getBanners().then(function (list) {
-      // 过滤无图 banner，避免渲染出灰底空白
-      var arr = (list || []).filter(function (b) { return b && b.imageUrl })
-      that.setData({ banners: arr })
-    }).catch(function () {})
-  },
-
-  // banner 图片加载失败 → 隐藏该项（不显示灰底空白）
-  onBannerError: function (e) {
-    var idx = e.currentTarget.dataset.index
-    var arr = this.data.banners.slice()
-    if (arr[idx]) { arr.splice(idx, 1); this.setData({ banners: arr }) }
   },
 
   loadNotices: function () {
