@@ -1,7 +1,7 @@
 <template>
   <div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-      <h2 style="font-size:22px;color:#2d3436">🎟️ 优惠券管理</h2>
+      <h2 style="font-size:22px;color:var(--el-text-color-primary)">🎟️ 优惠券管理</h2>
       <el-button type="primary" @click="openDialog()">➕ 新增优惠券</el-button>
     </div>
 
@@ -19,7 +19,7 @@
           <el-tag :type="row.type === 2 ? 'warning' : row.type === 3 ? 'primary' : 'success'" size="small">{{ typeText(row.type) }}</el-tag>
         </template></el-table-column>
         <el-table-column label="优惠力度" width="120"><template #default="{row}">
-          <span style="font-weight:600;color:#111111">{{ strengthText(row) }}</span>
+          <span style="font-weight:600;color:var(--el-text-color-primary)">{{ strengthText(row) }}</span>
         </template></el-table-column>
         <el-table-column label="使用门槛" width="110"><template #default="{row}">
           <span v-if="!row.minAmount || Number(row.minAmount) === 0">无门槛</span>

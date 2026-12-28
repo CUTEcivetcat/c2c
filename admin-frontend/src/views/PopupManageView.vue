@@ -1,7 +1,7 @@
 <template>
   <div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-      <h2 style="font-size:22px;color:#2d3436">🎯 活动弹窗管理</h2>
+      <h2 style="font-size:22px;color:var(--el-text-color-primary)">🎯 活动弹窗管理</h2>
       <el-button type="primary" @click="openDialog()">➕ 新增弹窗</el-button>
     </div>
 

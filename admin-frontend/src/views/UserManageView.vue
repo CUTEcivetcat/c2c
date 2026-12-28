@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2 style="font-size:22px;margin-bottom:20px;color:#2d3436">👥 用户管理</h2>
+    <h2 style="font-size:22px;margin-bottom:20px;color:var(--el-text-color-primary)">👥 用户管理</h2>
     <div style="display:flex;gap:12px;margin-bottom:20px">
       <el-input v-model="keyword" placeholder="搜索手机号/邮箱/昵称" clearable style="width:300px" @change="load" />
       <el-button type="primary" @click="load" :loading="loading">搜索</el-button>

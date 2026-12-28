@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2 style="font-size:22px;margin-bottom:20px;color:#2d3436">🤖 AI 接入配置</h2>
+    <h2 style="font-size:22px;margin-bottom:20px;color:var(--el-text-color-primary)">🤖 AI 接入配置</h2>
 
     <el-alert type="info" :closable="false" style="margin-bottom:16px"
               title="配置保存后即时生效（sys_config 运行时热更新），客服对话与多模态商品发布两条链路共用同一模型。Base URL 或 API Key 留空时，自动降级本地规则引擎，不发起真实调用。仅总管理员可见本页面。" />

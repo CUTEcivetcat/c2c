@@ -1,7 +1,7 @@
 <template>
   <div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-      <h2 style="font-size:22px;color:#2d3436">🗂️ 分类管理</h2>
+      <h2 style="font-size:22px;color:var(--el-text-color-primary)">🗂️ 分类管理</h2>
       <el-button type="primary" @click="openDialog()">➕ 新增分类</el-button>
     </div>
 
@@ -18,7 +18,7 @@
         <el-table-column prop="sortOrder" label="排序" width="90" />
         <el-table-column label="图标" min-width="160">
           <template #default="{row}">
-            <span v-if="row.iconUrl" style="color:#636e72">{{ row.iconUrl }}</span>
+            <span v-if="row.iconUrl" style="color:var(--el-text-color-secondary)">{{ row.iconUrl }}</span>
             <span v-else style="color:#b2bec3">未设置</span>
           </template>
         </el-table-column>

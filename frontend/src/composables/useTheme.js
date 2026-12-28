@@ -63,10 +63,19 @@ function switchWithReveal(next, event) {
       await nextTick()
     })
     transition.ready.then(() => {
+      // 水波纹扩散：半径分段放缓，形成一圈圈向外漾开的节奏
       doc.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
         {
-          duration: 1000,
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${radius * 0.62}px at ${x}px ${y}px)`,
+            `circle(${radius * 0.86}px at ${x}px ${y}px)`,
+            `circle(${radius}px at ${x}px ${y}px)`
+          ],
+          offset: [0, 0.45, 0.72, 1]
+        },
+        {
+          duration: 2200,
           easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
           pseudoElement: '::view-transition-new(root)'
         }

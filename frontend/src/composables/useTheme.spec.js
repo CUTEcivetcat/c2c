@@ -56,10 +56,11 @@ describe('useTheme 明暗切换与扩散动画', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true)
     expect(animate).toHaveBeenCalledTimes(1)
     const [keyframes, options] = animate.mock.calls[0]
-    expect(keyframes.clipPath).toEqual([
-      'circle(0px at 120px 80px)',
-      expect.stringMatching(/^circle\(\d+(\.\d+)?px at 120px 80px\)$/)
-    ])
+    expect(keyframes.clipPath).toHaveLength(4)
+    expect(keyframes.clipPath[0]).toBe('circle(0px at 120px 80px)')
+    expect(keyframes.clipPath[3]).toMatch(/^circle\(\d+(\.\d+)?px at 120px 80px\)$/)
+    expect(keyframes.offset).toEqual([0, 0.45, 0.72, 1])
+    expect(options.duration).toBe(2200)
     expect(options.pseudoElement).toBe('::view-transition-new(root)')
     button.remove()
   })

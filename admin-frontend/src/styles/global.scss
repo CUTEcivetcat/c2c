@@ -14,12 +14,12 @@ $primary: #111111;
 .skeleton-line {
   position: relative;
   overflow: hidden;
-  background: #eef1f5;
+  background: #232327;
   border-radius: 6px;
   &::after {
     content: '';
     position: absolute; inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
     animation: shimmer 1.4s infinite;
   }
 }
@@ -27,32 +27,32 @@ $primary: #111111;
 
 // 主按钮光晕
 .el-button--primary {
-  box-shadow: 0 4px 14px rgba($primary, 0.25);
-  &:hover { box-shadow: 0 6px 20px rgba($primary, 0.38); }
+  box-shadow: 0 4px 14px rgba(255,255,255,0.12);
+  &:hover { box-shadow: 0 6px 20px rgba(255,255,255,0.2); }
 }
 
 // 卡片悬浮（管理端列表卡片/统计卡）
 .el-card {
   transition: all 0.25s ease;
-  &:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.10) !important; }
+  &:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.45) !important; }
 }
 
 // 表格行悬浮高亮
 .el-table__body tr:hover > td.el-table__cell {
-  background: rgba($primary, 0.04) !important;
+  background: rgba(255,255,255,0.06) !important;
 }
 
 // 输入框聚焦发光
 .el-input__wrapper.is-focus,
 .el-textarea__inner:focus {
-  box-shadow: 0 0 0 3px rgba($primary, 0.15) !important;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.14) !important;
 }
 
 // 数字强调（Dashboard 统计）
 .stat-number {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(135deg, $primary, #333333);
+  background: linear-gradient(135deg, #d4d4d8, #8f8f99);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -60,7 +60,7 @@ $primary: #111111;
 
 // 图片渐变占位
 img {
-  background: linear-gradient(120deg, #f2f4f7 25%, #e9edf2 37%, #f2f4f7 63%);
+  background: linear-gradient(120deg, #1c1c1f 25%, #26262a 37%, #1c1c1f 63%);
   background-size: 400% 100%;
   animation: shimmer 1.6s infinite;
 }

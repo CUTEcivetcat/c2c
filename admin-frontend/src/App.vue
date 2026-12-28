@@ -124,9 +124,11 @@ const logout = () => {
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f0f2f5}
+html,body,#app{min-height:100%}
+html{background:#0a0a0a;color-scheme:dark}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#0a0a0a;color:#dcdce1}
 .admin-layout{display:flex;min-height:100vh}
-.admin-sidebar{width:220px;background:linear-gradient(180deg,#1a1a2e,#16213e);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:width 0.25s cubic-bezier(0.4,0,0.2,1)}
+.admin-sidebar{width:220px;background:#0d0d0f;border-right:1px solid rgba(255,255,255,0.08);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:width 0.25s cubic-bezier(0.4,0,0.2,1)}
 .admin-sidebar.collapsed{width:60px}
 .sidebar-brand{display:flex;align-items:center;gap:10px;padding:20px;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0}
 .brand-icon{font-size:24px;flex-shrink:0}
@@ -143,12 +145,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
 .nav-item{display:flex;align-items:center;gap:10px;padding:12px 20px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:14px;transition:all 0.2s;border-left:3px solid transparent;white-space:nowrap}
 .admin-sidebar.collapsed .nav-item{padding:14px 0;justify-content:center;border-left:none}
 .nav-item:hover{color:#fff;background:rgba(255,255,255,0.06)}
-.nav-item.router-link-active{color:#fff;background:rgba(255,255,255,0.1);border-left-color:#111111}
+.nav-item.router-link-active{color:#fff;background:rgba(255,255,255,0.12);border-left-color:#f4f4f5}
 .sidebar-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,0.08);position:relative;flex-shrink:0;background:inherit}
 .admin-sidebar.collapsed .sidebar-footer{padding:14px 8px}
 .admin-user{display:flex;align-items:center;gap:10px;padding:6px 4px 12px}
 .admin-sidebar.collapsed .admin-user{justify-content:center;padding:6px 0 12px}
-.admin-avatar{background:linear-gradient(135deg,#111111,#333333);flex-shrink:0}
+.admin-avatar{background:linear-gradient(135deg,#f4f4f5,#a1a1aa);color:#0a0a0a !important;font-weight:700;flex-shrink:0}
 .admin-info{display:flex;flex-direction:column;line-height:1.3;min-width:0}
 .admin-nick{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .admin-info small{font-size:11px;color:#00b894}
@@ -171,7 +173,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
   font-size: 16px; transition: all 0.25s ease;
 }
 .collapse-btn:hover {
-  background: rgba(255,255,255,0.18); color: #111111;
+  background: rgba(255,255,255,0.18); color: #ffffff;
   transform: scale(1.1);
 }
 .collapse-btn:active { transform: scale(0.95); }
@@ -179,7 +181,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
   background: rgba(255,255,255,0.06);
 }
 
-.admin-main{flex:1;margin-left:220px;padding:24px;overflow-x:hidden;transition:margin-left 0.25s cubic-bezier(0.4,0,0.2,1)}
+.admin-main{flex:1;margin-left:220px;padding:24px;overflow-x:hidden;background:#0a0a0a;transition:margin-left 0.25s cubic-bezier(0.4,0,0.2,1)}
 .admin-main.collapsed{margin-left:60px}
 
 /* ===== 全局 uiverse 风格覆盖 ===== */
@@ -187,11 +189,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
 /* 卡片统一样式 */
 .admin-main .el-card {
   border-radius: 16px !important;
-  border: 1px solid #f0f2f5 !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  background: #141416 !important;
+  color: #e5e7eb;
   transition: all 0.25s ease !important;
 }
 .admin-main .el-card:hover {
-  box-shadow: 0 8px 28px rgba(0,0,0,0.07) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.45) !important;
 }
 
 /* 表格统一样式 */
@@ -200,23 +204,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
   overflow: hidden;
 }
 .admin-main .el-table th.el-table__cell {
-  background: #fafbfc !important;
+  background: #1a1a1d !important;
   font-weight: 700 !important;
-  color: #2d3436 !important;
+  color: #e5e7eb !important;
 }
 .admin-main .el-table--striped .el-table__body tr.el-table__row--striped td {
-  background: #f8f9fa !important;
+  background: #17171a !important;
 }
 
 /* 输入框统一样式 */
 .admin-main .el-input__wrapper {
   border-radius: 12px !important;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.02) !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.12) inset !important;
+  background: #17171a !important;
   transition: all 0.2s ease !important;
 }
 .admin-main .el-input__wrapper:focus-within {
-  box-shadow: 0 0 0 3px rgba(17,17,17,0.08) !important;
-  border-color: #111111 !important;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.14) !important;
+  border-color: #d4d4d8 !important;
 }
 .admin-main .el-select .el-input__wrapper {
   border-radius: 12px !important;
@@ -229,14 +234,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
   transition: all 0.2s ease !important;
 }
 .admin-main .el-button--primary {
-  background: linear-gradient(135deg, #111111, #333333) !important;
+  background: linear-gradient(135deg, #e4e4e7, #c4c4cc) !important;
   border: none !important;
-  color: #fff !important;
+  color: #0a0a0a !important;
 }
 .admin-main .el-button--primary:hover {
-  background: linear-gradient(135deg, #000000, #111111) !important;
+  background: linear-gradient(135deg, #efeff1, #d4d4d8) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(17,17,17,0.22) !important;
+  box-shadow: 0 4px 14px rgba(255,255,255,0.16) !important;
 }
 .admin-main .el-button--primary:active {
   transform: translateY(0);
@@ -273,32 +278,32 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
   border: 1.5px solid currentColor !important;
 }
 .admin-main .el-button--primary.is-plain {
-  color: #111111 !important;
+  color: #d4d4d8 !important;
 }
 .admin-main .el-button--primary.is-plain:hover {
-  background: #f2f2f2 !important;
-  color: #000000 !important;
-  box-shadow: 0 4px 14px rgba(17,17,17,0.12) !important;
+  background: rgba(255,255,255,0.12) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(255,255,255,0.08) !important;
 }
 .admin-main .el-button--success.is-plain {
   color: #67c23a !important;
 }
 .admin-main .el-button--success.is-plain:hover {
-  background: #f4f4f4 !important;
+  background: rgba(103,194,58,0.14) !important;
   color: #5daf34 !important;
 }
 .admin-main .el-button--warning.is-plain {
   color: #e6a23c !important;
 }
 .admin-main .el-button--warning.is-plain:hover {
-  background: #f4f4f4 !important;
+  background: rgba(230,162,60,0.14) !important;
   color: #cf9236 !important;
 }
 .admin-main .el-button--danger.is-plain {
   color: #e74c3c !important;
 }
 .admin-main .el-button--danger.is-plain:hover {
-  background: #f7f7f7 !important;
+  background: rgba(231,76,60,0.14) !important;
   color: #d63031 !important;
 }
 .admin-main .el-button.is-plain:hover {

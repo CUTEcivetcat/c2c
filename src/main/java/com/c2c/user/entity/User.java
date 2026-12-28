@@ -35,7 +35,8 @@ public class User {
     /** 邮箱是否已验证：0 未验证 / 1 已验证 */
     private Integer emailVerified;
 
-    /** 微信 openid（微信登录的唯一标识，可空） */
+    /** 微信 openid（微信登录的唯一标识，可空；JSON 序列化时忽略） */
+    @JsonIgnore
     private String openid;
 
     /** 注册来源：email / wechat / phone */
@@ -65,7 +66,8 @@ public class User {
     /** 角色：0=普通用户，1=管理员, 2=审核 */
     private Integer role;
 
-    /** 二级密码（BCrypt 加密）：删除账户等高危操作二次校验 */
+    /** 二级密码（BCrypt 加密）：删除账户等高危操作二次校验；JSON 序列化时忽略 */
+    @JsonIgnore
     private String secondaryPwd;
 
     /** 管理员等级：0 非管理员 / 1 次级·子级管理员 / 2 总管理员(admin，最高权限) */

@@ -30,14 +30,14 @@ defineProps({
 <style scoped>
 .product-cover {
   width: 100%; height: 100%; overflow: hidden;
-  background: #f2f3f5;
+  background: #1c1c1f;
 }
 .pc-img { width: 100%; height: 100%; display: block; }
 .pc-fallback {
   width: 100%; height: 100%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  background: linear-gradient(135deg, #f7f8fa, #eceef2);
-  color: #b0b7c3; font-size: 12px; user-select: none;
+  background: linear-gradient(135deg, #1c1c1f, #26262a);
+  color: #71717a; font-size: 12px; user-select: none;
 }
 .pc-fallback span { font-size: 22px; line-height: 1; }
 .pc-fallback em { font-style: normal; }

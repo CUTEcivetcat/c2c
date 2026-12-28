@@ -1,7 +1,7 @@
 <template>
   <div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-      <h2 style="font-size:22px;color:#2d3436">💬 建议反馈</h2>
+      <h2 style="font-size:22px;color:var(--el-text-color-primary)">💬 建议反馈</h2>
     </div>
 
     <el-card style="border-radius:14px">
@@ -32,7 +32,7 @@
         </el-table-column>
         <el-table-column label="管理回复" min-width="200">
           <template #default="{row}">
-            <span v-if="row.reply" style="color:#2d3436">{{ row.reply }}</span>
+            <span v-if="row.reply" style="color:var(--el-text-color-primary)">{{ row.reply }}</span>
             <span v-else style="color:#b2bec3">待回复</span>
           </template>
         </el-table-column>

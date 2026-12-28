@@ -2,7 +2,7 @@
   <div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
       <div>
-        <h2 style="font-size:22px;color:#2d3436;margin:0">📋 AI 发布日志与评测</h2>
+        <h2 style="font-size:22px;color:var(--el-text-color-primary);margin:0">📋 AI 发布日志与评测</h2>
         <p style="font-size:12px;color:#909399;margin:6px 0 0">
           AI 辅助发布调用日志、降级与缓存情况、品类/成色/价格指标统计（数据来源：ai_publish_log）
         </p>
@@ -15,7 +15,7 @@
       <el-col :span="6" v-for="card in statCards" :key="card.label" style="margin-bottom:12px">
         <el-card style="border-radius:14px" shadow="never">
           <div class="stat-label">{{ card.label }}</div>
-          <div class="stat-num" :style="{ color: card.color || '#2d3436' }">{{ card.value }}</div>
+          <div class="stat-num" :style="{ color: card.color || 'var(--el-text-color-primary)' }">{{ card.value }}</div>
           <div class="stat-sub">{{ card.sub }}</div>
         </el-card>
       </el-col>
@@ -178,7 +178,7 @@ const formatTime = (t) => t ? String(t).replace('T', ' ').slice(0, 19) : '—'
 
 const statCards = computed(() => [
   {
-    label: '调用总数', value: stats.total, color: '#2d3436',
+    label: '调用总数', value: stats.total, color: 'var(--el-text-color-primary)',
     sub: `AI ${stats.modelCount + stats.hybridCount}（纯模型 ${stats.modelCount} / 混合 ${stats.hybridCount}）· 规则 ${stats.ruleCount}`
   },
   {

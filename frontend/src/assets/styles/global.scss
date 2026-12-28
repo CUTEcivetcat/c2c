@@ -67,13 +67,13 @@ a { color: var(--c2c-primary); text-decoration: none; transition: $transition;
   --el-border-radius-round: #{$radius-xl};
 }
 html.dark {
-  --el-color-primary: #f4f4f5;
-  --el-color-primary-light-3: #d4d4d8;
-  --el-color-primary-light-5: #a1a1aa;
-  --el-color-primary-light-7: #52525b;
-  --el-color-primary-light-8: #3f3f46;
-  --el-color-primary-light-9: #27272a;
-  --el-color-primary-dark-2: #ffffff;
+  --el-color-primary: #d4d4d8;
+  --el-color-primary-light-3: #a1a1aa;
+  --el-color-primary-light-5: #71717a;
+  --el-color-primary-light-7: #3f3f46;
+  --el-color-primary-light-8: #2e2e33;
+  --el-color-primary-light-9: #202024;
+  --el-color-primary-dark-2: #e4e4e7;
 }
 
 // ====== 设计令牌（CSS 自定义属性，供 <style> 直接引用）======
@@ -116,21 +116,21 @@ html.dark {
 
 // ====== 暗色主题令牌（html.dark 覆盖）======
 html.dark {
-  --c2c-primary: #f4f4f5;
-  --c2c-primary-light: #ffffff;
-  --c2c-primary-dark: #d4d4d8;
-  --c2c-primary-soft: rgba(255, 255, 255, 0.10);
-  --c2c-primary-softer: rgba(255, 255, 255, 0.06);
-  --c2c-primary-border: rgba(255, 255, 255, 0.22);
+  --c2c-primary: #d4d4d8;
+  --c2c-primary-light: #e4e4e7;
+  --c2c-primary-dark: #a1a1aa;
+  --c2c-primary-soft: rgba(255, 255, 255, 0.08);
+  --c2c-primary-softer: rgba(255, 255, 255, 0.05);
+  --c2c-primary-border: rgba(255, 255, 255, 0.18);
   --c2c-on-primary: #0a0a0a;
   --c2c-on-primary-soft: rgba(0, 0, 0, 0.08);
   --c2c-on-primary-border: rgba(0, 0, 0, 0.28);
-  --c2c-price: #fafafa;
-  --c2c-text: #f4f4f5;
-  --c2c-text-secondary: #b4b4bb;
-  --c2c-text-muted: #85858f;
+  --c2c-price: #d4d4d8;
+  --c2c-text: #dcdce1;
+  --c2c-text-secondary: #a5a5ae;
+  --c2c-text-muted: #7d7d88;
   --c2c-danger: #ff6b6b;
-  --c2c-accent: #f4f4f5;
+  --c2c-accent: #d4d4d8;
   --c2c-bg: #0d0d0f;
   --c2c-bg-soft: #1c1c20;
   --c2c-line-soft: rgba(255, 255, 255, 0.08);

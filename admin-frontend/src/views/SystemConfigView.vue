@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2 style="font-size:22px;margin-bottom:20px;color:#2d3436">⚙️ 系统设置</h2>
+    <h2 style="font-size:22px;margin-bottom:20px;color:var(--el-text-color-primary)">⚙️ 系统设置</h2>
 
     <el-alert type="warning" :closable="false" style="margin-bottom:16px"
               title="本页配置保存后即时生效（Redis 缓存热更新），每次修改都会记录操作日志。仅总管理员可见本页面。" />

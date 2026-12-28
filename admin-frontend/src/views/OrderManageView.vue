@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2 style="font-size:22px;margin-bottom:20px;color:#2d3436">📋 订单管理</h2>
+    <h2 style="font-size:22px;margin-bottom:20px;color:var(--el-text-color-primary)">📋 订单管理</h2>
     <div style="display:flex;gap:12px;margin-bottom:20px">
       <el-select v-model="statusFilter" placeholder="状态筛选" clearable style="width:130px" @change="load">
         <el-option :value="0" label="待支付" /><el-option :value="1" label="已支付" />

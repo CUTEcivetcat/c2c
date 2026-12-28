@@ -6,7 +6,10 @@ import com.c2c.admin.delegate.UserDelegate;
 import com.c2c.admin.mapper.DashboardMapper;
 import com.c2c.announcement.mapper.AnnouncementMapper;
 import com.c2c.common.constant.ApiPath;
+import com.c2c.common.exception.BusinessException;
 import com.c2c.common.result.R;
+import com.c2c.user.entity.User;
+import com.c2c.user.mapper.UserMapper;
 import com.c2c.wallet.entity.WalletLog;
 import com.c2c.wallet.mapper.WalletLogMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -39,6 +42,7 @@ public class DashboardController {
     private final DashboardMapper dashboardMapper;
     private final AnnouncementMapper announcementMapper;
     private final WalletLogMapper walletLogMapper;
+    private final UserMapper userMapper;
 
     @Operation(summary = "首页统计汇总", description = "用户总数 / 商品总数 / 在售数 / 今日订单数")
     @GetMapping(ApiPath.ADMIN_DASHBOARD_SUMMARY)
@@ -75,8 +79,16 @@ public class DashboardController {
 
     @Operation(summary = "启用/禁用用户（管理端）")
     @PutMapping(ApiPath.ADMIN_USER_STATUS)
-    public R<Void> toggleUserStatus(@Parameter(description = "用户 ID") @PathVariable Long userId,
+    public R<Void> toggleUserStatus(@Parameter(hidden = true) @RequestHeader("X-User-Id") Long operatorId,
+                                    @Parameter(description = "用户 ID") @PathVariable Long userId,
                                     @RequestBody Map<String, Integer> body) {
+        if (userId.equals(operatorId)) {
+            throw new BusinessException("不能禁用/启用当前登录的账号");
+        }
+        User target = userMapper.selectById(userId);
+        if (target != null && target.getRole() != null && target.getRole() == 1) {
+            throw new BusinessException("管理员账号不能在用户管理中启用/禁用");
+        }
         userDelegate.updateUserStatus(userId, body);
         return R.ok();
     }

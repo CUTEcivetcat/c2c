@@ -122,7 +122,9 @@
 
         <!-- 举报入口（非本人商品） -->
         <div class="report-entry" v-if="product.sellerId !== store.userInfo?.id">
-          <el-button link type="danger" size="small" @click="showReportDialog = true">⚑ 举报该商品</el-button>
+          <button type="button" class="report-link" @click="showReportDialog = true">
+            <span class="report-flag">⚑</span>举报该商品
+          </button>
         </div>
 
         <!-- 违规下架整改卡片（本人商品） -->
@@ -657,8 +659,22 @@ html.dark .detail-grid { background: var(--c2c-surface); }
 .action-fav:hover { border-color: var(--c2c-primary); background: var(--c2c-primary-soft); }
 .action-fav.favorited { border-color: var(--c2c-primary); color: var(--c2c-primary); background: var(--c2c-primary-soft); }
 
-/* 举报入口 / 违规整改卡片 */
-.report-entry { margin: -4px 0 12px; text-align: right; }
+/* 举报入口：低调的次要操作，悬停才显出警示色，避免抢主按钮视觉 */
+.report-entry { margin: -4px 0 16px; display: flex; justify-content: flex-end; }
+.report-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: var(--c2c-text-muted);
+  font-size: 12px; line-height: 1.4; font-family: inherit; cursor: pointer;
+  transition: color 0.18s, background 0.18s, border-color 0.18s;
+}
+.report-flag { font-size: 12px; line-height: 1; }
+.report-link:hover {
+  color: var(--c2c-danger);
+  background: rgba(229, 72, 77, 0.10);
+  border-color: rgba(229, 72, 77, 0.24);
+}
+.report-link:focus-visible { outline: 2px solid var(--c2c-primary); outline-offset: 2px; }
 .banned-card {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   background: var(--c2c-primary-softer); border: 1px solid var(--c2c-primary-border); border-radius: 12px;

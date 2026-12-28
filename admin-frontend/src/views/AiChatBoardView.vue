@@ -1,7 +1,7 @@
 <template>
   <div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-      <h2 style="font-size:22px;color:#2d3436">📊 AI 对话看板</h2>
+      <h2 style="font-size:22px;color:var(--el-text-color-primary)">📊 AI 对话看板</h2>
       <el-button type="primary" plain :loading="exporting" @click="exportCsv">⬇ 导出日志</el-button>
     </div>
 

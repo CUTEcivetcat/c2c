@@ -41,6 +41,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -83,6 +84,7 @@ public class AdminSecurityController {
     private final WalletLogMapper walletLogMapper;
     private final OrderMapper orderMapper;
     private final AdminLogMapper adminLogMapper;
+    private final StringRedisTemplate redisTemplate;
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -216,7 +218,12 @@ public class AdminSecurityController {
             target.setSecondaryPwd(passwordEncoder.encode(secondaryPassword));
             detail.append("；重置二级密码");
         }
+        // 权限/密码/二级密码发生变化：递增令牌版本使该管理员已签发的旧 token 立即失效
+        int tv = (target.getTokenVersion() == null ? 0 : target.getTokenVersion()) + 1;
+        target.setTokenVersion(tv);
         userMapper.updateById(target);
+        redisTemplate.opsForValue().set("user:tv:" + target.getId(), String.valueOf(tv));
+        redisTemplate.delete("refresh:token:" + target.getId());
         writeLog(operatorId, "update_secondary_admin", "user", id, detail.toString() + "（操作人：" + me.getUsername() + "）");
         log.info("更新管理员：operatorId={}, targetId={}, detail={}", operatorId, id, detail);
         return R.ok();
@@ -237,6 +244,9 @@ public class AdminSecurityController {
             throw new BusinessException("目标不是次级/子级管理员");
         }
         userMapper.deleteById(id);
+        // 清除令牌版本缓存，避免已删除管理员的旧 token 因缓存命中而继续有效
+        redisTemplate.delete("user:tv:" + id);
+        redisTemplate.delete("refresh:token:" + id);
         writeLog(operatorId, "delete_secondary_admin", "user", id,
                 "删除管理员：" + target.getUsername() + "（操作人：" + me.getUsername() + "）");
         log.info("删除管理员：operatorId={}, targetId={}", operatorId, id);
@@ -303,6 +313,9 @@ public class AdminSecurityController {
         }
 
         userMapper.deleteById(userId);
+        // 清除令牌版本缓存，避免已删除用户的旧 token 因缓存命中而继续有效
+        redisTemplate.delete("user:tv:" + userId);
+        redisTemplate.delete("refresh:token:" + userId);
         writeLog(operatorId, "delete_user", "user", userId,
                 "删除用户：" + (StrUtil.isNotBlank(target.getUsername()) ? target.getUsername() : target.getId()) + "（操作人：" + me.getUsername() + "）");
         log.info("删除用户账户：operatorId={}, targetId={}", operatorId, userId);

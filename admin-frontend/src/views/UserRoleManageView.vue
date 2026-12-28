@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2 style="font-size:22px;margin-bottom:20px;color:#2d3436">🔐 权限管理</h2>
+    <h2 style="font-size:22px;margin-bottom:20px;color:var(--el-text-color-primary)">🔐 权限管理</h2>
 
     <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
       <el-input v-model="keyword" placeholder="搜索用户名/昵称/手机号/邮箱" clearable style="width:260px" @change="load" />
@@ -19,7 +19,7 @@
         </template></el-table-column>
         <el-table-column label="手机号/邮箱" min-width="160"><template #default="{row}">
           <div v-if="row.phone">{{ row.phone }}</div>
-          <div v-else-if="row.email" style="color:#636e72">{{ row.email }}</div>
+          <div v-else-if="row.email" style="color:var(--el-text-color-secondary)">{{ row.email }}</div>
           <span v-else style="color:#b2bec3">-</span>
         </template></el-table-column>
         <el-table-column label="角色" width="110"><template #default="{row}">

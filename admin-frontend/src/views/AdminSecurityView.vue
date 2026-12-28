@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2 style="font-size:22px;margin-bottom:20px;color:#2d3436">🔐 安全设置</h2>
+    <h2 style="font-size:22px;margin-bottom:20px;color:var(--el-text-color-primary)">🔐 安全设置</h2>
 
     <!-- 我的二级密码 -->
     <el-card style="border-radius:14px;margin-bottom:20px">
@@ -103,13 +103,13 @@
     <!-- 编辑管理员权限弹窗 -->
     <el-dialog v-model="editVisible" title="编辑管理员权限" width="520px">
       <p style="font-size:13px;color:#909399;margin:0 0 12px">账户：<b>{{ editRow?.username }}</b></p>
-      <div style="font-size:13px;color:#2d3436;margin-bottom:6px">模块权限</div>
+      <div style="font-size:13px;color:var(--el-text-color-primary);margin-bottom:6px">模块权限</div>
       <el-checkbox-group v-model="editPerms">
         <el-checkbox v-for="p in PERM_OPTIONS" :key="p.code" :value="p.code">{{ p.label }}</el-checkbox>
       </el-checkbox-group>
-      <div style="font-size:13px;color:#2d3436;margin:18px 0 6px">重置登录密码（留空不修改）</div>
+      <div style="font-size:13px;color:var(--el-text-color-primary);margin:18px 0 6px">重置登录密码（留空不修改）</div>
       <el-input v-model="editPassword" type="password" show-password placeholder="至少 6 位" maxlength="32" />
-      <div style="font-size:13px;color:#2d3436;margin:14px 0 6px">重置二级密码（留空不修改）</div>
+      <div style="font-size:13px;color:var(--el-text-color-primary);margin:14px 0 6px">重置二级密码（留空不修改）</div>
       <el-input v-model="editSecondaryPwd" type="password" show-password placeholder="至少 6 位" maxlength="32" />
       <template #footer>
         <el-button @click="editVisible=false">取消</el-button>

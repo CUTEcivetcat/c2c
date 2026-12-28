@@ -1,6 +1,6 @@
 <template>
-  <div style="display:flex;align-items:center;justify-content:center;height:100vh;background:linear-gradient(135deg,#1a1a2e,#16213e)">
-    <div style="background:#fff;border-radius:16px;padding:40px;width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+  <div style="display:flex;align-items:center;justify-content:center;height:100vh;background:radial-gradient(circle at 50% 30%,#1c1c20,#0a0a0a 70%)">
+    <div style="background:#141416;border:1px solid rgba(255,255,255,0.1);color:#f4f4f5;border-radius:16px;padding:40px;width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.55)">
       <h2 style="text-align:center;margin-bottom:24px;font-size:22px">🔐 管理员登录</h2>
       <el-input v-model="username" placeholder="管理员账号" size="large" style="margin-bottom:12px" clearable />
       <el-input v-model="password" type="password" placeholder="密码" show-password size="large" style="margin-bottom:12px" @keyup.enter="login" />

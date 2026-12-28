@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2 style="font-size:22px;margin-bottom:20px;color:#2d3436">📦 商品管理</h2>
+    <h2 style="font-size:22px;margin-bottom:20px;color:var(--el-text-color-primary)">📦 商品管理</h2>
     <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
       <el-input v-model="keyword" placeholder="搜索商品标题" clearable style="width:240px" @change="load" />
       <el-select v-model="statusFilter" placeholder="状态筛选" clearable style="width:130px" @change="load">
@@ -15,7 +15,7 @@
         <el-table-column label="封面" width="60"><template #default="{row}">
           <product-cover :src="row.images?.[0]?.thumbUrl || row.images?.[0]?.url" style="width:44px;height:44px;border-radius:8px" />
         </template></el-table-column>
-        <el-table-column prop="title" label="标题" min-width="200"><template #default="{row}"><router-link :to="`/product/${row.id}`" target="_blank" style="color:#2d3436;font-weight:600">{{ row.title }}</router-link></template></el-table-column>
+        <el-table-column prop="title" label="标题" min-width="200"><template #default="{row}"><router-link :to="`/product/${row.id}`" target="_blank" style="color:var(--el-text-color-primary);font-weight:600">{{ row.title }}</router-link></template></el-table-column>
         <el-table-column prop="price" label="价格" width="100"><template #default="{row}">¥{{ row.price }}</template></el-table-column>
         <el-table-column prop="status" label="状态" width="90"><template #default="{row}">
           <el-tag :type="statusType(row.status)" size="small">{{ statusText(row.status) }}</el-tag>

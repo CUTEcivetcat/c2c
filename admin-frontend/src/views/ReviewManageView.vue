@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2 style="font-size:22px;margin-bottom:20px;color:#2d3436">🛡️ 审核管理</h2>
+    <h2 style="font-size:22px;margin-bottom:20px;color:var(--el-text-color-primary)">🛡️ 审核管理</h2>
 
     <el-tabs v-model="tab" style="margin-bottom:16px">
       <!-- ==================== 举报审核 ==================== -->
@@ -88,7 +88,7 @@
               <span style="color:#b2bec3;text-decoration:line-through">{{ row.oldNickname || '-' }}</span>
             </template></el-table-column>
             <el-table-column prop="newNickname" label="新昵称" min-width="140"><template #default="{row}">
-              <span style="font-weight:600;color:#000000">{{ row.newNickname }}</span>
+              <span style="font-weight:600;color:var(--el-text-color-primary)">{{ row.newNickname }}</span>
             </template></el-table-column>
             <el-table-column label="状态" width="90"><template #default="{row}">
               <el-tag :type="nicknameStatusType(row.status)" size="small">{{ nicknameStatusText(row.status) }}</el-tag>
@@ -138,7 +138,7 @@
               <span v-if="!reportDetail.images">-</span>
             </div>
           </el-descriptions-item>
-          <el-descriptions-item label="处理备注" :span="2"><span style="color:#636e72">{{ reportDetail.handleRemark || '-' }}</span></el-descriptions-item>
+          <el-descriptions-item label="处理备注" :span="2"><span style="color:var(--el-text-color-secondary)">{{ reportDetail.handleRemark || '-' }}</span></el-descriptions-item>
         </el-descriptions>
 
         <div v-if="reportDetail.status === 1" style="display:flex;gap:10px;justify-content:flex-end">
@@ -177,7 +177,7 @@
           </el-descriptions-item>
           <el-descriptions-item label="第几次申诉">{{ appealDetail.appealCount }} / 3</el-descriptions-item>
           <el-descriptions-item label="状态">{{ appealStatusText(appealDetail.status) }}</el-descriptions-item>
-          <el-descriptions-item label="审核回复" :span="2"><span style="color:#636e72">{{ appealDetail.reply || '-' }}</span></el-descriptions-item>
+          <el-descriptions-item label="审核回复" :span="2"><span style="color:var(--el-text-color-secondary)">{{ appealDetail.reply || '-' }}</span></el-descriptions-item>
         </el-descriptions>
 
         <div v-if="appealDetail.status === 1" style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
