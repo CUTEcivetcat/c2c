@@ -82,27 +82,38 @@ public class AiChatService {
         // 1. 用户消息落库（复用 IM，自动更新会话与未读）
         imService.sendMessage(conv.getId(), userId, ASSISTANT_ID, req.getContent(), 1, null);
 
-        // 2. 生成回复（模型优先，规则兜底）
+        // 2. 生成回复：确定性高频问题直答（在售商品数量）→ 模型优先 → 规则兜底
         String reply;
         String source;
+        String countReply = null;
         try {
-            String modelReply = tryModelReply(conv, userId, req.getContent());
-            if (modelReply != null) {
-                reply = modelReply;
-                source = "model";
-            } else {
+            countReply = toolExecutor.directCountReply(req.getContent(), userId);
+        } catch (Exception e) {
+            log.warn("AI 在售商品数量直答失败，回退模型/规则: {}", e.getMessage());
+        }
+        if (countReply != null) {
+            reply = countReply;
+            source = "rule";
+        } else {
+            try {
+                String modelReply = tryModelReply(conv, userId, req.getContent());
+                if (modelReply != null) {
+                    reply = modelReply;
+                    source = "model";
+                } else {
+                    reply = ruleReply(userId, req.getContent());
+                    source = "rule";
+                }
+            } catch (Exception e) {
+                log.warn("AI 客服生成失败，熔断 {}s 并走规则兜底: {}", BREAKER_TTL_SECONDS, e.getMessage());
+                try {
+                    redisTemplate.opsForValue().set(MODEL_BREAKER_KEY, "1", BREAKER_TTL_SECONDS, TimeUnit.SECONDS);
+                } catch (Exception ignore) {
+                    // 熔断标记写入失败不影响本次规则兜底
+                }
                 reply = ruleReply(userId, req.getContent());
                 source = "rule";
             }
-        } catch (Exception e) {
-            log.warn("AI 客服生成失败，熔断 {}s 并走规则兜底: {}", BREAKER_TTL_SECONDS, e.getMessage());
-            try {
-                redisTemplate.opsForValue().set(MODEL_BREAKER_KEY, "1", BREAKER_TTL_SECONDS, TimeUnit.SECONDS);
-            } catch (Exception ignore) {
-                // 熔断标记写入失败不影响本次规则兜底
-            }
-            reply = ruleReply(userId, req.getContent());
-            source = "rule";
         }
 
         // 3. 助手回复落库（messageType=4 系统灰条；extra 标记 AI 来源）

@@ -50,6 +50,7 @@ public class AiChatToolExecutor {
 
     public static final String TOOL_ORDER = "query_order_status";
     public static final String TOOL_PRODUCT = "query_product";
+    public static final String TOOL_PRODUCT_COUNT = "count_onsale_products";
     public static final String TOOL_ANNOUNCEMENT = "list_announcements";
     public static final String TOOL_WALLET = "query_wallet";
     public static final String TOOL_HANDOFF = "handoff_to_human";
@@ -101,6 +102,8 @@ public class AiChatToolExecutor {
                         "{\"type\":\"object\",\"properties\":{\"orderNo\":{\"type\":\"string\",\"description\":\"22位订单号，可空\"}}}"),
                 new ToolSpec(TOOL_PRODUCT, "查询商品详情与在售状态。参数 productId 为商品ID。",
                         "{\"type\":\"object\",\"properties\":{\"productId\":{\"type\":\"integer\"}},\"required\":[\"productId\"]}"),
+                new ToolSpec(TOOL_PRODUCT_COUNT, "统计在售商品数量。问平台在售商品有多少直接调用；问“我的在售商品”时传 mine=true 只统计当前登录用户的商品。",
+                        "{\"type\":\"object\",\"properties\":{\"mine\":{\"type\":\"boolean\",\"description\":\"是否只统计当前登录用户自己的在售商品，默认 false\"}}}"),
                 new ToolSpec(TOOL_ANNOUNCEMENT, "列出平台最新公告（最多5条）。无参数。", "{\"type\":\"object\",\"properties\":{}}"),
                 new ToolSpec(TOOL_WALLET, "查询当前登录用户的余额与最近流水（最多5条）。无参数。", "{\"type\":\"object\",\"properties\":{}}"),
                 new ToolSpec(TOOL_HANDOFF, "用户要求人工/投诉/纠纷时调用，返回人工处理指引。无参数。", "{\"type\":\"object\",\"properties\":{}}")
@@ -124,6 +127,8 @@ public class AiChatToolExecutor {
                     return queryOrder(jsonArg(argumentsJson, "orderNo"), currentUserId);
                 case TOOL_PRODUCT:
                     return queryProduct(Long.valueOf(jsonArg(argumentsJson, "productId")), currentUserId);
+                case TOOL_PRODUCT_COUNT:
+                    return countOnSaleReply(Boolean.TRUE.equals(jsonBool(argumentsJson, "mine")) && currentUserId != null, currentUserId);
                 case TOOL_ANNOUNCEMENT:
                     return listAnnouncements();
                 case TOOL_WALLET:
@@ -152,10 +157,52 @@ public class AiChatToolExecutor {
         if (text.contains("公告")) {
             return listAnnouncements();
         }
+        String countReply = directCountReply(text, currentUserId);
+        if (countReply != null) {
+            return countReply;
+        }
         if (text.contains("商品") || text.contains("搜一下") || text.contains("搜索")) {
             return productFromText(text);
         }
         return null;
+    }
+
+    /**
+     * 是否为“在售商品数量”提问（全局或“我的”）。
+     */
+    private boolean isOnSaleCountQuestion(String userText) {
+        String text = userText == null ? "" : userText.replaceAll("\\s", "");
+        if (!text.contains("在售")) {
+            return false;
+        }
+        return text.matches(".*(多少|几件|几个|数量|总数|一共|共有|统计|共).*");
+    }
+
+    /** 是否为“我的在售商品”统计（需按当前登录用户过滤） */
+    private boolean isPersonalOnSaleCountQuestion(String userText) {
+        String text = userText == null ? "" : userText.replaceAll("\\s", "");
+        return text.matches(".*(我的|我卖|我发布|我店铺|我自己|我有).*");
+    }
+
+    /** 在售商品数量确定性直答（0.1s 内返回，避免小模型编造数字） */
+    public String directCountReply(String userText, Long currentUserId) {
+        if (!isOnSaleCountQuestion(userText)) {
+            return null;
+        }
+        boolean mine = isPersonalOnSaleCountQuestion(userText) && currentUserId != null;
+        return countOnSaleReply(mine, currentUserId);
+    }
+
+    private String countOnSaleReply(boolean mine, Long currentUserId) {
+        LambdaQueryWrapper<Product> qw = new LambdaQueryWrapper<Product>()
+                .eq(Product::getStatus, com.c2c.common.enums.ProductStatus.ON_SALE.getCode());
+        if (mine) {
+            qw.eq(Product::getSellerId, currentUserId);
+        }
+        Long count = productMapper.selectCount(qw);
+        return mine
+                ? "您当前在售商品共 " + (count == null ? 0 : count) + " 件。"
+                : "平台当前在售商品共 " + (count == null ? 0 : count) + " 件。";
     }
 
     /** 商品ID：跟随在"商品"/"ID"/"#"之后的数字，或 /product/{id} 链接形式 */
@@ -301,6 +348,22 @@ public class AiChatToolExecutor {
     private String handoff() {
         return "如需人工处理（投诉/纠纷/违规申诉），请：商品页点「举报该商品」、订单页点「联系对方」，"
                 + "或在「个人中心 → 我的整改申诉」提交；管理员会在审核工作台处理。";
+    }
+
+    /** 从模型返回的 arguments JSON 里取布尔参数（容错解析，缺省 false） */
+    private Boolean jsonBool(String json, String key) {
+        if (json == null) {
+            return false;
+        }
+        try {
+            Object v = cn.hutool.json.JSONUtil.parseObj(json).get(key);
+            if (v instanceof Boolean) {
+                return (Boolean) v;
+            }
+            return v != null && Boolean.parseBoolean(String.valueOf(v));
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** 从模型返回的 arguments JSON 里取字符串参数（容错解析） */
