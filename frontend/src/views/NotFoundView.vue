@@ -31,13 +31,13 @@
   min-height: calc(100vh - 60px);
   display: flex; align-items: center; justify-content: center;
   position: relative; overflow: hidden;
-  background: linear-gradient(135deg, #fff5f0 0%, var(--c2c-bg) 50%, #fff 100%);
+  background: linear-gradient(135deg, var(--c2c-primary-soft) 0%, var(--c2c-bg) 50%, #fff 100%);
 }
 .nf-bg { position: absolute; inset: 0; pointer-events: none; }
 .nf-dot {
   position: absolute; bottom: 10%;
   width: 12px; height: 12px; border-radius: 50%;
-  background: rgba(255, 107, 53, 0.25);
+  background: var(--c2c-primary-border);
   animation: floatUp 6s ease-in infinite;
 }
 @keyframes floatUp {
@@ -58,7 +58,7 @@
   width: 110px; height: 110px; border-radius: 50%;
   background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-dark));
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 12px 40px rgba(255, 107, 53, 0.35);
+  box-shadow: 0 12px 40px var(--c2c-primary-border);
   animation: spin 8s linear infinite;
 }
 .zero-inner { font-size: 40px; }

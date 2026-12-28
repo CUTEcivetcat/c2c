@@ -119,7 +119,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onActivated, onDeactivated, onBeforeUnmount, nextTick } from 'vue'
 import { useUserStore } from '@/stores/userStore'
 import { useCouponStore } from '@/stores/couponStore'
 import { getCategories, searchProducts } from '@/api/product'
@@ -130,6 +130,7 @@ import { ElMessage } from 'element-plus'
 
 const store = useUserStore()
 const couponStore = useCouponStore()
+defineOptions({ name: 'HomeView' })
 const categories = ref([])
 const selectedCat = ref(null)
 const products = ref([])
@@ -213,6 +214,21 @@ const claimOne = async (c) => {
   }
 }
 
+// 从商品详情返回时恢复离开前的滚动位置（页面由 keep-alive 缓存，分页与数据不丢失）
+let savedScrollY = 0
+let restoreFrame = 0
+onDeactivated(() => { savedScrollY = window.scrollY })
+onActivated(() => {
+  if (restoreFrame) cancelAnimationFrame(restoreFrame)
+  nextTick(() => {
+    restoreFrame = requestAnimationFrame(() => {
+      window.scrollTo(0, savedScrollY)
+      restoreFrame = 0
+    })
+  })
+})
+onBeforeUnmount(() => { if (restoreFrame) cancelAnimationFrame(restoreFrame) })
+
 onMounted(() => {
   // 首页各模块并行加载、互不阻塞：任一接口慢/失败不影响其他区域渲染
   getCategories().then(r => { categories.value = r || []; couponStore.hydrateCategoryTree(r) }).catch(() => { categories.value = [] })
@@ -228,7 +244,7 @@ onMounted(() => {
 .home-layout { display: block; }
 .home-side {
   position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 800;
-  width: 72px; background: #fff; border: 1px solid var(--c2c-line-soft); border-left: none;
+  width: 72px; background: var(--c2c-surface); border: 1px solid var(--c2c-line-soft); border-left: none;
   border-radius: 0 14px 14px 0; padding: 8px 0; display: flex; flex-direction: column; gap: 2px;
   box-shadow: 2px 2px 12px rgba(31, 38, 51, 0.06); overflow: visible;
 }
@@ -240,8 +256,8 @@ html.dark .home-side { background: var(--c2c-surface); }
   padding: 10px 4px; border: none; border-radius: 0; background: transparent;
   cursor: pointer; transition: background 0.15s; color: var(--c2c-text-secondary);
 }
-.cat-side-item:hover { background: var(--c2c-bg-soft); color: var(--c2c-text-primary); }
-.cat-side-item.active { background: #fbede7; color: var(--c2c-primary); font-weight: 600; }
+.cat-side-item:hover { background: var(--c2c-bg-soft); color: var(--c2c-text); }
+.cat-side-item.active { background: var(--c2c-primary-soft); color: var(--c2c-primary); font-weight: 600; }
 .cat-side-item.active::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c2c-primary); }
 .cat-side-name { font-size: 13px; line-height: 1.35; text-align: center; word-break: break-all; max-width: 2em; }
 /* 悬浮时在右侧弹出完整名称（带小箭头） */
@@ -260,7 +276,7 @@ html.dark .home-side { background: var(--c2c-surface); }
 /* 品牌横幅 + 公告轮播（平铺白卡） */
 .hero-banner {
   display: flex; align-items: center; gap: 28px;
-  background: linear-gradient(135deg, #faf5f1 0%, #ffffff 70%);
+  background: linear-gradient(135deg, var(--c2c-primary-softer) 0%, var(--c2c-surface) 70%);
   border-radius: 14px; padding: 28px 32px; margin-bottom: 12px;
   border: 1px solid var(--c2c-line-soft);
 }
@@ -269,11 +285,11 @@ html.dark .home-side { background: var(--c2c-surface); }
 .hero-content p { font-size: 14px; color: var(--c2c-text-secondary); margin-bottom: 16px; }
 .hero-btn {
   display: inline-flex; align-items: center; gap: 6px;
-  background: var(--c2c-primary); color: #fff; padding: 10px 24px;
+  background: var(--c2c-primary); color: var(--c2c-on-primary); padding: 10px 24px;
   border-radius: 22px; font-size: 14px; font-weight: 600;
   text-decoration: none; transition: background 0.15s;
 }
-.hero-btn:hover { background: var(--c2c-primary-dark); color: #fff; }
+.hero-btn:hover { background: var(--c2c-primary-dark); color: var(--c2c-on-primary); }
 
 /* hero 右侧公告轮播 */
 .hero-announce {
@@ -286,7 +302,7 @@ html.dark .home-side { background: var(--c2c-surface); }
 .ha-slide { display: flex; align-items: center; gap: 10px; height: 100%; cursor: pointer; }
 .ha-label {
   flex-shrink: 0; font-size: 11px; color: var(--c2c-primary-dark); font-weight: 700;
-  background: #f7e9e1; padding: 2px 10px; border-radius: 6px;
+  background: var(--c2c-primary-soft); padding: 2px 10px; border-radius: 6px;
 }
 .ha-text-wrap { min-width: 0; }
 .ha-title { font-size: 14px; font-weight: 600; color: var(--c2c-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -295,7 +311,7 @@ html.dark .home-side { background: var(--c2c-surface); }
 /* 优惠券活动栏 */
 .coupon-banner {
   display: flex; align-items: center; gap: 12px;
-  background: #fff; border: 1px solid var(--c2c-line-soft); border-radius: 12px;
+  background: var(--c2c-surface); border: 1px solid var(--c2c-line-soft); border-radius: 12px;
   padding: 10px 14px; margin-bottom: 12px;
 }
 .banner-head { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -304,21 +320,21 @@ html.dark .home-side { background: var(--c2c-surface); }
 .banner-tags { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
 .banner-tag {
   display: inline-flex; align-items: center; gap: 8px;
-  background: #faf7f5; border: 1px solid #efe3dc;
+  background: var(--c2c-primary-softer); border: 1px solid var(--c2c-primary-border);
   border-radius: 8px; padding: 5px 10px; font-size: 12px;
 }
 .tag-main { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-.banner-tag strong { color: var(--c2c-danger); font-size: 15px; }
+.banner-tag strong { color: var(--c2c-price); font-size: 15px; }
 .tag-threshold { color: var(--c2c-text-secondary); }
 .tag-cat { color: var(--c2c-text-muted); }
 .tag-state { font-style: normal; color: var(--c2c-primary); font-weight: 600; }
 .tag-claim {
   flex-shrink: 0; border: none; cursor: pointer;
-  background: var(--c2c-primary); color: #fff;
+  background: var(--c2c-primary); color: var(--c2c-on-primary);
   font-size: 12px; font-weight: 600; border-radius: 6px; padding: 3px 10px;
 }
 .tag-claim:disabled { opacity: 0.6; cursor: default; }
-.banner-tag.owned { border-color: var(--c2c-line-soft); background: #fff; }
+.banner-tag.owned { border-color: var(--c2c-line-soft); background: var(--c2c-surface); }
 .banner-more { flex-shrink: 0; font-size: 13px; color: var(--c2c-primary); text-decoration: none; font-weight: 600; }
 
 /* 信息流标签栏 */
@@ -352,7 +368,7 @@ html.dark .home-side { background: var(--c2c-surface); }
 
 .pagination-wrap { display: flex; justify-content: center; margin-top: 32px; }
 
-html.dark .hero-banner { background: linear-gradient(135deg, rgba(255,107,53,0.14) 0%, var(--c2c-surface) 70%); }
+html.dark .hero-banner { background: linear-gradient(135deg, var(--c2c-primary-soft) 0%, var(--c2c-surface) 70%); }
 html.dark .cat-side-item:hover, html.dark .cat-side-item.active { background: var(--c2c-bg-soft); }
 html.dark .coupon-banner { background: var(--c2c-surface); }
 
@@ -360,7 +376,7 @@ html.dark .coupon-banner { background: var(--c2c-surface); }
 @media (max-width: 900px) {
   .home-page { padding-left: 24px; padding-right: 104px; }
   .home-side {
-    position: static; top: auto; bottom: auto; transform: none; width: auto; background: #fff; border: 1px solid var(--c2c-line-soft); border-radius: 14px;
+    position: static; top: auto; bottom: auto; transform: none; width: auto; background: var(--c2c-surface); border: 1px solid var(--c2c-line-soft); border-radius: 14px;
     flex-direction: row; padding: 8px; margin-bottom: 12px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; box-shadow: none;
   }
   html.dark .home-side { background: var(--c2c-surface); }

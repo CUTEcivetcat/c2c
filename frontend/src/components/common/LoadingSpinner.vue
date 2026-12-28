@@ -26,7 +26,7 @@ defineProps({
 .spinner-wrap.md .spinner-ring { width: 44px; height: 44px; }
 .spinner-wrap.lg .spinner-ring { width: 64px; height: 64px; }
 .spinner-wrap .ring2 { border-top-color: var(--c2c-primary-light); animation-duration: 1.4s; animation-direction: reverse; }
-.spinner-wrap .ring3 { border-top-color: #ffd9c4; animation-duration: 0.8s; }
+.spinner-wrap .ring3 { border-top-color: var(--c2c-primary-border); animation-duration: 0.8s; }
 .spinner-wrap.sm { position: relative; width: 28px; height: 28px; padding: 0; }
 .spinner-wrap.md { position: relative; width: 44px; height: 44px; padding: 0; }
 .spinner-wrap.lg { position: relative; width: 64px; height: 64px; padding: 0; }

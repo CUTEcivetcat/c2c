@@ -17,6 +17,10 @@ import ProductCard from './components/common/ProductCard.vue'
 import './assets/styles/global.scss'
 // Element Plus 暗色主题变量（html.dark 下激活）
 import 'element-plus/theme-chalk/dark/css-vars.css'
+import { installScrollIsolation } from './utils/scrollIsolation'
+
+// 浮层滚轮滚动隔离：弹窗/抽屉/悬浮面板滚动到边界时不穿透滚动下层页面
+installScrollIsolation()
 
 const app = createApp(App)
 

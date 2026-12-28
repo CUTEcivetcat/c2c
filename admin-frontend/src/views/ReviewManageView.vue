@@ -88,7 +88,7 @@
               <span style="color:#b2bec3;text-decoration:line-through">{{ row.oldNickname || '-' }}</span>
             </template></el-table-column>
             <el-table-column prop="newNickname" label="新昵称" min-width="140"><template #default="{row}">
-              <span style="font-weight:600;color:#e55a2b">{{ row.newNickname }}</span>
+              <span style="font-weight:600;color:#000000">{{ row.newNickname }}</span>
             </template></el-table-column>
             <el-table-column label="状态" width="90"><template #default="{row}">
               <el-tag :type="nicknameStatusType(row.status)" size="small">{{ nicknameStatusText(row.status) }}</el-tag>

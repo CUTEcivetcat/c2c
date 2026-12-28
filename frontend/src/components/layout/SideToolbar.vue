@@ -136,7 +136,7 @@ const logout = async () => { await store.logout(); router.push('/') }
 <style scoped>
 .side-toolbar {
   position: fixed; right: 12px; top: 50%; transform: translateY(-50%); z-index: 900;
-  width: 62px; padding: 6px 0; background: #fff; border-radius: 14px;
+  width: 62px; padding: 6px 0; background: var(--c2c-surface); border-radius: 14px;
   border: 1px solid var(--c2c-line-soft); box-shadow: 0 4px 18px rgba(31, 38, 51, 0.08);
   display: flex; flex-direction: column; align-items: center;
 }
@@ -146,10 +146,10 @@ html.dark .side-toolbar { background: var(--c2c-surface); }
   color: var(--c2c-text-secondary); text-decoration: none; cursor: pointer; font-size: 11px;
   transition: background 0.15s, color 0.15s;
 }
-.st-item:hover { background: #fff5f0; color: var(--c2c-primary); }
+.st-item:hover { background: var(--c2c-primary-soft); color: var(--c2c-primary); }
 .st-text { line-height: 1; }
 .st-sell-circle {
-  width: 30px; height: 30px; border-radius: 50%; background: var(--c2c-primary); color: #fff;
+  width: 30px; height: 30px; border-radius: 50%; background: var(--c2c-primary); color: var(--c2c-on-primary);
   font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center;
 }
 .st-divider { width: 36px; height: 1px; background: var(--c2c-line-soft); margin: 4px 0; }
@@ -164,14 +164,14 @@ html.dark .side-toolbar { background: var(--c2c-surface); }
 /* 搜索输入框被 Teleport 到 body，样式必须全局（scoped 选择器在部分构建下匹配不到传送后的节点） */
 .st-search-pop {
   position: fixed; z-index: 950; transform: translateY(-50%);
-  width: 300px; height: 42px; padding: 4px 4px 4px 14px; background: #fff;
+  width: 300px; height: 42px; padding: 4px 4px 4px 14px; background: var(--c2c-surface);
   border: 1px solid var(--c2c-line-soft); border-radius: 21px; box-shadow: 0 6px 20px rgba(31, 38, 51, 0.12);
   display: flex; align-items: center; gap: 8px;
 }
 html.dark .st-search-pop { background: var(--c2c-surface); }
 .st-search-pop input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 14px; color: var(--c2c-text); }
 .st-search-pop input::-webkit-search-cancel-button { display: none; }
-.st-search-go { flex-shrink: 0; height: 30px; padding: 0 16px; border: none; border-radius: 15px; background: var(--c2c-primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.st-search-go { flex-shrink: 0; height: 30px; padding: 0 16px; border: none; border-radius: 15px; background: var(--c2c-primary); color: var(--c2c-on-primary); font-size: 13px; font-weight: 600; cursor: pointer; }
 .st-pop-enter-active, .st-pop-leave-active { transition: opacity 0.18s, transform 0.18s; }
 .st-pop-enter-from, .st-pop-leave-to { opacity: 0; transform: translateY(-50%) translateX(12px); }
 .st-pop-enter-to, .st-pop-leave-from { opacity: 1; transform: translateY(-50%) translateX(0); }
@@ -183,7 +183,7 @@ html.dark .st-search-pop { background: var(--c2c-surface); }
   display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 10px;
   font-size: 13px; color: var(--c2c-text); cursor: pointer; line-height: 1.2;
 }
-.st-more a:hover { background: #fff5f0; color: var(--c2c-primary); }
+.st-more a:hover { background: var(--c2c-primary-soft); color: var(--c2c-primary); }
 .st-more .el-icon { color: var(--c2c-text-muted); }
 .st-more-divider { height: 1px; background: var(--c2c-line-soft); margin: 6px 4px; }
 .st-remember { justify-content: space-between !important; }

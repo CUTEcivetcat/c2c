@@ -143,12 +143,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
 .nav-item{display:flex;align-items:center;gap:10px;padding:12px 20px;color:rgba(255,255,255,0.65);text-decoration:none;font-size:14px;transition:all 0.2s;border-left:3px solid transparent;white-space:nowrap}
 .admin-sidebar.collapsed .nav-item{padding:14px 0;justify-content:center;border-left:none}
 .nav-item:hover{color:#fff;background:rgba(255,255,255,0.06)}
-.nav-item.router-link-active{color:#fff;background:rgba(255,255,255,0.1);border-left-color:#ff6b35}
+.nav-item.router-link-active{color:#fff;background:rgba(255,255,255,0.1);border-left-color:#111111}
 .sidebar-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,0.08);position:relative;flex-shrink:0;background:inherit}
 .admin-sidebar.collapsed .sidebar-footer{padding:14px 8px}
 .admin-user{display:flex;align-items:center;gap:10px;padding:6px 4px 12px}
 .admin-sidebar.collapsed .admin-user{justify-content:center;padding:6px 0 12px}
-.admin-avatar{background:linear-gradient(135deg,#ff6b35,#ff8c5a);flex-shrink:0}
+.admin-avatar{background:linear-gradient(135deg,#111111,#333333);flex-shrink:0}
 .admin-info{display:flex;flex-direction:column;line-height:1.3;min-width:0}
 .admin-nick{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .admin-info small{font-size:11px;color:#00b894}
@@ -171,7 +171,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
   font-size: 16px; transition: all 0.25s ease;
 }
 .collapse-btn:hover {
-  background: rgba(255,255,255,0.18); color: #ff6b35;
+  background: rgba(255,255,255,0.18); color: #111111;
   transform: scale(1.1);
 }
 .collapse-btn:active { transform: scale(0.95); }
@@ -215,8 +215,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
   transition: all 0.2s ease !important;
 }
 .admin-main .el-input__wrapper:focus-within {
-  box-shadow: 0 0 0 3px rgba(255,107,53,0.1) !important;
-  border-color: #ff6b35 !important;
+  box-shadow: 0 0 0 3px rgba(17,17,17,0.08) !important;
+  border-color: #111111 !important;
 }
 .admin-main .el-select .el-input__wrapper {
   border-radius: 12px !important;
@@ -229,14 +229,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
   transition: all 0.2s ease !important;
 }
 .admin-main .el-button--primary {
-  background: linear-gradient(135deg, #ff6b35, #ff8c5a) !important;
+  background: linear-gradient(135deg, #111111, #333333) !important;
   border: none !important;
   color: #fff !important;
 }
 .admin-main .el-button--primary:hover {
-  background: linear-gradient(135deg, #e55a2b, #ff6b35) !important;
+  background: linear-gradient(135deg, #000000, #111111) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(255,107,53,0.3) !important;
+  box-shadow: 0 4px 14px rgba(17,17,17,0.22) !important;
 }
 .admin-main .el-button--primary:active {
   transform: translateY(0);
@@ -273,32 +273,32 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
   border: 1.5px solid currentColor !important;
 }
 .admin-main .el-button--primary.is-plain {
-  color: #ff6b35 !important;
+  color: #111111 !important;
 }
 .admin-main .el-button--primary.is-plain:hover {
-  background: #fff5f0 !important;
-  color: #e55a2b !important;
-  box-shadow: 0 4px 14px rgba(255,107,53,0.15) !important;
+  background: #f2f2f2 !important;
+  color: #000000 !important;
+  box-shadow: 0 4px 14px rgba(17,17,17,0.12) !important;
 }
 .admin-main .el-button--success.is-plain {
   color: #67c23a !important;
 }
 .admin-main .el-button--success.is-plain:hover {
-  background: #f0f9eb !important;
+  background: #f4f4f4 !important;
   color: #5daf34 !important;
 }
 .admin-main .el-button--warning.is-plain {
   color: #e6a23c !important;
 }
 .admin-main .el-button--warning.is-plain:hover {
-  background: #fdf6ec !important;
+  background: #f4f4f4 !important;
   color: #cf9236 !important;
 }
 .admin-main .el-button--danger.is-plain {
   color: #e74c3c !important;
 }
 .admin-main .el-button--danger.is-plain:hover {
-  background: #fef0ef !important;
+  background: #f7f7f7 !important;
   color: #d63031 !important;
 }
 .admin-main .el-button.is-plain:hover {

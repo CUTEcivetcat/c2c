@@ -19,7 +19,7 @@
           <el-tag :type="row.type === 2 ? 'warning' : row.type === 3 ? 'primary' : 'success'" size="small">{{ typeText(row.type) }}</el-tag>
         </template></el-table-column>
         <el-table-column label="优惠力度" width="120"><template #default="{row}">
-          <span style="font-weight:600;color:#ff6b35">{{ strengthText(row) }}</span>
+          <span style="font-weight:600;color:#111111">{{ strengthText(row) }}</span>
         </template></el-table-column>
         <el-table-column label="使用门槛" width="110"><template #default="{row}">
           <span v-if="!row.minAmount || Number(row.minAmount) === 0">无门槛</span>

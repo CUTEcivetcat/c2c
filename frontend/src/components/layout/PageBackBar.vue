@@ -40,7 +40,7 @@ const goBack = () => {
   box-shadow: 0 2px 8px rgba(0,0,0,0.08);
   cursor: pointer; transition: all 0.25s; flex-shrink: 0;
 }
-.back-btn:hover { background: var(--c2c-primary); color: #fff; transform: translateX(-2px); }
+.back-btn:hover { background: var(--c2c-primary); color: var(--c2c-on-primary); transform: translateX(-2px); }
 .page-back-title { font-size: 18px; font-weight: 700; color: var(--c2c-text); margin: 0; }
 .page-back-extra { margin-left: auto; }
 @media (max-width: 480px) {

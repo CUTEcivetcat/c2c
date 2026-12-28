@@ -361,32 +361,32 @@ html.dark .pf-side, html.dark .pf-main, html.dark .eco-card { background: var(--
 .pf-head {
   position: relative; display: flex; align-items: center; gap: 16px;
   padding: 36px 28px 28px; overflow: hidden;
-  background: linear-gradient(90deg, #ffffff 0%, #fff9f4 60%, #fff1e6 100%);
+  background: linear-gradient(90deg, var(--c2c-surface) 0%, var(--c2c-primary-softer) 60%, var(--c2c-primary-soft) 100%);
 }
-html.dark .pf-head { background: linear-gradient(90deg, var(--c2c-surface) 0%, rgba(255,107,53,0.10) 100%); }
+html.dark .pf-head { background: linear-gradient(90deg, var(--c2c-surface) 0%, var(--c2c-primary-soft) 100%); }
 .pf-deco { position: absolute; right: 0; top: 0; bottom: 0; width: 46%; pointer-events: none; }
 .deco-blob { position: absolute; border-radius: 50%; filter: blur(2px); opacity: 0.55; }
-.deco-blob.b1 { width: 220px; height: 220px; right: -40px; top: -90px; background: #ffe0c7; }
-.deco-blob.b2 { width: 160px; height: 160px; right: 180px; bottom: -70px; background: #fff0d9; }
-.deco-blob.b3 { width: 60px; height: 60px; right: 220px; top: 20px; background: #ffd6b3; opacity: 0.5; }
+.deco-blob.b1 { width: 220px; height: 220px; right: -40px; top: -90px; background: var(--c2c-primary-border); }
+.deco-blob.b2 { width: 160px; height: 160px; right: 180px; bottom: -70px; background: var(--c2c-primary-soft); }
+.deco-blob.b3 { width: 60px; height: 60px; right: 220px; top: 20px; background: var(--c2c-primary-border); opacity: 0.5; }
 .deco-emoji { position: absolute; right: 70px; top: 30px; font-size: 72px; transform: rotate(-8deg); opacity: 0.9; }
 .deco-emoji.e2 { right: 210px; top: 90px; font-size: 44px; transform: rotate(10deg); opacity: 0.7; }
 .pf-id { position: relative; display: flex; align-items: center; gap: 18px; min-width: 0; }
-.pf-avatar { background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light)); font-size: 34px; font-weight: 700; flex-shrink: 0; box-shadow: 0 0 0 4px #fff; }
+.pf-avatar { background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light)); color: var(--c2c-on-primary); font-size: 34px; font-weight: 700; flex-shrink: 0; box-shadow: 0 0 0 4px var(--c2c-surface); }
 .pf-text { min-width: 0; }
 .pf-name-row { display: flex; align-items: center; gap: 10px; }
 .pf-name-row h2 { font-size: 22px; font-weight: 700; color: var(--c2c-text); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pf-badge { flex-shrink: 0; font-size: 12px; font-weight: 700; color: #7a4a00; background: #ffe411; padding: 3px 8px; border-radius: 4px; }
+.pf-badge { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--c2c-on-primary); background: var(--c2c-primary); padding: 3px 8px; border-radius: 4px; }
 .pf-stats { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--c2c-text-secondary); }
 .pf-stats i { width: 1px; height: 12px; background: var(--c2c-border); }
 .pf-bio { margin: 6px 0 0; font-size: 13px; color: var(--c2c-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 520px; }
 .pf-edit {
   position: relative; margin-left: auto; flex-shrink: 0;
-  background: #1d2129; color: #fff; font-size: 14px; font-weight: 600;
+  background: var(--c2c-primary); color: var(--c2c-on-primary); font-size: 14px; font-weight: 600;
   padding: 10px 20px; border-radius: 22px; text-decoration: none; transition: opacity 0.15s;
 }
-html.dark .pf-edit { background: var(--c2c-primary); }
-.pf-edit:hover { opacity: 0.85; color: #fff; }
+html.dark .pf-edit { background: var(--c2c-primary); color: var(--c2c-on-primary); }
+.pf-edit:hover { opacity: 0.85; color: var(--c2c-on-primary); }
 
 /* 标签栏 */
 .pf-tabs { display: flex; gap: 28px; padding: 0 28px; border-bottom: 1px solid var(--c2c-line-soft); }
@@ -419,7 +419,7 @@ html.dark .pf-edit { background: var(--c2c-primary); }
 .goods-title { display: block; font-size: 15px; font-weight: 500; color: var(--c2c-text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .goods-title:hover { color: var(--c2c-primary); }
 .goods-meta { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
-.goods-price { font-size: 18px; font-weight: 800; color: var(--c2c-danger); }
+.goods-price { font-size: 18px; font-weight: 800; color: var(--c2c-price); }
 .goods-views { font-size: 12px; color: var(--c2c-text-muted); }
 .banned-reason {
   margin-top: 6px; padding: 6px 10px; border-radius: 6px;
@@ -433,30 +433,30 @@ html.dark .pf-edit { background: var(--c2c-primary); }
 .rating-list { display: flex; flex-direction: column; }
 .rating-row { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--c2c-line-soft); }
 .rating-row:last-child { border-bottom: none; }
-.rating-avatar { background: #fff1ea; color: var(--c2c-primary); font-weight: 700; flex-shrink: 0; }
+.rating-avatar { background: var(--c2c-primary-soft); color: var(--c2c-primary); font-weight: 700; flex-shrink: 0; }
 .rating-body { flex: 1; min-width: 0; }
 .rating-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .rating-meta strong { font-size: 14px; color: var(--c2c-text); }
 .rating-time { font-size: 12px; color: var(--c2c-text-muted); }
 .rating-text { margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--c2c-text-secondary); }
 .rating-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-.rating-tags span { font-size: 12px; color: var(--c2c-primary); background: #fff5f0; padding: 2px 8px; border-radius: 4px; }
+.rating-tags span { font-size: 12px; color: var(--c2c-primary); background: var(--c2c-primary-soft); padding: 2px 8px; border-radius: 4px; }
 
 /* 环保贡献 */
 .eco-card {
-  background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
-  border: 1px solid #bbf7d0; border-radius: 12px;
+  background: linear-gradient(135deg, var(--c2c-primary-softer), var(--c2c-surface-soft));
+  border: 1px solid var(--c2c-line-soft); border-radius: 12px;
   padding: 18px 20px; margin-top: 20px;
 }
 .eco-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.eco-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: #14532d; }
-.eco-slogan { font-size: 12px; color: #16a34a; }
+.eco-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--c2c-text); }
+.eco-slogan { font-size: 12px; color: var(--c2c-text-muted); }
 .eco-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .eco-item { background: var(--c2c-surface); border-radius: 10px; padding: 14px 8px; text-align: center; }
-.eco-num { font-size: 22px; font-weight: 800; color: #15803d; }
-.eco-num.orange { color: #e67e22; } .eco-num.green { color: #16a34a; } .eco-num.blue { color: #2563eb; }
-.eco-label { font-size: 12px; color: #6b7280; margin-top: 4px; }
-.eco-note { margin: 10px 0 0; font-size: 11px; color: #9ca3af; }
+.eco-num { font-size: 22px; font-weight: 800; color: var(--c2c-text); }
+.eco-num.orange, .eco-num.green, .eco-num.blue { color: var(--c2c-text); }
+.eco-label { font-size: 12px; color: var(--c2c-text-secondary); margin-top: 4px; }
+.eco-note { margin: 10px 0 0; font-size: 11px; color: var(--c2c-text-muted); }
 
 /* 右侧悬浮工具条已抽成全局组件 SideToolbar.vue */
 
@@ -464,11 +464,11 @@ html.dark .pf-edit { background: var(--c2c-primary); }
 .pf-embed { padding: 4px 0 20px; }
 .pf-embed-head { display: flex; align-items: center; gap: 10px; padding: 10px 24px 8px; border-bottom: 1px solid var(--c2c-line-soft); }
 .pf-embed-back { width: 30px; height: 30px; border: none; border-radius: 50%; background: var(--c2c-bg-soft); color: var(--c2c-text); cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.pf-embed-back:hover { background: #fff0e8; color: var(--c2c-primary); }
+.pf-embed-back:hover { background: var(--c2c-primary-soft); color: var(--c2c-primary); }
 .pf-embed-title { font-size: 15px; font-weight: 600; color: var(--c2c-text); }
 .pf-embed-more { margin-left: auto; display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--c2c-primary); text-decoration: none; }
 .pf-embed-body .page-container { max-width: none !important; margin: 0; padding: 16px 24px 0; }
-.side-item.active { background: #fff0e8; color: var(--c2c-primary); }
+.side-item.active { background: var(--c2c-primary-soft); color: var(--c2c-primary); }
 
 /* 响应式 */
 @media (max-width: 900px) {

@@ -273,7 +273,7 @@ const initOrderChart = (trends) => {
     xAxis: { type: 'category', data: dates, boundaryGap: false },
     yAxis: [{ type: 'value', name: '订单', minInterval: 1 }, { type: 'value', name: '元' }],
     series: [
-      { name: '订单数', type: 'bar', data: orders, itemStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#ff6b35'},{offset:1,color:'#ffaa7a'}]), borderRadius: [6,6,0,0] }, barWidth: '30%' },
+      { name: '订单数', type: 'bar', data: orders, itemStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#111111'},{offset:1,color:'#ffaa7a'}]), borderRadius: [6,6,0,0] }, barWidth: '30%' },
       { name: '交易额', type: 'line', smooth: true, yAxisIndex: 1, data: revenue, lineStyle: { color: '#00b894', width: 3 }, itemStyle: { color: '#00b894' }, areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(0,184,148,0.3)'},{offset:1,color:'rgba(0,184,148,0.02)'}]) } }
     ]
   })
@@ -295,7 +295,7 @@ const initOrderChart = (trends) => {
 .pending-card:hover { transform: translateY(-3px); }
 .pending-inner { display: flex; align-items: center; gap: 14px; }
 .pending-ico { font-size: 28px; }
-.pending-card:nth-child(1) .pending-ico { color: #ff6b35; }
+.pending-card:nth-child(1) .pending-ico { color: #111111; }
 .pending-card:nth-child(2) .pending-ico { color: #e67e22; }
 .pending-card:nth-child(3) .pending-ico { color: #d35400; }
 .pending-card:nth-child(4) .pending-ico { color: #409eff; }

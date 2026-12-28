@@ -6,7 +6,7 @@
   </button>
 
   <!-- 悬浮面板 -->
-  <div v-show="open" class="chat-widget-panel">
+  <div v-show="open" class="chat-widget-panel" data-scroll-isolate>
     <!-- 头部 -->
     <div class="cw-header">
       <div class="cw-partner">
@@ -237,11 +237,11 @@ onUnmounted(() => { window.removeEventListener('c2c-open-widget', onOpenWidget) 
     position: fixed; right: 24px; bottom: 92px; z-index: 1000;
     width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
     background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light));
-    color: #fff; flex-direction: column; align-items: center; justify-content: center;
-    box-shadow: 0 6px 18px rgba(255, 107, 53, 0.35); transition: box-shadow 0.2s ease;
+    color: var(--c2c-on-primary); flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px var(--c2c-primary-border); transition: box-shadow 0.2s ease;
   }
 }
-.chat-widget-fab:hover { box-shadow: 0 8px 22px rgba(255, 107, 53, 0.45); }
+.chat-widget-fab:hover { box-shadow: 0 8px 22px var(--c2c-primary-border); }
 .fab-tip { font-size: 10px; margin-top: 1px; }
 
 /* 面板 */
@@ -251,35 +251,36 @@ onUnmounted(() => { window.removeEventListener('c2c-open-widget', onOpenWidget) 
   background: var(--c2c-surface); border-radius: 18px; overflow: hidden;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
   display: flex; flex-direction: column;
+  overscroll-behavior: contain;
 }
 
 .cw-header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 14px; background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light));
-  color: #fff;
+  color: var(--c2c-on-primary);
 }
 .cw-partner { display: flex; align-items: center; gap: 10px; }
-.cw-avatar { background: rgba(255, 255, 255, 0.25); }
+.cw-avatar { background: var(--c2c-on-primary-soft); color: var(--c2c-on-primary); }
 .cw-partner-info { display: flex; flex-direction: column; }
 .cw-partner-info strong { font-size: 15px; }
 .cw-ai-tag {
-  display: inline-block; font-size: 10px; font-weight: 700; background: rgba(255, 255, 255, 0.28);
+  display: inline-block; font-size: 10px; font-weight: 700; background: var(--c2c-on-primary-soft);
   padding: 0 7px; border-radius: 999px; margin-left: 6px;
 }
 .cw-status { font-size: 11px; opacity: 0.85; margin-top: 2px; }
 .cw-actions { display: flex; align-items: center; gap: 10px; }
 .cw-link-btn {
-  background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.4);
-  color: #fff; font-size: 12px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  background: var(--c2c-on-primary-soft); border: 1px solid var(--c2c-on-primary-border);
+  color: var(--c2c-on-primary); font-size: 12px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
 }
-.cw-link-btn:hover { background: rgba(255, 255, 255, 0.28); }
+.cw-link-btn:hover { background: var(--c2c-on-primary-border); }
 .cw-close {
-  background: none; border: none; color: #fff; cursor: pointer; font-size: 18px;
+  background: none; border: none; color: var(--c2c-on-primary); cursor: pointer; font-size: 18px;
   display: flex; align-items: center;
 }
 
 /* 消息区 */
-.cw-messages { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--c2c-bg); }
+.cw-messages { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--c2c-bg); }
 .cw-empty { text-align: center; color: var(--c2c-text-muted); margin: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; }
 
 .cw-msg-row { display: flex; max-width: 80%; }
@@ -291,7 +292,7 @@ onUnmounted(() => { window.removeEventListener('c2c-open-widget', onOpenWidget) 
 }
 .cw-other .cw-bubble { border-top-left-radius: 5px; }
 .cw-mine-bubble {
-  background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light)); color: #fff;
+  background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light)); color: var(--c2c-on-primary);
   border-top-right-radius: 5px;
 }
 
@@ -310,13 +311,13 @@ onUnmounted(() => { window.removeEventListener('c2c-open-widget', onOpenWidget) 
 .cw-chips-toggle:hover { color: var(--c2c-primary); }
 .cw-chips-arrow { transition: transform 0.2s; }
 .cw-chips-arrow.is-expanded { transform: rotate(180deg); }
-.cw-chips { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; max-height: 132px; overflow-y: auto; }
+.cw-chips { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; max-height: 132px; overflow-y: auto; overscroll-behavior: contain; }
 .cw-chip {
   flex-shrink: 0; padding: 6px 12px; font-size: 12px; background: var(--c2c-surface);
   border: 1px solid var(--c2c-line-soft); border-radius: 999px; color: var(--c2c-text-secondary);
   cursor: pointer; user-select: none; transition: all 0.2s;
 }
-.cw-chip:hover { border-color: var(--c2c-primary); color: var(--c2c-primary); background: #fff5f0; }
+.cw-chip:hover { border-color: var(--c2c-primary); color: var(--c2c-primary); background: var(--c2c-primary-soft); }
 
 /* 输入栏 */
 .cw-input-bar { display: flex; gap: 8px; padding: 10px 12px; background: var(--c2c-surface); border-top: 1px solid var(--c2c-line-soft); }
@@ -328,13 +329,13 @@ onUnmounted(() => { window.removeEventListener('c2c-open-widget', onOpenWidget) 
 .cw-input:focus { border-color: var(--c2c-primary); }
 .cw-send {
   width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--c2c-primary);
-  color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--c2c-on-primary); cursor: pointer; display: flex; align-items: center; justify-content: center;
 }
 .cw-send:hover { background: var(--c2c-primary-dark); }
 .cw-send:disabled { background: var(--c2c-border); cursor: not-allowed; }
 
 /* 转人工面板 */
-.cw-human { flex: 1; overflow-y: auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 14px; background: var(--c2c-bg); }
+.cw-human { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 20px 16px; display: flex; flex-direction: column; gap: 14px; background: var(--c2c-bg); }
 .cw-human-icon { font-size: 34px; text-align: center; }
 .cw-human-tip { font-size: 14px; line-height: 1.8; color: var(--c2c-text-secondary); text-align: center; }
 .cw-human-links { display: flex; flex-direction: column; gap: 10px; }

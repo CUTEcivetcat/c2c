@@ -366,7 +366,7 @@ onMounted(() => { loadReports(); loadAppeals(); loadNicknames() })
 </script>
 
 <style scoped>
-.wb-tip { font-size: 13px; color: var(--c2c-text-secondary); background: #fff8f5; border: 1px solid #ffe4d6; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
+.wb-tip { font-size: 13px; color: var(--c2c-text-secondary); background: var(--c2c-primary-softer); border: 1px solid var(--c2c-primary-border); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
 .filter-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
 .card-list { display: flex; flex-direction: column; gap: 12px; min-height: 120px; }
 .review-card { background: var(--c2c-surface); border-radius: 16px; padding: 14px 16px; border: 1px solid var(--c2c-line-soft); }
@@ -389,7 +389,7 @@ onMounted(() => { loadReports(); loadAppeals(); loadNicknames() })
 .dp-cover { width: 96px; height: 96px; border-radius: 12px; flex-shrink: 0; }
 .dp-info { flex: 1; min-width: 0; }
 .dp-title { font-weight: 700; color: var(--c2c-text); font-size: 16px; word-break: break-all; }
-.dp-price { color: var(--c2c-danger); font-size: 20px; font-weight: 800; margin: 4px 0; }
+.dp-price { color: var(--c2c-price); font-size: 20px; font-weight: 800; margin: 4px 0; }
 .dp-tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .detail-block { background: var(--c2c-bg); border-radius: 12px; padding: 12px 14px; }
 .handle-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: flex-end; }

@@ -61,7 +61,7 @@ onMounted(load)
 .coupon-card.inactive { opacity: 0.6; }
 .coupon-face {
   width: 110px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light)); color: #fff; padding: 18px 10px;
+  background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light)); color: var(--c2c-on-primary); padding: 18px 10px;
 }
 .coupon-card.inactive .coupon-face { background: #c9d2db; }
 .face-value { font-size: 24px; font-weight: 800; font-family: "SF Pro Display", sans-serif; }

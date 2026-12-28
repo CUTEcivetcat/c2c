@@ -100,16 +100,16 @@ const contact = async () => {
 .user-actions { display: flex; gap: 10px; align-items: center; }
 .btn-primary {
   padding: 10px 22px; border: none; border-radius: 12px; cursor: pointer;
-  background: linear-gradient(135deg,var(--c2c-primary),var(--c2c-primary-light)); color: #fff;
+  background: linear-gradient(135deg,var(--c2c-primary),var(--c2c-primary-light)); color: var(--c2c-on-primary);
   font-size: 14px; font-weight: 600; transition: all 0.25s;
 }
-.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,107,53,0.3); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px var(--c2c-primary-border); }
 .btn-outline {
   padding: 10px 22px; border: 2px solid var(--c2c-primary); border-radius: 12px; cursor: pointer;
   background: var(--c2c-surface); color: var(--c2c-primary); font-size: 14px; font-weight: 600;
   text-decoration: none; display: inline-block; transition: all 0.25s;
 }
-.btn-outline:hover { background: #fff5f0; }
+.btn-outline:hover { background: var(--c2c-primary-soft); }
 
 .section-title {
   font-size: 17px; font-weight: 700; color: var(--c2c-text); margin: 8px 0 14px;
@@ -133,7 +133,7 @@ const contact = async () => {
   -webkit-line-clamp: 1; -webkit-box-orient: vertical; margin-bottom: 6px;
 }
 .card-footer { display: flex; justify-content: space-between; align-items: center; }
-.price { font-size: 16px; font-weight: 700; color: var(--c2c-danger); }
+.price { font-size: 16px; font-weight: 700; color: var(--c2c-price); }
 .cond { font-size: 11px; color: var(--c2c-text-muted); }
 
 @media (max-width: 480px) {

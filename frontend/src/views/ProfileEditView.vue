@@ -235,7 +235,7 @@ const submitEmail = async () => {
 .pe-tip { margin-top: 6px; font-size: 12px; color: var(--c2c-text-muted); }
 .pe-tip.pending {
   display: flex; align-items: center; gap: 4px; color: var(--c2c-primary-dark);
-  background: #fff5f0; border-radius: 8px; padding: 6px 10px;
+  background: var(--c2c-primary-soft); border-radius: 8px; padding: 6px 10px;
 }
 .bind-current { margin-bottom: 16px; font-size: 14px; }
 .bind-label { color: var(--c2c-text-muted); }
@@ -243,7 +243,7 @@ const submitEmail = async () => {
 .bind-form { max-width: 420px; }
 .code-row { display: flex; gap: 10px; }
 /* 性别选择：分段控件（整体浅灰底，选中项橙字白底），不再是三个拼接的胶囊 */
-.gender-segment { display: inline-flex; background: #f5f5f7; border-radius: 12px; padding: 3px; gap: 2px; }
+.gender-segment { display: inline-flex; background: var(--c2c-bg-soft); border-radius: 12px; padding: 3px; gap: 2px; }
 html.dark .gender-segment { background: var(--c2c-bg-soft); }
 .gender-segment :deep(.el-radio-button__inner) {
   border: none !important; border-radius: 9px !important; background: transparent;

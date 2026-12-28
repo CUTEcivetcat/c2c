@@ -7,8 +7,11 @@
              修复偶发白屏：transitionend 在登录后弹窗/多接口同帧竞争时可能丢失，
              out-in 模式下旧页面（白底登录页）会永久卡在 opacity:0 的"离开中"状态遮住首页 -->
         <transition :name="transitionName" mode="out-in" :duration="200">
-          <!-- key 用完整路径：路由参数变化时强制重建组件，避免复用旧数据（如 /product/1 → /product/2） -->
-          <component :is="Component" :key="route.fullPath" />
+          <!-- 首页/搜索页缓存：从商品详情返回时保留分页、筛选和滚动位置 -->
+          <keep-alive :include="keepAliveViews">
+            <!-- key 用完整路径：路由参数变化时强制重建组件，避免复用旧数据（如 /product/1 → /product/2） -->
+            <component :is="Component" :key="route.fullPath" />
+          </keep-alive>
         </transition>
       </router-view>
     </main>
@@ -89,6 +92,8 @@ const readFlagKey = 'c2c_force_read'
 
 // 独立流程页：隐藏头尾/客服窗
 const hideLayoutPages = ['Chat', 'ChatList', 'RechargeH5']
+// 需要缓存的列表页：从详情页返回时保留分页与滚动位置
+const keepAliveViews = ['HomeView', 'ProductSearchView']
 // 不弹全局活动/公告弹窗的页面：独立流程页 + 认证跳转页（登录/注册/找回密码）
 const popupHiddenPages = [...hideLayoutPages, 'Login', 'Register', 'ForgotPassword']
 const showGlobalPopup = computed(() => !popupHiddenPages.includes(route.name))
@@ -219,7 +224,7 @@ onUnmounted(() => {
   cursor: pointer; transition: all 0.3s;
   color: var(--c2c-text-secondary);
 }
-.back-top:hover { background: var(--c2c-primary); color: #fff; transform: translateY(-2px); }
+.back-top:hover { background: var(--c2c-primary); color: var(--c2c-on-primary); transform: translateY(-2px); }
 
 /* 强制公告弹窗 */
 .force-dialog { border-radius: 16px; }
@@ -231,10 +236,10 @@ onUnmounted(() => {
   white-space: pre-wrap; word-break: break-word;
   font-size: 14px; line-height: 1.9; color: var(--c2c-text-secondary);
   background: var(--c2c-bg-soft); border-radius: 12px; padding: 16px;
-  max-height: 320px; overflow-y: auto;
+  max-height: 320px; overflow-y: auto; overscroll-behavior: contain;
 }
 .force-dialog-foot { display: flex; align-items: center; justify-content: space-between; }
-.remain-tip { font-size: 13px; color: #e6a23c; font-weight: 600; }
+.remain-tip { font-size: 13px; color: var(--c2c-text-secondary); font-weight: 600; }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -262,15 +267,27 @@ onUnmounted(() => {
 #app-container .el-button--primary {
   background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light)) !important;
   border: none !important;
-  color: #fff !important;
+  color: var(--c2c-on-primary) !important;
 }
 #app-container .el-button--primary:hover {
   background: linear-gradient(135deg, var(--c2c-primary-dark), var(--c2c-primary)) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(255,107,53,0.3) !important;
+  box-shadow: 0 4px 14px var(--c2c-primary-border) !important;
 }
 #app-container .el-button--primary:active {
   transform: translateY(0);
+}
+/* 钱包余额卡内的按钮：与反转后的卡片底色保持反差 */
+#app-container .balance-actions .el-button--primary {
+  background: var(--c2c-on-primary) !important;
+  color: var(--c2c-primary) !important;
+  box-shadow: none !important;
+}
+#app-container .balance-actions .el-button--primary:hover {
+  background: var(--c2c-on-primary) !important;
+  opacity: 0.86;
+  transform: none;
+  box-shadow: none !important;
 }
 #app-container .el-button--success {
   background: linear-gradient(135deg, #67c23a, #85ce61) !important;
@@ -306,7 +323,7 @@ onUnmounted(() => {
   transition: all 0.2s ease !important;
 }
 #app-container .el-input__wrapper:focus-within {
-  box-shadow: 0 0 0 3px rgba(255,107,53,0.1) !important;
+  box-shadow: 0 0 0 3px var(--c2c-primary-soft) !important;
   border-color: var(--c2c-primary) !important;
 }
 #app-container .el-select .el-input__wrapper {
@@ -356,4 +373,25 @@ onUnmounted(() => {
 @media (max-width: 480px) {
   .back-top { bottom: 16px; right: 10px; width: 34px; height: 34px; }
 }
+
+/* ===== 浮层滚动隔离：弹窗/抽屉/悬浮面板滚动到边界时不穿透滚动下层页面 ===== */
+.el-dialog__body,
+.el-drawer__body,
+.el-overlay,
+.el-overlay-dialog,
+.el-popper,
+.el-message-box,
+.chat-widget-panel,
+.cw-messages,
+.cw-chips,
+.cw-human,
+.qd-body,
+.force-dialog-body,
+.mobile-menu,
+.st-search-pop,
+.st-more,
+[data-scroll-isolate] {
+  overscroll-behavior: contain;
+}
+
 </style>

@@ -109,8 +109,8 @@ const doRegister = async () => {
 </script>
 
 <style scoped>
-.login-page { min-height: calc(100vh - 60px); display: flex; align-items: center; justify-content: center; padding: 40px 20px; background: linear-gradient(135deg, #fff5f0 0%, var(--c2c-bg) 50%, #fff 100%); }
-.reset-card { background: #fff; border-radius: 24px; padding: 32px 36px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); }
+.login-page { min-height: calc(100vh - 60px); display: flex; align-items: center; justify-content: center; padding: 40px 20px; background: linear-gradient(135deg, var(--c2c-primary-soft) 0%, var(--c2c-bg) 50%, var(--c2c-surface) 100%); }
+.reset-card { background: var(--c2c-surface); color: var(--c2c-text); border-radius: 24px; padding: 32px 36px; box-shadow: 0 20px 60px rgba(0,0,0,0.08); }
 .reset-card h2 { font-size: 22px; text-align: center; }
 .subtitle { text-align: center; color: var(--c2c-text-muted); font-size: 13px; margin: 4px 0 0; }
 .input-group {
@@ -118,18 +118,18 @@ const doRegister = async () => {
   padding: 0 16px; height: 48px; margin-bottom: 12px;
   border: 2px solid transparent; transition: all 0.25s;
 }
-.input-group:focus-within { background: #fff; border-color: var(--c2c-primary); }
+.input-group:focus-within { background: var(--c2c-surface); border-color: var(--c2c-primary); }
 .input-prefix { font-size: 18px; color: var(--c2c-text-muted); margin-right: 10px; }
-.modern-input { flex: 1; border: none; outline: none; background: transparent; font-size: 14px; }
+.modern-input { flex: 1; border: none; outline: none; background: transparent; font-size: 14px; color: var(--c2c-text); }
 .modern-input::placeholder { color: var(--c2c-text-muted); font-size: 13px; }
 .input-suffix { border: none; background: none; cursor: pointer; color: var(--c2c-text-muted); }
-.sms-btn { border: none; background: #fff5f0; color: var(--c2c-primary); padding: 6px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
-.sms-btn:hover:not(:disabled) { background: var(--c2c-primary); color: #fff; }
+.sms-btn { border: none; background: var(--c2c-primary-soft); color: var(--c2c-primary); padding: 6px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.sms-btn:hover:not(:disabled) { background: var(--c2c-primary); color: var(--c2c-on-primary); }
 .sms-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .pwd-hints { font-size: 12px; color: var(--c2c-text-muted); margin: -6px 0 12px 4px; display: flex; align-items: center; gap: 4px; }
 .submit-btn {
   width: 100%; height: 48px; border: none; background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light));
-  color: #fff; font-size: 15px; font-weight: 700; border-radius: 14px; cursor: pointer;
+  color: var(--c2c-on-primary); font-size: 15px; font-weight: 700; border-radius: 14px; cursor: pointer;
   margin-top: 8px; transition: all 0.3s;
 }
 .submit-btn:hover:not(:disabled) { transform: translateY(-2px); }

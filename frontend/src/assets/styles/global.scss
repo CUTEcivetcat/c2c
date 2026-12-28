@@ -2,21 +2,21 @@
 // 青禾集市 — 全局设计系统（lenso 玻璃拟态亮色版）
 // ========================================
 
-// 品牌色板
-$primary: #f2764b;
-$primary-light: #f7977a;
-$primary-dark: #d95f38;
+// 品牌色板：极简黑白灰（亮色主题黑灰强调，暗色主题白色强调）
+$primary: #111111;
+$primary-light: #333333;
+$primary-dark: #000000;
 $secondary: #2d3436;
-$accent: #00b894;
-$danger: #e74c3c;
-$warning: #fdcb6e;
-$info: #74b9ff;
-$bg: #f4f5f8;
+$accent: #111111;
+$danger: #e5484d;
+$warning: #b7791f;
+$info: #5b7c99;
+$bg: #f5f5f5;
 $bg-card: #ffffff;
-$text: #1d2129;
-$text-secondary: #515a66;
-$text-muted: #86909c;
-$border: rgba(29, 33, 41, 0.08);
+$text: #111111;
+$text-secondary: #525252;
+$text-muted: #8c8c8c;
+$border: rgba(17, 17, 17, 0.08);
 $shadow-sm: 0 1px 3px rgba(31, 38, 51, 0.06);
 $shadow: 0 6px 22px rgba(31, 38, 51, 0.09);
 $shadow-lg: 0 16px 44px rgba(31, 38, 51, 0.14);
@@ -38,56 +38,76 @@ $glass-shadow-hover: 0 16px 44px rgba(31, 38, 51, 0.14);
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  color: $text;
-  // 平铺浅灰底（对齐闲鱼：白色卡片直接压在浅灰背景上，不再用渐变光斑）
-  background: #f5f5f7;
+  color: var(--c2c-text);
+  // 平铺浅灰底（白色卡片直接压在浅灰背景上）
+  background: #f5f5f5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-a { color: $primary; text-decoration: none; transition: $transition;
-  &:hover { color: $primary-dark; }
+a { color: var(--c2c-primary); text-decoration: none; transition: $transition;
+  &:hover { color: var(--c2c-primary-dark); }
 }
 
 // ====== 滚动条 ======
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: $text-muted; border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--c2c-text-muted); border-radius: 3px; }
 
 // ====== Element Plus 主题覆盖 ======
 :root {
   --el-color-primary: #{$primary};
   --el-color-primary-light-3: #{$primary-light};
+  --el-color-primary-light-5: #6b6b6b;
+  --el-color-primary-light-7: #a3a3a3;
+  --el-color-primary-light-8: #c7c7c7;
+  --el-color-primary-light-9: #efefef;
   --el-color-primary-dark-2: #{$primary-dark};
   --el-border-radius-base: #{$radius-sm};
   --el-border-radius-round: #{$radius-xl};
 }
+html.dark {
+  --el-color-primary: #f4f4f5;
+  --el-color-primary-light-3: #d4d4d8;
+  --el-color-primary-light-5: #a1a1aa;
+  --el-color-primary-light-7: #52525b;
+  --el-color-primary-light-8: #3f3f46;
+  --el-color-primary-light-9: #27272a;
+  --el-color-primary-dark-2: #ffffff;
+}
 
 // ====== 设计令牌（CSS 自定义属性，供 <style> 直接引用）======
 :root {
-  --c2c-primary: #f2764b;
-  --c2c-primary-light: #f7977a;
-  --c2c-primary-dark: #d95f38;
-  --c2c-text: #1d2129;
-  --c2c-text-secondary: #515a66;
-  --c2c-text-muted: #86909c;
-  --c2c-danger: #e74c3c;
-  --c2c-accent: #00b894;
-  --c2c-warning: #fdcb6e;
-  --c2c-info: #74b9ff;
-  --c2c-bg: #f4f5f8;
-  --c2c-bg-soft: #eceff3;
-  --c2c-line-soft: rgba(29, 33, 41, 0.08);
-  --c2c-border: rgba(29, 33, 41, 0.10);
-  // 卡片材质令牌：亮色主题改为实色白卡（闲鱼式平铺），暗色主题仍保留半透明
+  --c2c-primary: #111111;
+  --c2c-primary-light: #333333;
+  --c2c-primary-dark: #000000;
+  --c2c-primary-soft: #efefef;
+  --c2c-primary-softer: #f7f7f7;
+  --c2c-primary-border: rgba(17, 17, 17, 0.16);
+  --c2c-on-primary: #ffffff;
+  --c2c-on-primary-soft: rgba(255, 255, 255, 0.18);
+  --c2c-on-primary-border: rgba(255, 255, 255, 0.55);
+  --c2c-price: #111111;
+  --c2c-text: #111111;
+  --c2c-text-secondary: #525252;
+  --c2c-text-muted: #8c8c8c;
+  --c2c-danger: #e5484d;
+  --c2c-accent: #111111;
+  --c2c-warning: #b7791f;
+  --c2c-info: #5b7c99;
+  --c2c-bg: #f5f5f5;
+  --c2c-bg-soft: #ededee;
+  --c2c-line-soft: rgba(17, 17, 17, 0.08);
+  --c2c-border: rgba(17, 17, 17, 0.12);
+  // 卡片材质令牌：亮色主题为实色白卡（平铺）
   --glass-bg: #ffffff;
   --glass-bg-strong: #ffffff;
   --glass-border: rgba(0, 0, 0, 0.06);
   --glass-blur: saturate(180%) blur(20px);
-  --glass-shadow: 0 8px 30px rgba(31, 38, 51, 0.10);
-  --glass-shadow-hover: 0 16px 44px rgba(31, 38, 51, 0.14);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  --glass-shadow-hover: 0 16px 44px rgba(0, 0, 0, 0.12);
   --c2c-surface: #ffffff;
-  --c2c-surface-soft: #f4f5f8;
+  --c2c-surface-soft: #f7f7f8;
   --radius-sm: 10px;
   --radius: 14px;
   --radius-lg: 18px;
@@ -96,29 +116,39 @@ a { color: $primary; text-decoration: none; transition: $transition;
 
 // ====== 暗色主题令牌（html.dark 覆盖）======
 html.dark {
-  --c2c-text: #eceef2;
-  --c2c-text-secondary: #b7bdc9;
-  --c2c-text-muted: #8a92a2;
-  --c2c-danger: #ff6b62;
-  --c2c-bg: #16181d;
-  --c2c-bg-soft: #21242b;
+  --c2c-primary: #f4f4f5;
+  --c2c-primary-light: #ffffff;
+  --c2c-primary-dark: #d4d4d8;
+  --c2c-primary-soft: rgba(255, 255, 255, 0.10);
+  --c2c-primary-softer: rgba(255, 255, 255, 0.06);
+  --c2c-primary-border: rgba(255, 255, 255, 0.22);
+  --c2c-on-primary: #0a0a0a;
+  --c2c-on-primary-soft: rgba(0, 0, 0, 0.08);
+  --c2c-on-primary-border: rgba(0, 0, 0, 0.28);
+  --c2c-price: #fafafa;
+  --c2c-text: #f4f4f5;
+  --c2c-text-secondary: #b4b4bb;
+  --c2c-text-muted: #85858f;
+  --c2c-danger: #ff6b6b;
+  --c2c-accent: #f4f4f5;
+  --c2c-bg: #0d0d0f;
+  --c2c-bg-soft: #1c1c20;
   --c2c-line-soft: rgba(255, 255, 255, 0.08);
-  --c2c-border: rgba(255, 255, 255, 0.12);
-  --glass-bg: rgba(38, 42, 50, 0.72);
-  --glass-bg-strong: rgba(34, 38, 46, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.09);
-  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
-  --glass-shadow-hover: 0 16px 44px rgba(0, 0, 0, 0.55);
-  --c2c-surface: #23272f;
-  --c2c-surface-soft: #1b1e24;
+  --c2c-border: rgba(255, 255, 255, 0.14);
+  --glass-bg: rgba(24, 24, 27, 0.78);
+  --glass-bg-strong: rgba(24, 24, 27, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.50);
+  --glass-shadow-hover: 0 16px 44px rgba(0, 0, 0, 0.62);
+  --c2c-surface: #18181b;
+  --c2c-surface-soft: #121214;
 }
 
 html.dark body {
   color: var(--c2c-text);
   background:
-    radial-gradient(1200px 600px at 12% -10%, rgba(242, 118, 75, 0.07), transparent 60%),
-    radial-gradient(1000px 500px at 100% 0%, rgba(116, 185, 255, 0.10), transparent 55%),
-    linear-gradient(180deg, #17191f 0%, #121418 100%);
+    radial-gradient(1000px 520px at 15% -12%, rgba(255, 255, 255, 0.05), transparent 62%),
+    linear-gradient(180deg, #111113 0%, #0a0a0b 100%);
 }
 
 // 响应式断点统一为三档：480（手机）/ 768（平板）/ 1024（小桌面）
@@ -126,19 +156,32 @@ html.dark body {
 .el-button--primary {
   --el-button-bg-color: #{$primary};
   --el-button-border-color: #{$primary};
+  --el-button-text-color: var(--c2c-on-primary);
   --el-button-hover-bg-color: #{$primary-light};
   --el-button-hover-border-color: #{$primary-light};
+  --el-button-hover-text-color: var(--c2c-on-primary);
   --el-button-active-bg-color: #{$primary-dark};
+  --el-button-active-text-color: var(--c2c-on-primary);
   border-radius: $radius-sm;
   font-weight: 500;
   transition: $transition;
-  &:hover { box-shadow: 0 2px 8px rgba($primary, 0.18); }
+  &:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
+}
+html.dark .el-button--primary {
+  --el-button-bg-color: var(--c2c-primary);
+  --el-button-border-color: var(--c2c-primary);
+  --el-button-text-color: var(--c2c-on-primary);
+  --el-button-hover-bg-color: var(--c2c-primary-dark);
+  --el-button-hover-border-color: var(--c2c-primary-dark);
+  --el-button-hover-text-color: var(--c2c-on-primary);
+  --el-button-active-bg-color: var(--c2c-primary-light);
+  --el-button-active-text-color: var(--c2c-on-primary);
 }
 
 .el-card {
   border-radius: $radius-lg !important;
-  border: 1px solid $border !important;
-  background: $glass-bg-strong !important;
+  border: 1px solid var(--c2c-line-soft) !important;
+  background: var(--glass-bg-strong) !important;
   box-shadow: $shadow-sm;
   transition: box-shadow 0.2s ease;
   &:hover { box-shadow: $shadow !important; }
@@ -170,8 +213,8 @@ html.dark .el-card { background: var(--c2c-surface) !important; border-color: va
   cursor: pointer;
   border-radius: $radius-lg !important;
   overflow: hidden;
-  border: 1px solid $border !important;
-  background: $glass-bg-strong !important;
+  border: 1px solid var(--c2c-line-soft) !important;
+  background: var(--glass-bg-strong) !important;
   backdrop-filter: $glass-blur;
   -webkit-backdrop-filter: $glass-blur;
   box-shadow: $shadow-sm;
@@ -194,18 +237,18 @@ html.dark .el-card { background: var(--c2c-surface) !important; border-color: va
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: $text;
+      color: var(--c2c-text);
     }
     .price {
       font-size: 22px;
       font-weight: 700;
-      color: $danger;
+      color: var(--c2c-price);
       font-family: "SF Pro Display", -apple-system, sans-serif;
       &::before { content: '¥'; font-size: 14px; margin-right: 1px; }
     }
     .original {
       font-size: 13px;
-      color: $text-muted;
+      color: var(--c2c-text-muted);
       text-decoration: line-through;
       margin-left: 8px;
     }
@@ -215,7 +258,7 @@ html.dark .el-card { background: var(--c2c-surface) !important; border-color: va
       align-items: center;
       margin-top: 8px;
       font-size: 12px;
-      color: $text-secondary;
+      color: var(--c2c-text-secondary);
     }
   }
 }
@@ -224,14 +267,14 @@ html.dark .el-card { background: var(--c2c-surface) !important; border-color: va
 .price-primary {
   font-size: 28px;
   font-weight: 700;
-  color: $danger;
+  color: var(--c2c-price);
   font-family: "SF Pro Display", -apple-system, sans-serif;
   &::before { content: '¥'; font-size: 16px; }
 }
 
 .price-original {
   font-size: 15px;
-  color: $text-muted;
+  color: var(--c2c-text-muted);
   text-decoration: line-through;
   margin-left: 10px;
 }
@@ -240,7 +283,7 @@ html.dark .el-card { background: var(--c2c-surface) !important; border-color: va
 .page-title {
   font-size: 24px;
   font-weight: 700;
-  color: $text;
+  color: var(--c2c-text);
   margin-bottom: 20px;
   display: flex;
   align-items: center;
@@ -250,7 +293,7 @@ html.dark .el-card { background: var(--c2c-surface) !important; border-color: va
     display: inline-block;
     width: 4px;
     height: 24px;
-    background: $primary;
+    background: var(--c2c-primary);
     border-radius: 2px;
   }
 }
@@ -388,9 +431,9 @@ html.dark .el-card { background: var(--c2c-surface) !important; border-color: va
 
 // 主按钮：去掉光晕，仅保留极轻投影
 .el-button--primary {
-  box-shadow: 0 1px 4px rgba($primary, 0.18);
-  &:hover { box-shadow: 0 2px 8px rgba($primary, 0.22); }
-  &:active { box-shadow: 0 1px 3px rgba($primary, 0.2); transform: translateY(0); }
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+  &:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+  &:active { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); transform: translateY(0); }
 }
 
 // 输入框聚焦：细描边，不做发光
@@ -398,23 +441,23 @@ html.dark .el-card { background: var(--c2c-surface) !important; border-color: va
 .el-textarea__inner {
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
   &.is-focus {
-    box-shadow: 0 0 0 2px rgba($primary, 0.10) !important;
+    box-shadow: 0 0 0 2px var(--c2c-primary-border) !important;
   }
 }
 
 // 图片渐变占位（加载中/加载失败避免灰块刺眼）
 img {
-  background: linear-gradient(120deg, #f2f4f7 25%, #e9edf2 37%, #f2f4f7 63%);
+  background: linear-gradient(120deg, #f2f2f2 25%, #e8e8e8 37%, #f2f2f2 63%);
   background-size: 400% 100%;
   animation: shimmer 1.6s infinite;
 }
 
 // 空态插画感
-.el-empty__description p { color: $text-muted; }
+.el-empty__description p { color: var(--c2c-text-muted); }
 
 // ====== 暗色兜底：图片占位 / 骨架高光 / 状态标签 ======
 html.dark {
-  img { background: linear-gradient(120deg, #22252c 25%, #1b1e24 37%, #22252c 63%); }
+  img { background: linear-gradient(120deg, #1e1e22 25%, #161619 37%, #1e1e22 63%); }
   .skeleton-block::after, .skeleton-line::after {
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
   }
@@ -423,4 +466,44 @@ html.dark {
   .status-shipped { background: rgba(0, 184, 148, 0.14); color: #5fe0c0; border-color: rgba(0, 184, 148, 0.3); }
   .status-completed { background: rgba(155, 120, 220, 0.16); color: #c9aef0; border-color: rgba(155, 120, 220, 0.32); }
   .status-cancelled { background: rgba(255, 107, 98, 0.14); color: #ff8f87; border-color: rgba(255, 107, 98, 0.3); }
+}
+
+/* ====== 明暗切换：从切换按钮圆形扩散的 View Transition 动画 ====== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
+}
+
+/* ====== 暗色主题下 Element Plus 主色块对比度 ====== */
+html.dark {
+  --el-radio-button-checked-text-color: #0a0a0a;
+  --el-checkbox-button-checked-text-color: #0a0a0a;
+  --el-checkbox-checked-icon-color: #0a0a0a;
+  --el-segmented-item-selected-color: #0a0a0a;
+}
+html.dark .el-pager li.is-active,
+html.dark .el-pager li.is-active:hover { color: #0a0a0a !important; }
+html.dark .el-switch.is-checked .el-switch__action { background-color: #0a0a0a; }
+html.dark .el-checkbox__input.is-checked .el-checkbox__inner::after { border-color: #0a0a0a; }
+html.dark .el-radio-button__original-radio:checked + .el-radio-button__inner {
+  color: #0a0a0a;
+  background-color: var(--c2c-primary);
+  border-color: var(--c2c-primary);
+}
+
+/* 主色渐变头像在暗色主题下使用深色文字 */
+.el-avatar[style*="--c2c-primary"],
+.ud-avatar,
+.pf-avatar,
+.conv-avatar,
+.pc-avatar {
+  color: var(--c2c-on-primary) !important;
 }

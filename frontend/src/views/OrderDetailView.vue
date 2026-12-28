@@ -278,21 +278,21 @@ const doCancel = async () => {
 .info-row:last-child { border-bottom: none; }
 .info-label { font-size: 14px; color: var(--c2c-text-muted); }
 .info-value { font-size: 15px; font-weight: 600; color: var(--c2c-text); }
-.price-highlight { font-size: 20px; color: var(--c2c-danger); }
+.price-highlight { font-size: 20px; color: var(--c2c-price); }
 .action-bar { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn-primary {
   flex: 1; height: 48px; border: none; background: linear-gradient(135deg,var(--c2c-primary),var(--c2c-primary-light));
-  color: #fff; font-size: 15px; font-weight: 700; border-radius: 14px; cursor: pointer;
+  color: var(--c2c-on-primary); font-size: 15px; font-weight: 700; border-radius: 14px; cursor: pointer;
   transition: all 0.3s;
 }
-.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,107,53,0.3); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--c2c-primary-border); }
 .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn-success {
-  flex: 1; height: 48px; border: none; background: var(--c2c-accent); color: #fff;
+  flex: 1; height: 48px; border: none; background: var(--c2c-accent); color: var(--c2c-on-primary);
   font-size: 15px; font-weight: 700; border-radius: 14px; cursor: pointer;
 }
 .btn-outline {
-  flex: 1; height: 48px; border: 2px solid var(--c2c-primary); background: #fff;
+  flex: 1; height: 48px; border: 2px solid var(--c2c-primary); background: var(--c2c-surface);
   color: var(--c2c-primary); font-size: 15px; font-weight: 700; border-radius: 14px; cursor: pointer;
 }
 .btn-danger-text {
@@ -303,15 +303,15 @@ const doCancel = async () => {
 .checkout-img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; background: var(--c2c-bg) }
 .checkout-title { font-size: 15px; font-weight: 600; color: var(--c2c-text) }
 .section-title { font-size: 15px; font-weight: 600; color: var(--c2c-text); margin-bottom: 12px }
-.address-option { border: 1px solid #eef0f3; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s }
+.address-option { border: 1px solid var(--c2c-line-soft); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s }
 .address-option:hover { border-color: var(--c2c-primary-light) }
-.address-option.active { border-color: var(--c2c-primary); background: #fff7f3 }
+.address-option.active { border-color: var(--c2c-primary); background: var(--c2c-primary-softer) }
 .address-line { font-size: 14px; color: var(--c2c-text) }
-.address-line.sub { font-size: 13px; color: #909399; margin-top: 4px }
+.address-line.sub { font-size: 13px; color: var(--c2c-text-muted); margin-top: 4px }
 /* 结算选券 */
-.coupon-option { display: flex; align-items: center; gap: 10px; border: 1px solid #eef0f3; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
+.coupon-option { display: flex; align-items: center; gap: 10px; border: 1px solid var(--c2c-line-soft); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
 .coupon-option:hover { border-color: var(--c2c-primary-light); }
-.coupon-option.active { border-color: var(--c2c-primary); background: #fff7f3; }
+.coupon-option.active { border-color: var(--c2c-primary); background: var(--c2c-primary-softer); }
 .coupon-option-main { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .coupon-face-mini { font-weight: 800; color: var(--c2c-primary-dark); font-size: 15px; width: 64px; flex-shrink: 0; }
 .coupon-option-name { font-size: 14px; font-weight: 600; color: var(--c2c-text); }

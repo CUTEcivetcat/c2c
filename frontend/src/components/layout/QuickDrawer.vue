@@ -1,6 +1,6 @@
 <template>
   <!-- 二级列表页快捷抽屉：右侧滑出，点"展开"进入整页 -->
-  <el-drawer v-model="quickDrawer.visible" direction="rtl" :size="meta.width || '480px'" :with-header="false" :lock-scroll="false"
+  <el-drawer v-model="quickDrawer.visible" direction="rtl" :size="meta.width || '480px'" :with-header="false" :lock-scroll="true"
     :modal-class="'quick-drawer-mask'" class="quick-drawer" append-to-body>
     <div class="qd-head">
       <div class="qd-title">
@@ -16,7 +16,7 @@
         </button>
       </div>
     </div>
-    <div class="qd-body" @mouseenter="cancelHoverClose" @mouseleave="scheduleHoverClose" @click="quickDrawer.sticky = true">
+    <div class="qd-body" data-scroll-isolate @mouseenter="cancelHoverClose" @mouseleave="scheduleHoverClose" @click="quickDrawer.sticky = true">
       <component v-if="quickDrawer.visible && comp" :is="comp" v-bind="quickDrawer.props" />
     </div>
   </el-drawer>
@@ -63,14 +63,14 @@ const expand = () => {
 </script>
 
 <style>
-.quick-drawer.el-drawer { background: #f5f5f7; }
+.quick-drawer.el-drawer { background: var(--c2c-bg); }
 .quick-drawer .el-drawer__body { padding: 0; display: flex; flex-direction: column; }
 /* 手机上抽屉宽度（480/720px）超出屏幕，改为整屏 */
 @media (max-width: 600px) { .quick-drawer.el-drawer { width: 100% !important; } }
 html.dark .quick-drawer.el-drawer { background: var(--c2c-bg); }
 .quick-drawer-mask { background: rgba(0, 0, 0, 0.25); }
 .qd-head {
-  flex-shrink: 0; height: 52px; padding: 0 16px; background: #fff;
+  flex-shrink: 0; height: 52px; padding: 0 16px; background: var(--c2c-surface);
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   display: flex; align-items: center; justify-content: space-between;
 }
@@ -82,9 +82,9 @@ html.dark .qd-head { background: var(--c2c-surface); }
   border: none; background: transparent; cursor: pointer; color: var(--c2c-text-secondary);
   display: flex; align-items: center; gap: 4px; font-size: 13px; padding: 6px 8px; border-radius: 8px;
 }
-.qd-expand:hover { background: #fff5f0; color: var(--c2c-primary); }
+.qd-expand:hover { background: var(--c2c-primary-soft); color: var(--c2c-primary); }
 .qd-close:hover { background: rgba(0, 0, 0, 0.05); }
-.qd-body { flex: 1; overflow: auto; }
+.qd-body { flex: 1; overflow: auto; overscroll-behavior: contain; }
 /* 嵌入的页面：去掉返回栏和整页边距，网格收成两列 */
 .qd-body .page-back-bar { display: none !important; }
 .qd-body .page-container { max-width: none; margin: 0; padding: 12px 14px 20px; }

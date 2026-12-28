@@ -34,7 +34,7 @@
 }
 .footer-brand { display: flex; align-items: center; gap: 10px; }
 .footer-logo { font-size: 16px; font-weight: 700; color: var(--c2c-text); }
-.footer-desc { font-size: 12px; color: var(--c2c-primary); background: #fff5f0; padding: 2px 10px; border-radius: 8px; }
+.footer-desc { font-size: 12px; color: var(--c2c-primary); background: var(--c2c-primary-soft); padding: 2px 10px; border-radius: 8px; }
 .footer-links { font-size: 12px; color: var(--c2c-text-muted); display: flex; gap: 6px; align-items: center; }
 .footer-links .dot { font-size: 16px; }
 .footer-nav { display: flex; gap: 16px; }

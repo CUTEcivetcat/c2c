@@ -8,7 +8,6 @@
   >
     <div class="pc-img-wrap">
       <product-cover :src="cover" :title="product.title" class="pc-img" />
-      <span class="pc-cond" v-if="conditionText">{{ conditionText }}</span>
       <button class="pc-fav" v-if="store.isLoggedIn()" :class="{ on: fav }" @click.stop="toggleFav" :aria-label="fav ? '取消收藏' : '收藏'">
         <el-icon :size="16"><StarFilled v-if="fav" /><Star v-else /></el-icon>
       </button>
@@ -113,7 +112,7 @@ const toggleFav = async () => {
 
 <style scoped>
 .pc {
-  background: #fff; border-radius: 12px; overflow: hidden;
+  background: var(--c2c-surface); border-radius: 12px; overflow: hidden;
   cursor: pointer;
   transition: box-shadow 0.2s ease, opacity 0.24s ease-out, transform 0.24s ease-out;
 }
@@ -126,15 +125,9 @@ const toggleFav = async () => {
   transform: translateY(0);
   transition-delay: var(--reveal-delay, 0ms);
 }
-html.dark .pc { background: var(--c2c-surface); }
 .pc:hover { box-shadow: 0 4px 16px rgba(31, 38, 51, 0.10); }
 .pc-img-wrap { position: relative; aspect-ratio: 1 / 1; background: var(--c2c-bg-soft); }
 .pc-img { width: 100%; height: 100%; }
-.pc-cond {
-  position: absolute; top: 8px; left: 8px;
-  background: rgba(0, 0, 0, 0.5); color: #fff;
-  padding: 2px 8px; border-radius: 6px; font-size: 11px;
-}
 .pc-fav {
   position: absolute; top: 8px; right: 8px;
   width: 30px; height: 30px; border-radius: 50%; border: none;
@@ -143,10 +136,10 @@ html.dark .pc { background: var(--c2c-surface); }
   transition: all 0.2s;
 }
 .pc-fav:hover { transform: scale(1.1); }
-.pc-fav.on { color: var(--c2c-primary); background: #faeee8; }
+.pc-fav.on { color: var(--c2c-primary); background: var(--c2c-primary-soft); }
 .pc-body { padding: 10px 12px 12px; }
 .pc-title {
-  font-size: 14px; font-weight: 500; line-height: 1.45; color: var(--c2c-text);
+  font-size: 16px; font-weight: 700; line-height: 1.45; color: var(--c2c-text);
   height: 2.9em; margin-bottom: 6px;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
@@ -156,22 +149,22 @@ html.dark .pc { background: var(--c2c-surface); }
   font-size: 11px; line-height: 1; padding: 3px 6px; border-radius: 4px;
   color: var(--c2c-text-secondary); background: var(--c2c-bg-soft);
 }
-.pc-tag.hot { color: var(--c2c-primary); background: #faeee8; }
-.pc-price { display: flex; align-items: baseline; color: var(--c2c-danger); margin-bottom: 8px; }
+.pc-tag.hot { color: var(--c2c-primary); background: var(--c2c-primary-soft); }
+.pc-price { display: flex; align-items: baseline; color: var(--c2c-price); margin-bottom: 8px; }
 .pc-cur { font-size: 13px; font-weight: 600; }
 .pc-int { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
 .pc-dec { font-size: 13px; font-weight: 600; }
 .pc-orig { font-size: 12px; color: var(--c2c-text-muted); margin-left: 6px; }
 .pc-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--c2c-text-muted); }
 .pc-seller { display: flex; align-items: center; gap: 5px; min-width: 0; }
-.pc-avatar { background: var(--c2c-primary-light); color: #fff; font-size: 10px; flex-shrink: 0; }
+.pc-avatar { background: var(--c2c-primary-light); color: var(--c2c-on-primary); font-size: 10px; flex-shrink: 0; }
 .pc-seller-name { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-loc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-views { flex-shrink: 0; }
 
 @media (max-width: 480px) {
   .pc-body { padding: 8px 9px 10px; }
-  .pc-title { font-size: 13px; }
+  .pc-title { font-size: 15px; }
   .pc-int { font-size: 17px; }
   .pc-foot { font-size: 11px; }
   .pc-views { display: none; }

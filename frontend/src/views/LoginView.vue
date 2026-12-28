@@ -186,7 +186,7 @@ const goAdmin = () => {
 .login-page {
   min-height: calc(100vh - 60px); display: flex; align-items: center; justify-content: center;
   padding: 40px 20px;
-  background: linear-gradient(135deg, #fff5f0 0%, var(--c2c-bg) 50%, #fff 100%);
+  background: linear-gradient(135deg, var(--c2c-primary-soft) 0%, var(--c2c-bg) 50%, var(--c2c-surface) 100%);
   background-size: 200% 200%;
   animation: loginGradient 8s ease infinite;
 }
@@ -197,9 +197,9 @@ const goAdmin = () => {
 }
 .login-container {
   display: flex; max-width: 880px; width: 100%;
-  background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+  background: var(--c2c-surface); backdrop-filter: blur(20px);
   border-radius: 24px; box-shadow: 0 25px 80px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.04);
-  overflow: hidden; border: 1px solid rgba(255,255,255,0.8);
+  overflow: hidden; border: 1px solid var(--c2c-line-soft);
 }
 .login-art {
   flex: 0 0 360px;
@@ -216,7 +216,7 @@ const goAdmin = () => {
 }
 .login-art::before {
   content: ''; position: absolute; inset: 0;
-  background: radial-gradient(circle at 30% 40%, rgba(255,255,255,0.15) 0%, transparent 60%);
+  background: radial-gradient(circle at 30% 40%, var(--c2c-on-primary-soft) 0%, transparent 60%);
 }
 @media (max-width: 768px) {
   .login-container { flex-direction: column; max-width: 420px; margin: 0 12px; }
@@ -233,7 +233,7 @@ const goAdmin = () => {
   .form-subtitle { font-size: 12px; }
   .mode-switch button { font-size: 13px; padding: 8px; }
 }
-.art-content { text-align: center; color: #fff; }
+.art-content { text-align: center; color: var(--c2c-on-primary); }
 .art-icon { font-size: 56px; display: block; margin-bottom: 12px; }
 .art-content h2 { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
 .art-content p { font-size: 14px; opacity: 0.85; margin-bottom: 32px; }
@@ -269,7 +269,7 @@ html.dark .login-notice .notice-close { color: #f89898; }
   font-size: 14px; font-weight: 600; color: var(--c2c-text-secondary); cursor: pointer;
   border-radius: 10px; transition: all 0.2s;
 }
-.mode-switch button.active { background: #fff; color: var(--c2c-primary); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.mode-switch button.active { background: var(--c2c-surface); color: var(--c2c-primary); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
 
 /* 输入组 */
 .input-group {
@@ -277,7 +277,7 @@ html.dark .login-notice .notice-close { color: #f89898; }
   padding: 0 16px; height: 50px; margin-bottom: 14px;
   border: 2px solid transparent; transition: all 0.25s;
 }
-.input-group:focus-within { background: #fff; border-color: var(--c2c-primary); box-shadow: 0 0 0 4px rgba(255,107,53,0.08); }
+.input-group:focus-within { background: var(--c2c-surface); border-color: var(--c2c-primary); box-shadow: 0 0 0 4px var(--c2c-primary-softer); }
 .input-prefix { font-size: 18px; color: var(--c2c-text-muted); margin-right: 10px; flex-shrink: 0; }
 .modern-input { flex: 1; border: none; outline: none; background: transparent; font-size: 15px; color: var(--c2c-text); }
 .modern-input::placeholder { color: var(--c2c-text-muted); }
@@ -285,11 +285,11 @@ html.dark .login-notice .notice-close { color: #f89898; }
 .input-suffix { border: none; background: none; cursor: pointer; color: var(--c2c-text-muted); font-size: 16px; padding: 4px; }
 
 .sms-btn {
-  border: none; background: #fff5f0; color: var(--c2c-primary);
+  border: none; background: var(--c2c-primary-soft); color: var(--c2c-primary);
   padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
   cursor: pointer; white-space: nowrap; transition: all 0.2s; flex-shrink: 0;
 }
-.sms-btn:hover:not(:disabled) { background: var(--c2c-primary); color: #fff; }
+.sms-btn:hover:not(:disabled) { background: var(--c2c-primary); color: var(--c2c-on-primary); }
 .sms-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .pwd-hints { font-size: 12px; color: var(--c2c-text-muted); margin: -6px 0 12px 4px; display: flex; align-items: center; gap: 4px; }
@@ -298,11 +298,11 @@ html.dark .login-notice .notice-close { color: #f89898; }
 .submit-btn {
   width: 100%; height: 50px; border: none;
   background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light));
-  color: #fff; font-size: 16px; font-weight: 700; border-radius: 14px;
+  color: var(--c2c-on-primary); font-size: 16px; font-weight: 700; border-radius: 14px;
   cursor: pointer; margin-top: 6px; transition: all 0.3s;
   display: flex; align-items: center; justify-content: center;
 }
-.submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,53,0.35); }
+.submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px var(--c2c-primary-border); }
 .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 .loading-icon { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -312,7 +312,7 @@ html.dark .login-notice .notice-close { color: #f89898; }
 
 /* 管理员入口 */
 .admin-entry {
-  margin-top: 20px; padding-top: 14px; border-top: 1px dashed #eee;
+  margin-top: 20px; padding-top: 14px; border-top: 1px dashed var(--c2c-line-soft);
   display: flex; align-items: center; justify-content: center; gap: 4px;
   font-size: 13px; color: var(--c2c-text-muted); cursor: pointer; transition: all 0.2s;
 }

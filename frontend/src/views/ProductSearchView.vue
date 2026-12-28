@@ -70,11 +70,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, onActivated, onDeactivated, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { getCategories, searchProducts } from '@/api/product'
 
 const route = useRoute()
+defineOptions({ name: 'ProductSearchView' })
 const cats = ref([])
 const products = ref([])
 const page = ref(1)
@@ -148,6 +149,21 @@ const onInput = () => {
 }
 const pickSuggestion = (s) => { filters.value.keyword = s; doSearch() }
 
+// 从商品详情返回时恢复离开前的滚动位置（页面由 keep-alive 缓存，分页与筛选不丢失）
+let savedScrollY = 0
+let restoreFrame = 0
+onDeactivated(() => { savedScrollY = window.scrollY })
+onActivated(() => {
+  if (restoreFrame) cancelAnimationFrame(restoreFrame)
+  nextTick(() => {
+    restoreFrame = requestAnimationFrame(() => {
+      window.scrollTo(0, savedScrollY)
+      restoreFrame = 0
+    })
+  })
+})
+onBeforeUnmount(() => { if (restoreFrame) cancelAnimationFrame(restoreFrame) })
+
 onMounted(async () => {
   loadHistory()
   try { cats.value = await getCategories() || [] } catch (e) { cats.value = [] }
@@ -166,12 +182,12 @@ onUnmounted(() => clearTimeout(suggestTimer))
   padding: 0 5px 0 16px; transition: box-shadow 0.2s;
 }
 html.dark .search-input-wrap { background: var(--c2c-surface); }
-.search-input-wrap:focus-within { box-shadow: 0 0 0 4px rgba(255,107,53,0.12); }
+.search-input-wrap:focus-within { box-shadow: 0 0 0 4px var(--c2c-primary-soft); }
 .search-icon { color: var(--c2c-text-muted); }
 .search-input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 15px; color: var(--c2c-text); }
 .search-input::-webkit-search-cancel-button { display: none; }
 .search-clear { border: none; background: var(--c2c-border); cursor: pointer; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
-.search-btn { flex-shrink: 0; height: 36px; padding: 0 26px; border: none; border-radius: 18px; background: var(--c2c-primary); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+.search-btn { flex-shrink: 0; height: 36px; padding: 0 26px; border: none; border-radius: 18px; background: var(--c2c-primary); color: var(--c2c-on-primary); font-size: 15px; font-weight: 600; cursor: pointer; }
 .search-btn:hover { background: var(--c2c-primary-dark); }
 .suggest-list {
   position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 100;
@@ -179,7 +195,7 @@ html.dark .search-input-wrap { background: var(--c2c-surface); }
   border: 1px solid var(--c2c-line-soft);
 }
 .suggest-item { display: flex; align-items: center; gap: 8px; padding: 10px 16px; cursor: pointer; font-size: 14px; color: var(--c2c-text); }
-.suggest-item:hover { background: #fff5f0; color: var(--c2c-primary); }
+.suggest-item:hover { background: var(--c2c-primary-soft); color: var(--c2c-primary); }
 
 /* 历史 / 热门 */
 .tag-area { max-width: 720px; margin: 0 auto 16px; display: flex; flex-direction: column; gap: 8px; }
@@ -189,8 +205,8 @@ html.dark .search-input-wrap { background: var(--c2c-surface); }
   font-size: 13px; color: var(--c2c-text-secondary); background: var(--c2c-surface); padding: 4px 12px; border-radius: 14px; cursor: pointer;
   transition: all 0.2s;
 }
-.hist-tag:hover { color: var(--c2c-primary); background: #fff5f0; }
-.hist-tag.hot { color: var(--c2c-primary); background: #fff5f0; font-weight: 600; }
+.hist-tag:hover { color: var(--c2c-primary); background: var(--c2c-primary-soft); }
+.hist-tag.hot { color: var(--c2c-primary); background: var(--c2c-primary-soft); font-weight: 600; }
 
 /* 筛选栏 */
 .filter-bar { background: var(--c2c-surface); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -202,7 +218,7 @@ html.dark .filter-bar { background: var(--c2c-surface); }
   font-size: 13px; color: var(--c2c-text-secondary); cursor: pointer; transition: all 0.2s; white-space: nowrap;
 }
 .filter-chip:hover { color: var(--c2c-primary); }
-.filter-chip.active { background: #fff5f0; border-color: var(--c2c-primary); color: var(--c2c-primary); font-weight: 600; }
+.filter-chip.active { background: var(--c2c-primary-soft); border-color: var(--c2c-primary); color: var(--c2c-primary); font-weight: 600; }
 
 /* 排序标签栏 */
 .feed-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid var(--c2c-line-soft); }

@@ -306,17 +306,17 @@ onMounted(load)
 
 <style scoped>
 .wallet-page { max-width: 880px; }
-.balance-card { background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light)); border-radius: 20px; padding: 28px 24px; text-align: center; color: #fff; }
+.balance-card { background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light)); border-radius: 20px; padding: 28px 24px; text-align: center; color: var(--c2c-on-primary); }
 .balance-icon { font-size: 40px; margin-bottom: 4px; }
 .balance-label { font-size: 13px; opacity: 0.85; }
 .balance-num { font-size: 38px; font-weight: 800; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
 .balance-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-.balance-actions .el-button--primary { background: #fff; border-color: transparent; color: var(--c2c-primary); font-weight: 700; }
-.balance-actions .el-button--primary:hover { background: #fff5f0; }
-.ghost-btn { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.6); color: #fff; }
-.ghost-btn:hover { background: rgba(255,255,255,0.3); color: #fff; }
-.back-btn { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.6); color: #fff; }
-.back-btn:hover { background: rgba(255,255,255,0.3); color: #fff; }
+.balance-actions .el-button--primary { background: var(--c2c-on-primary) !important; border-color: transparent; color: var(--c2c-primary) !important; font-weight: 700; }
+.balance-actions .el-button--primary:hover { opacity: 0.86; }
+.ghost-btn { background: var(--c2c-on-primary-soft); border-color: var(--c2c-on-primary-border); color: var(--c2c-on-primary); }
+.ghost-btn:hover { background: var(--c2c-on-primary-border); color: var(--c2c-on-primary); }
+.back-btn { background: var(--c2c-on-primary-soft); border-color: var(--c2c-on-primary-border); color: var(--c2c-on-primary); }
+.back-btn:hover { background: var(--c2c-on-primary-border); color: var(--c2c-on-primary); }
 
 .section-head { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 12px; }
 .section-head h3 { font-size: 16px; color: var(--c2c-text); }
@@ -341,15 +341,10 @@ onMounted(load)
 .log-row { display: flex; justify-content: space-between; align-items: center; }
 .log-left { display: flex; align-items: center; gap: 8px; }
 .log-type { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 6px; }
-.log-type.recharge { background: #e8f5e9; color: #2e7d32; }
-.log-type.pay { background: #fff3e0; color: #e65100; }
-.log-type.refund { background: #e3f2fd; color: #1565c0; }
-.log-type.receive { background: #fce4ec; color: #c62828; }
-.log-type.withdraw { background: #efe.e9; color: #5d4037; }
-.log-type.bonus { background: #e8f5e9; color: #2e7d32; }
+.log-type { background: var(--c2c-primary-soft); color: var(--c2c-text-secondary); }
 .log-remark { font-size: 13px; color: var(--c2c-text); }
 .log-amount { font-size: 16px; font-weight: 700; }
-.log-amount.income { color: #2e7d32; }
-.log-amount.expense { color: #c62828; }
+.log-amount.income { color: var(--c2c-text); }
+.log-amount.expense { color: var(--c2c-danger); }
 .log-meta { display: flex; gap: 16px; margin-top: 4px; font-size: 11px; color: var(--c2c-text-muted); }
 </style>

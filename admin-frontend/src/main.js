@@ -8,6 +8,10 @@ import './styles/global.scss'
 import App from './App.vue'
 import router from './router'
 import ProductCover from './components/ProductCover.vue'
+import { installScrollIsolation } from './utils/scrollIsolation'
+
+// 浮层滚轮滚动隔离：弹窗/抽屉/气泡浮层滚动到边界时不穿透滚动下层页面
+installScrollIsolation()
 
 const app = createApp(App)
 for (const [key, comp] of Object.entries(Icons)) app.component(key, comp)

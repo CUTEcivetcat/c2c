@@ -32,24 +32,10 @@
 
       <!-- 桌面端操作 -->
       <div class="nav-actions hidden-mobile">
-        <button class="nav-icon-btn theme-toggle" @click="toggleTheme" :title="isDark ? '切换亮色' : '切换暗色'">
-          <el-icon :size="20"><component :is="isDark ? 'Sunny' : 'Moon'" /></el-icon>
-        </button>
+        <theme-toggle class="header-theme-toggle" />
         <template v-if="store.isLoggedIn()">
-          <router-link to="/publish" class="btn-publish"><el-icon><Plus /></el-icon><span>发布闲置</span></router-link>
+          <!-- 发布闲置 / 消息 / 收藏 / 公告 已统一收进右侧悬浮工具条，顶栏不再重复 -->
           <router-link v-if="store.userInfo?.role === 2" to="/review" class="review-entry" @click="mobileMenuOpen=false">🛡️ 审核</router-link>
-          <button type="button" class="nav-item" @click="goProfileView('chat')">
-            <el-badge :value="unread" :hidden="!unread" :max="99"><el-icon :size="22"><ChatDotRound /></el-icon></el-badge>
-            <span>消息</span>
-          </button>
-          <button type="button" class="nav-item" @click="goProfileView('favorite')">
-            <el-icon :size="22"><Star /></el-icon>
-            <span>收藏</span>
-          </button>
-          <button type="button" class="nav-item" @click="openQuickDrawer('announcement')">
-            <el-icon :size="22"><Bell /></el-icon>
-            <span>公告</span>
-          </button>
           <!-- 用户菜单：鼠标悬浮展开（闲鱼式：头像卡 + 买/卖/收藏三行 + 退出/保存登录） -->
           <el-dropdown ref="userMenuRef" trigger="hover" popper-class="user-dropdown" :hide-time="120" @visible-change="onMenuVisible">
             <div class="user-avatar-btn">
@@ -63,6 +49,7 @@
                     <strong>{{ store.userInfo?.nickname }}</strong>
                     <span>信誉 {{ store.userInfo?.reputationScore || '5.0' }}<i></i>{{ counts.sellOrders }} 单卖出</span>
                   </div>
+                  <span class="ud-card-home">个人主页</span>
                   <el-icon class="ud-card-arrow"><ArrowRight /></el-icon>
                 </div>
                 <div class="ud-rows">
@@ -124,7 +111,10 @@
         <div class="mobile-nav-item" @click="mobileMenuOpen=false; openQuickDrawer('announcement')">📢 平台公告</div>
         <div class="mobile-nav-item" @click="mobileMenuOpen=false; openQuickDrawer('suggestion')">📝 意见反馈</div>
         <div class="mobile-nav-item" @click="mobileMenuOpen=false; openService()">🎧 在线客服</div>
-        <div class="mobile-nav-item" @click="toggleTheme">{{ isDark ? '☀️ 切换亮色' : '🌙 切换暗色' }}</div>
+        <div class="mobile-nav-item mobile-theme-row" @click="toggleTheme">
+          <span>{{ isDark ? '☀️ 浅色模式' : '🌙 深色模式' }}</span>
+          <theme-toggle />
+        </div>
         <template v-if="store.isLoggedIn()">
           <router-link to="/publish" class="mobile-nav-item" @click="mobileMenuOpen=false">➕ 发布商品</router-link>
           <router-link to="/chat" class="mobile-nav-item" @click="mobileMenuOpen=false">💬 消息<el-badge v-if="unread" :value="unread" style="margin-left:6px" /></router-link>
@@ -151,6 +141,7 @@ import { useUserStore } from '@/stores/userStore'
 import { useCouponStore } from '@/stores/couponStore'
 import { getUnreadCount } from '@/api/im'
 import { useTheme } from '@/composables/useTheme'
+import ThemeToggle from './ThemeToggle.vue'
 import { openQuickDrawer } from '@/composables/useQuickDrawer'
 const openService = () => window.dispatchEvent(new CustomEvent('c2c-open-widget'))
 import { getBuyerOrders, getSellerOrders } from '@/api/order'
@@ -228,7 +219,7 @@ watch(() => route.fullPath, () => { fetchUnread() })
 
 <style scoped>
 /* 顶栏：实色白底 + 细分割线（闲鱼式平铺） */
-.app-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: 60px; background: #fff; border-bottom: 1px solid var(--c2c-line-soft); }
+.app-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: 60px; background: var(--c2c-surface); border-bottom: 1px solid var(--c2c-line-soft); }
 html.dark .app-header { background: var(--c2c-surface); }
 .header-inner { max-width: 1600px; margin: 0 auto; height: 100%; padding: 0 24px; display: flex; align-items: center; gap: 16px; }
 
@@ -239,7 +230,7 @@ html.dark .app-header { background: var(--c2c-surface); }
 .home-item.active { color: var(--c2c-primary); }
 .logo-icon { font-size: 24px; }
 .logo-text { font-size: 20px; font-weight: 800; color: var(--c2c-text); letter-spacing: -0.5px; }
-.logo-sub { font-size: 10px; color: #fff; background: var(--c2c-primary); padding: 1px 6px; border-radius: 6px; font-weight: 600; }
+.logo-sub { font-size: 10px; color: var(--c2c-on-primary); background: var(--c2c-primary); padding: 1px 6px; border-radius: 6px; font-weight: 600; }
 
 /* 搜索栏：圆角输入框 + 内嵌橙色搜索按钮 */
 .search-bar { flex: 1; max-width: 560px; margin: 0 auto; }
@@ -249,37 +240,37 @@ html.dark .app-header { background: var(--c2c-surface); }
   background: var(--c2c-bg-soft); color: var(--c2c-text-secondary);
   display: flex; align-items: center; justify-content: center; transition: background 0.15s, color 0.15s;
 }
-.search-compact-btn:hover { background: #fff0e8; color: var(--c2c-primary); }
+.search-compact-btn:hover { background: var(--c2c-primary-soft); color: var(--c2c-primary); }
 .search-input-wrap {
   display: flex; align-items: center; gap: 8px;
   background: var(--c2c-bg-soft); border-radius: 20px; padding: 0 4px 0 16px; height: 40px;
   transition: all 0.2s ease; border: 2px solid transparent;
 }
 html.dark .search-input-wrap { background: var(--c2c-bg-soft); }
-.search-input-wrap:focus-within { background: #fff; border-color: var(--c2c-primary); }
+.search-input-wrap:focus-within { background: var(--c2c-surface); border-color: var(--c2c-primary); }
 .search-icon { font-size: 16px; color: var(--c2c-text-muted); flex-shrink: 0; }
 .search-input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 14px; color: var(--c2c-text); }
 .search-input::placeholder { color: var(--c2c-text-muted); }
 .search-input::-webkit-search-cancel-button { display: none; }
 .search-clear { border: none; background: var(--c2c-border); cursor: pointer; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; transition: all 0.2s; flex-shrink: 0; }
-.search-clear:hover { background: var(--c2c-text-muted); color: #fff; }
+.search-clear:hover { background: var(--c2c-text-muted); color: var(--c2c-on-primary); }
 .search-btn {
   flex-shrink: 0; height: 32px; padding: 0 18px; border: none; border-radius: 16px;
-  background: var(--c2c-primary); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+  background: var(--c2c-primary); color: var(--c2c-on-primary); font-size: 14px; font-weight: 600; cursor: pointer;
   transition: background 0.2s;
 }
 .search-btn:hover { background: var(--c2c-primary-dark); }
 
 /* 桌面操作 */
 .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.btn-publish { display: flex; align-items: center; gap: 4px; background: var(--c2c-primary); color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; }
-.btn-publish:hover { background: var(--c2c-primary-dark); color: #fff; }
+.btn-publish { display: flex; align-items: center; gap: 4px; background: var(--c2c-primary); color: var(--c2c-on-primary); padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+.btn-publish:hover { background: var(--c2c-primary-dark); color: var(--c2c-on-primary); }
 .review-entry {
   display: flex; align-items: center; padding: 4px 12px; border-radius: 16px;
-  background: #f5eeff; color: #8e44ad; font-size: 13px; font-weight: 700;
+  background: var(--c2c-primary-soft); color: var(--c2c-primary); font-size: 13px; font-weight: 700;
   text-decoration: none; transition: all 0.25s; white-space: nowrap;
 }
-.review-entry:hover { background: #8e44ad; color: #fff; }
+.review-entry:hover { background: var(--c2c-primary); color: var(--c2c-on-primary); }
 /* 图标 + 小字标签（闲鱼式导航项） */
 .nav-item {
   display: flex; flex-direction: column; align-items: center; gap: 1px;
@@ -291,8 +282,9 @@ html.dark .search-input-wrap { background: var(--c2c-bg-soft); }
 .nav-item:hover { color: var(--c2c-primary); }
 .nav-icon-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--c2c-text-secondary); transition: all 0.2s; text-decoration: none; background: none; border: none; cursor: pointer; }
 .nav-icon-btn:hover { background: var(--c2c-bg-soft); color: var(--c2c-primary); }
+.header-theme-toggle { margin: 0 2px; }
 .user-avatar-btn { cursor: pointer; padding: 1px; border-radius: 50%; transition: all 0.2s; }
-.user-avatar-btn:hover { box-shadow: 0 0 0 3px rgba(255,107,53,0.2); }
+.user-avatar-btn:hover { box-shadow: 0 0 0 3px var(--c2c-primary-border); }
 
 /* 汉堡按钮 / 手机端 */
 .hamburger-btn { display: none; border: none; background: none; cursor: pointer; padding: 6px; color: var(--c2c-text); }
@@ -304,7 +296,9 @@ html.dark .search-input-wrap { background: var(--c2c-bg-soft); }
 .mobile-menu { display: none; position: absolute; top: 62px; left: 8px; bottom: auto; width: 76%; max-width: 300px; max-height: calc(100vh - 72px); background: var(--glass-bg-strong); padding: 6px 12px 12px; overflow-y: auto; border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); }
 .mobile-search { margin-bottom: 12px; display: none; }
 .mobile-nav-item { display: block; padding: 14px 8px; font-size: 16px; color: var(--c2c-text); text-decoration: none; border-bottom: 1px solid var(--c2c-line-soft); cursor: pointer; transition: all 0.2s; }
-.mobile-nav-item:hover { color: var(--c2c-primary); background: #fff5f0; padding-left: 14px; }
+.mobile-nav-item:hover { color: var(--c2c-primary); background: var(--c2c-primary-soft); padding-left: 14px; }
+.mobile-theme-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mobile-theme-row:hover { padding-left: 8px; }
 .slide-enter-active, .slide-leave-active { transition: opacity 0.2s ease; }
 .slide-enter-active .mobile-menu, .slide-leave-active .mobile-menu { transition: transform 0.22s ease; }
 .slide-enter-from, .slide-leave-to { opacity: 0; }
@@ -337,13 +331,19 @@ html.dark .search-input-wrap { background: var(--c2c-bg-soft); }
 /* 用户下拉浮层挂在 body 上，需要全局样式（不受 scoped 限制）。结构按闲鱼：浅灰底 / 头像卡 / 白色三行入口 / 底部退出+保存登录 */
 .user-dropdown {
   width: 300px; border-radius: 16px !important; padding: 14px 12px 10px;
-  background: #f5f6f8 !important; border: 1px solid var(--c2c-line-soft);
+  background: var(--c2c-bg-soft) !important; border: 1px solid var(--c2c-line-soft);
   box-shadow: 0 8px 28px rgba(31, 38, 51, 0.12) !important;
 }
 html.dark .user-dropdown { background: var(--c2c-bg-soft) !important; }
 .user-dropdown .el-dropdown-menu { padding: 0; border: none; background: transparent; }
 .ud-card { display: flex; align-items: center; gap: 12px; padding: 4px 4px 12px; cursor: pointer; border-radius: 12px; }
-.ud-card-arrow { margin-left: auto; color: var(--c2c-text-muted); font-size: 14px; }
+.ud-card-arrow { color: var(--c2c-text-muted); font-size: 14px; flex-shrink: 0; }
+.ud-card-home {
+  margin-left: auto; font-size: 12px; color: var(--c2c-text-muted);
+  padding: 3px 8px; border-radius: 999px; background: var(--c2c-surface);
+  transition: color 0.15s, background 0.15s;
+}
+.ud-card:hover .ud-card-home { color: var(--c2c-primary); background: var(--c2c-primary-soft); }
 .ud-card:hover .ud-card-arrow { color: var(--c2c-primary); }
 .ud-avatar { font-size: 22px; background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light)); flex-shrink: 0; }
 .ud-user { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -356,7 +356,7 @@ html.dark .user-dropdown { background: var(--c2c-bg-soft) !important; }
   padding: 13px 16px; border-radius: 14px; background: var(--c2c-surface); cursor: pointer;
   color: var(--c2c-text); font-size: 15px; transition: background 0.15s;
 }
-.ud-row:hover { background: #fff0e8; }
+.ud-row:hover { background: var(--c2c-primary-soft); }
 .ud-row-label { font-weight: 400; }
 .ud-row-val { display: flex; align-items: center; gap: 6px; color: var(--c2c-text-muted); font-size: 14px; }
 .ud-row-val em { font-style: normal; font-size: 14px; font-weight: 400; min-width: 14px; text-align: right; }
@@ -367,7 +367,7 @@ html.dark .user-dropdown { background: var(--c2c-bg-soft) !important; }
   transition: background 0.15s, color 0.15s;
 }
 .ud-links a .el-icon { font-size: 13px; }
-.ud-links a:hover { background: #fff0e8; color: var(--c2c-primary); }
+.ud-links a:hover { background: var(--c2c-primary-soft); color: var(--c2c-primary); }
 .ud-foot {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 4px 4px;

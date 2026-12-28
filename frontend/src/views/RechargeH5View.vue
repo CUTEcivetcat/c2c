@@ -48,7 +48,7 @@ const submit = async () => {
 
 <style scoped>
 .h5-recharge { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--c2c-bg); padding: 20px; }
-.h5-card { width: 100%; max-width: 380px; background: #fff; border-radius: 20px; padding: 28px 22px; box-shadow: 0 8px 28px rgba(0,0,0,0.08); }
+.h5-card { width: 100%; max-width: 380px; background: var(--c2c-surface); border-radius: 20px; padding: 28px 22px; box-shadow: 0 8px 28px rgba(0,0,0,0.08); }
 .h5-title { font-size: 20px; font-weight: 800; color: var(--c2c-text); text-align: center; }
 .h5-sub { font-size: 12px; color: var(--c2c-text-muted); text-align: center; margin: 6px 0 20px; }
 .h5-submit { width: 100%; margin-top: 8px; }

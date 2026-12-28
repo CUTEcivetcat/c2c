@@ -43,7 +43,7 @@ watch(() => route.fullPath, fetchUnread)
 <style scoped>
 .tab-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000;
-  height: 56px; background: #fff; border-top: 1px solid var(--c2c-line-soft);
+  height: 56px; background: var(--c2c-surface); border-top: 1px solid var(--c2c-line-soft);
   display: flex; justify-content: space-around; align-items: stretch;
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -58,8 +58,8 @@ html.dark .tab-bar { background: var(--c2c-surface); }
   position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
   width: 48px; height: 48px; border-radius: 50%;
   background: linear-gradient(135deg, var(--c2c-primary), var(--c2c-primary-light));
-  color: #fff; display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 6px 16px rgba(255, 107, 53, 0.35);
+  color: var(--c2c-on-primary); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 16px var(--c2c-primary-border);
 }
 .tab-publish span:last-child { margin-top: 22px; }
 </style>

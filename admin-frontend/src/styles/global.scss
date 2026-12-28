@@ -3,7 +3,7 @@
 // ========================================
 
 // 品牌色
-$primary: #ff6b35;
+$primary: #111111;
 
 // 骨架 shimmer
 @keyframes shimmer {
@@ -52,7 +52,7 @@ $primary: #ff6b35;
 .stat-number {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(135deg, $primary, #ff8c5a);
+  background: linear-gradient(135deg, $primary, #333333);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -63,4 +63,15 @@ img {
   background: linear-gradient(120deg, #f2f4f7 25%, #e9edf2 37%, #f2f4f7 63%);
   background-size: 400% 100%;
   animation: shimmer 1.6s infinite;
+}
+
+/* ===== 浮层滚动隔离：弹窗/抽屉/气泡浮层滚动到边界时不穿透滚动下层页面 ===== */
+.el-dialog__body,
+.el-drawer__body,
+.el-overlay,
+.el-overlay-dialog,
+.el-popper,
+.el-message-box,
+[data-scroll-isolate] {
+  overscroll-behavior: contain;
 }
