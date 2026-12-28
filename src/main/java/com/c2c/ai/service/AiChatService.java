@@ -48,6 +48,12 @@ public class AiChatService {
     private static final String MODEL_BREAKER_KEY = "ai:model:breaker";
     private static final long BREAKER_TTL_SECONDS = 60;
 
+    /** 上下文窗口：只带最近 6 条（3 轮）消息，减少 CPU 模型 prompt 开销 */
+    private static final int CHAT_CONTEXT_MESSAGES = 6;
+
+    /** 回复最大 token：系统提示已约束 50 字内，这里兜底防止模型长篇输出拖慢响应 */
+    private static final int CHAT_MAX_TOKENS = 250;
+
     /** 内置默认系统提示词（sys_config 的 ai.system-prompt 留空时回退到此） */
     private static final String DEFAULT_SYSTEM_PROMPT =
             "你是「青禾集市」二手交易平台的官方智能助手。规则：\n"
@@ -173,24 +179,36 @@ public class AiChatService {
         String configuredPrompt = sysConfigService.get(SysConfigKey.AI_SYSTEM_PROMPT, "");
         String basePrompt = cn.hutool.core.util.StrUtil.isBlank(configuredPrompt)
                 ? DEFAULT_SYSTEM_PROMPT : configuredPrompt;
-        StringBuilder system = new StringBuilder(basePrompt);
-        if (!faqHits.isEmpty()) {
-            system.append("\n\n相关平台规则（可引用）：\n")
-                    .append(String.join("\n", faqHits.stream().map(f -> f.getQuestion() + "：" + f.getAnswer()).toList()));
-        }
-
+        // 系统提示保持固定内容（不含 FAQ），本地/服务端可复用 KV 前缀缓存，显著降低每次问答的 prompt 耗时
         List<org.springframework.ai.chat.messages.Message> messages = new ArrayList<>();
-        messages.add(new SystemMessage(system.toString()));
+        messages.add(new SystemMessage(basePrompt));
 
-        // 上下文：本会话最近 10 条（含刚写入的用户消息）
-        List<Message> recent = imService.getMessages(conv.getId(), userId, null, null, 10).getRecords();
-        for (Message m : recent) {
+        // 上下文：本会话最近 6 条（含刚写入的用户消息）
+        List<Message> recent = imService.getMessages(conv.getId(), userId, null, null, CHAT_CONTEXT_MESSAGES).getRecords();
+        // FAQ 命中内容拼到最后一条用户消息末尾：不改变系统提示前缀，避免破坏前缀缓存
+        String faqSuffix = "";
+        if (!faqHits.isEmpty()) {
+            faqSuffix = "\n\n相关平台规则（可引用，不必逐字重复）：\n"
+                    + String.join("\n", faqHits.stream().map(f -> f.getQuestion() + "：" + f.getAnswer()).toList());
+        }
+        int lastUserIdx = -1;
+        for (int i = 0; i < recent.size(); i++) {
+            if (recent.get(i).getSenderId().equals(userId)) {
+                lastUserIdx = i;
+            }
+        }
+        for (int i = 0; i < recent.size(); i++) {
+            Message m = recent.get(i);
             boolean fromUser = m.getSenderId().equals(userId);
-            messages.add(fromUser ? new UserMessage(m.getContent()) : new AssistantMessage(m.getContent()));
+            String content = m.getContent() == null ? "" : m.getContent();
+            if (fromUser && i == lastUserIdx && !faqSuffix.isEmpty()) {
+                content = content + faqSuffix;
+            }
+            messages.add(fromUser ? new UserMessage(content) : new AssistantMessage(content));
         }
 
         // 工具回调由框架在模型需要时自动执行循环；userId 闭包传入做权限收敛
-        var options = springAiClient.chatOptions(0.4, 600, toolExecutor.callbacks(userId), null);
+        var options = springAiClient.chatOptions(0.3, CHAT_MAX_TOKENS, toolExecutor.callbacks(userId), null);
         return springAiClient.chatText(messages, options);
     }
 

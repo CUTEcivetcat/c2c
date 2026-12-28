@@ -26,6 +26,9 @@ sql/*.sql.bak
 # ===== 部署/运维文档（含真实 IP/密码，仅本地维护）=====
 deploy/docs/
 
+# ===== 服务器信息与凭据（含真实 IP/密码，仅本地维护，绝不上传）=====
+deploy/servers/
+
 # ===== deploy 下含真实 IP/密码的文件（真实版排除，脱敏 example 版放行）=====
 deploy/baota-site-*.conf
 !deploy/baota-site.example.conf
