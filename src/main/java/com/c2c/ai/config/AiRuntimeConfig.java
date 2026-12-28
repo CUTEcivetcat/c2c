@@ -46,6 +46,21 @@ public class AiRuntimeConfig {
         return StrUtil.isNotBlank(baseUrl()) && StrUtil.isNotBlank(apiKey());
     }
 
+    /** AI 总开关（管理端可一键停用/恢复；停用后配置保留，客服与发布均降级规则模式） */
+    public boolean enabled() {
+        return sysConfigService.getBool(SysConfigKey.AI_ENABLED, true);
+    }
+
+    /** 当前是否真正可调用模型：总开关开启且 Base URL/Key 已配置 */
+    public boolean available() {
+        return enabled() && configured();
+    }
+
+    /** AI 辅助发布提示词（管理端可热更新；留空返回空串，由调用方使用内置默认） */
+    public String publishPrompt() {
+        return sysConfigService.get(SysConfigKey.AI_PUBLISH_PROMPT, "");
+    }
+
     /** 配置指纹：任一配置变化即重建模型客户端 */
     public String fingerprint() {
         return baseUrl() + "|" + apiKey() + "|" + model() + "|" + timeout();

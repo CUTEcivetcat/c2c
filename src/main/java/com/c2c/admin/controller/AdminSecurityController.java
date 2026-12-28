@@ -16,10 +16,8 @@ import com.c2c.order.entity.Order;
 import com.c2c.order.mapper.OrderMapper;
 import com.c2c.product.entity.Product;
 import com.c2c.product.entity.ProductComment;
-import com.c2c.product.entity.ProductImage;
 import com.c2c.product.entity.ProductIntent;
 import com.c2c.product.mapper.ProductCommentMapper;
-import com.c2c.product.mapper.ProductImageMapper;
 import com.c2c.product.mapper.ProductIntentMapper;
 import com.c2c.product.mapper.ProductMapper;
 import com.c2c.rating.entity.Rating;
@@ -74,7 +72,6 @@ public class AdminSecurityController {
     private final UserAddressMapper userAddressMapper;
     private final FavoriteMapper favoriteMapper;
     private final ProductMapper productMapper;
-    private final ProductImageMapper productImageMapper;
     private final ProductCommentMapper productCommentMapper;
     private final ProductIntentMapper productIntentMapper;
     private final ProductAppealMapper productAppealMapper;
@@ -292,10 +289,9 @@ public class AdminSecurityController {
         nicknameAuditMapper.delete(new LambdaQueryWrapper<NicknameAudit>().eq(NicknameAudit::getUserId, userId));
         walletLogMapper.delete(new LambdaQueryWrapper<WalletLog>().eq(WalletLog::getUserId, userId));
 
-        // 用户发布的商品 + 商品图片
+        // 用户发布的商品：逻辑删除（保留商品图片记录用于审计，详情/列表由逻辑删除字段自动过滤）
         List<Product> products = productMapper.selectList(new LambdaQueryWrapper<Product>().eq(Product::getSellerId, userId));
         for (Product p : products) {
-            productImageMapper.delete(new LambdaQueryWrapper<ProductImage>().eq(ProductImage::getProductId, p.getId()));
             productMapper.deleteById(p.getId());
         }
         // 会话 + 消息

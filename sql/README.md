@@ -1,14 +1,15 @@
 # SQL 目录说明
 
-> **当前只有一套全量脚本**：历史增量（二级密码、三级权限、扩充数据）已全部并入 `init.sql` + `data.sql`，无需再执行任何增量/归档脚本。
-> 轮播图（banner）功能已废弃并清理，全量脚本不再包含 `banner` 表；存量库可执行 `sql/sqlgx/2026-12-26_1300.sql` 删除旧表并补齐登录重试配置项。
+> **当前只有一套全量脚本**：历史增量已全部并入 `init.sql` + `data.sql`，线上库已执行确认的旧增量脚本已清理。
+> 轮播图（banner）功能已废弃并清理，全量脚本不再包含 `banner` 表；2026-12-26 增量已并入全量脚本并在线上执行完成，对应增量文件已清理。
+> 当前 `sql/sqlgx/` 为空：已执行的增量脚本均已清理；2026-12-28 商品逻辑删除字段（`product.is_deleted`）已并入 `init.sql` 并在线上执行完成。
 
 ## 一、全量脚本（全新环境 / 重灌唯一入口）
 
 | 文件 | 用途 | 用法 |
 |---|---|---|
-| `init.sql` | **全量建表**：25 张表 + 全部字段（含 `secondary_pwd`、`admin_level`、`admin_perms`、`sys_config`、`faq` 客服知识库） | `mysql -uroot -p c2c < init.sql` |
-| `data.sql` | **全量演示数据**：8 用户（admin 总管理员）+ 平台助手账号 + 30 条 FAQ + 登录锁定/限流等系统配置 + 30 商品、图、订单/钱包等 | `mysql -uroot -p c2c < data.sql` |
+| `init.sql` | **全量建表**：26 张表 + 全部字段（含 `product.is_deleted` 逻辑删除、`secondary_pwd`、`admin_level`、`admin_perms`、`sys_config`、`faq` 客服知识库、`ai_publish_log` AI 发布日志） | `mysql -uroot -p c2c < init.sql` |
+| `data.sql` | **全量演示数据**：演示用户（含 admin 总管理员与 10 个卖家账号）+ 平台助手账号 + 30 条 FAQ + 登录锁定/限流等系统配置 + 194 条 DummyJSON 真实商品演示数据（批次 `20261228-083439`）、商品图片、示例订单/评价/收藏/意向等 | `mysql -uroot -p c2c < data.sql` |
 
 ```bash
 mysql -uroot -p c2c < init.sql   # ① 建表（会清空重建 c2c 库）
@@ -27,3 +28,5 @@ mysql -uroot -p c2c < data.sql   # ② 导入演示数据
 - 次级管理员：`role=1` 且 `username<>'admin'`（`admin_level=1`，权限码按需配置）
 - 审核员：`role=2`（仅用户端审核工作台，不能登录管理端口）
 - 演示登录：手机号验证码登录（测试环境验证码回显）或 演示账号统一密码 `ww123456`（含 admin，见 data.sql 头部注释）
+- 商品演示数据：来源于 DummyJSON 公开商品 API（仅用于毕设演示），`data.sql` 中所有商品图片路径为 `/files/scraped/20261228-083439/*.jpg`，对应仓库目录 `uploads/scraped/20261228-083439/`（部署时同步到服务器 `/softservice/c2c/uploads/scraped/20261228-083439/`）
+- 商品逻辑删除：`product.is_deleted`（0 正常 / 1 已删除），MyBatis-Plus 自动过滤；手写 SQL（AI 估价、图片归属校验等）已显式加 `is_deleted = 0`；卖家下架仍为 `status=4` 可重新上架

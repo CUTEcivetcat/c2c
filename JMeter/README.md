@@ -1,6 +1,6 @@
 # JMeter 内网压测说明
 
-> 配套：`../docs/压测基线报告.md`（指标记录模板与判定口径）
+> 说明：原《压测基线报告》模板已删除；压测结果以落盘 CSV（`result/c2c-baseline.csv`）和 **Aggregate Report** 中的 #Samples / Average / P90 / P95 / Error% / Throughput 为准，如需归档请自行记录到实验/测试报告。
 > 工具：Apache JMeter 5.6.3，JDK 17。压测范围仅限**只读 / 查询**接口，不压下单、支付、发货、取消等写接口，避免产生脏订单与脏余额。
 
 ## 1. 压测原则
@@ -264,7 +264,7 @@ Test Plan（c2c 压测基线）
    - Loop Controller = 无限循环（`-1`），由调度器控制总时长。
 3. 确认 **View Results Tree** 处于禁用（正式压测不开结果树，避免逐样本渲染拖慢压测端）。
 4. 点绿色三角启动；压测期间不要在本机做其他重操作，观察后端日志无持续报错、无 OOM。
-5. 结束后看 **Aggregate Report**，或打开落盘文件 `result/c2c-baseline.csv`，把 #Samples / Average / P90 / P95 / Error% / Throughput 回填 `../docs/压测基线报告.md`。
+5. 结束后看 **Aggregate Report**，或打开落盘文件 `result/c2c-baseline.csv`，记录 #Samples / Average / P90 / P95 / Error% / Throughput（按本次压测配置与环境一并备注）。
 
 ### 9.3 命令行（非 GUI）执行
 

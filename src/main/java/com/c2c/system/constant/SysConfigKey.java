@@ -53,6 +53,9 @@ public interface SysConfigKey {
     /** AI 模型 API Key（运行时热更新，留空走规则引擎） */
     String AI_API_KEY = "ai.api-key";
 
+    /** AI 总开关（false = 客服与辅助发布都降级为规则模式，配置保留可一键恢复） */
+    String AI_ENABLED = "ai.enabled";
+
     /** AI 模型名（需支持多模态 vision） */
     String AI_MODEL = "ai.model";
 
@@ -61,6 +64,27 @@ public interface SysConfigKey {
 
     /** AI 客服系统提示词（运行时热更新；留空使用代码内置默认提示词） */
     String AI_SYSTEM_PROMPT = "ai.system-prompt";
+
+    /** AI 辅助发布提示词（运行时热更新；留空使用代码内置默认提示词） */
+    String AI_PUBLISH_PROMPT = "ai.publish-prompt";
+
+    /** AI 辅助发布单用户每日模型调用上限（0 = 不限；缓存命中不消耗额度） */
+    String AI_PUBLISH_DAILY_LIMIT = "sys.ai-publish.daily-limit";
+
+    /** AI 辅助发布单次最多图片数（1~6，后端会钳制到 6） */
+    String AI_PUBLISH_MAX_IMAGES = "sys.ai-publish.max-images";
+
+    /** AI 辅助发布单张图片最大体积（MB） */
+    String AI_PUBLISH_MAX_IMAGE_MB = "sys.ai-publish.max-image-mb";
+
+    /** AI 辅助发布结果缓存时长（小时；0 = 不缓存，上限 168） */
+    String AI_PUBLISH_CACHE_HOURS = "sys.ai-publish.cache-hours";
+
+    /** AI 辅助发布单张图片最大像素数（超出拒绝，防超大图/解压炸弹） */
+    String AI_PUBLISH_MAX_IMAGE_PIXELS = "sys.ai-publish.max-image-pixels";
+
+    /** AI 辅助发布送模型前图片长边压缩上限（像素；0 = 不压缩） */
+    String AI_PUBLISH_MAX_IMAGE_EDGE = "sys.ai-publish.max-image-edge";
 
     /** 订单自动发货：买家付款后超过该分钟数卖家未发货，系统按模拟物流自动发货；0 = 关闭 */
     String ORDER_AUTO_SHIP_MINUTES = "order.auto-ship-minutes";

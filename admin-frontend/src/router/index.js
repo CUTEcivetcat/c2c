@@ -22,7 +22,8 @@ const routes = [
   { path: '/popup', name: 'Popup', component: () => import('@/views/PopupManageView.vue'), meta: { requiresAuth: true, perm: 'announcement' } },
   { path: '/coupon', name: 'Coupon', component: () => import('@/views/CouponManageView.vue'), meta: { requiresAuth: true, perm: 'coupon' } },
   { path: '/faq', name: 'Faq', component: () => import('@/views/FaqManageView.vue'), meta: { requiresAuth: true, perm: 'ai' } },
-  { path: '/ai-chat', name: 'AiChatBoard', component: () => import('@/views/AiChatBoardView.vue'), meta: { requiresAuth: true, perm: 'ai' } }
+  { path: '/ai-chat', name: 'AiChatBoard', component: () => import('@/views/AiChatBoardView.vue'), meta: { requiresAuth: true, perm: 'ai' } },
+  { path: '/ai-publish-logs', name: 'AiPublishLogs', component: () => import('@/views/AiPublishLogView.vue'), meta: { requiresAuth: true, perm: 'ai' } }
 ]
 
 const router = createRouter({ history: createWebHashHistory(), routes })

@@ -15,7 +15,7 @@
 | 👤 用户 | 邮箱/手机注册登录、验证码登录（本地开发验证码前端回显）、找回密码、收货地址、个人主页、信誉评分、**微信小程序登录**、**绑定手机号/邮箱** |
 | 🛍️ 商品 | 发布/编辑/上下架、两级分类（**统一风格分类图标**）、多图上传、搜索筛选排序、**搜索历史/热门词/联想**、商品评论、购买意向、**猜你喜欢、浏览历史** |
 | 💬 即时通讯 | 买卖双方站内私信、会话列表、未读角标、已读回执、微信风格聊天界面 |
-| 📦 订单 | 下单/支付/**余额担保交易**/发货/收货/取消 全状态流转、订单快照 |
+| 📦 订单 | 下单/支付/**余额担保交易**/发货（模拟物流运单与轨迹）/确认收货/取消 全状态流转、订单快照、优惠券占用与释放、超时自动关单、**发货提醒与超时自动发货** |
 | ⭐ 评价 | 交易完成后买卖双方互评、**信誉平均分自动计算** |
 | 📢 公告 | 强制弹窗/停留秒数/滚动显示/**发布页右侧展示**，管理员全流程管理 |
 | 💰 钱包 | **余额充值（演示银行卡 / 扫码二维码 H5 两方式）、演示银行卡绑定管理、模拟提现到演示卡、平台担保托管（支付/确认收款/退款）、资金流水（充值/提现/余额券到账等）** |
@@ -37,7 +37,7 @@
 | 用户端前端 | Vue 3 · Vite 5 · Vue Router · Pinia · Element Plus · ESLint |
 | 管理端前端 | Vue 3 · Element Plus · ECharts · ESLint |
 | 微信小程序 | 原生微信小程序（完整闭环：登录/发布/订单/钱包）· **已于 2026-11-13 停更**，后续迭代仅覆盖 Web 端，代码保留作历史参考 |
-| 部署 | Maven 打包 jar · Nginx 静态托管 · 宝塔面板 |
+| 部署 | Maven 打包 jar（JDK 17）· Nginx 静态托管 · systemd · 宝塔面板 · `deploy-tools/deploy.py` 自动化发布 |
 
 ## 📁 项目结构
 
@@ -47,7 +47,7 @@ c2c/
 │   ├── common/                   # 通用：统一响应R/异常/JWT过滤器/常量/配置/分布式锁/限流/分页工具
 │   ├── user/                     # 用户模块：登录注册/地址/邮箱/微信登录
 │   ├── product/                  # 商品模块：商品/分类/评论/意向/上传
-│   ├── order/                    # 订单模块：下单/状态流转/MQ事件
+│   ├── order/                    # 订单模块：下单/状态流转/担保交易/模拟物流/自动发货/超时任务/通知
 │   ├── im/                       # 即时通讯：会话/消息/未读
 │   ├── favorite/ rating/         # 收藏 / 评价
 │   ├── review/                   # 举报/申诉/审核工作台
@@ -63,17 +63,18 @@ c2c/
 ├── frontend/                     # 用户端前端（Vite 5173）
 ├── admin-frontend/               # 管理端前端（Vite 5174，base /admin/）
 ├── weapp/                        # 微信小程序（已于 2026-11-13 停更，历史保留，不再随 Web 端迭代）
-├── sql/                          # init.sql 全量建表(26张) / data.sql 全量演示数据
-├── config/                       # 外部真实配置（含敏感值，已被 .gitignore 排除）
+├── sql/                          # init.sql 全量建表(25张) / data.sql 全量演示数据 / sqlgx/ 增量
+├── config/                       # 外部配置模板与本地真实配置（含敏感值，已被 .gitignore 排除）
+├── deploy-tools/                 # 正式生产发布脚本（Python + paramiko）与使用说明
+├── deploy/                       # 历史脚本、示例配置与本地维护的 deploy/docs
 ├── start/                        # 前端一键启动脚本（bat/sh）
-├── deploy/                       # 部署脚本与示例配置（脱敏）
-├── assets/                       # 演示横幅等素材（部署时复制到 uploads/）
-├── docs/                         # 文档：项目计划书(总纲+接续指南) / 优化台账 / 实施指南 / 教学指南
+├── assets/                       # 演示图片等素材（部署时复制到 uploads/）
+└── docs/                         # 文档中心：学习文档 8 册 / 项目计划书 / 优化台账 / 真实支付接入方案
 ```
 
-> 📕 **任务与排期总纲：docs/项目计划书.md**（先读 §0 接续指南）· 📗 问题台账：docs/优化台账.md
+> 📕 **文档中心：[docs/README.md](docs/README.md)** · 规划与里程碑：`docs/项目计划书.md` · 问题台账：`docs/优化台账.md`
 >
-> 🎓 **系统学习本项目：[docs/学习文档/README.md](docs/学习文档/README.md)**（8 册：架构/数据库/后端/前端/AI 链路/部署排障/面试，含 4~6 周学习路线）· 🚀 部署：deploy/docs/07（命令行）/ 08（宝塔面板）
+> 🎓 **系统学习本项目：[docs/学习文档/README.md](docs/学习文档/README.md)**（8 册：架构/数据库/后端/前端/AI 链路/部署排障/面试/技术栈，含 4~6 周学习路线）· 🚀 生产发布：[deploy-tools/README.md](deploy-tools/README.md) · 历史部署手册 `deploy/docs/07`（本地维护）
 
 ## 🏃 快速开始（本地开发）
 
@@ -87,7 +88,7 @@ c2c/
 ```sql
 -- 全新部署：建库 + 建表 + 演示数据（init 会清空重建 c2c 库）
 source sql/init.sql;      -- 全量建表（25 张表 + 字段注释）
-source sql/data.sql;      -- 全量演示数据（8 用户含 admin 总管理员 + 30 商品覆盖全部分类）
+source sql/data.sql;      -- 全量演示数据（8 个人类用户含 admin 总管理员 + 平台助手 + 30+ 商品覆盖全部分类）
 
 -- 注意：历史增量脚本（二级密码、管理员等级等）已全部并入全量脚本并删除，
 -- 全新部署只需上面两步；SQL 目录规范详见 sql/README.md
@@ -96,12 +97,12 @@ source sql/data.sql;      -- 全量演示数据（8 用户含 admin 总管理员
 ### 2. 后端
 ```bash
 # 复制配置模板并填入你的真实值（数据库/Redis/邮箱授权码/JWT密钥）
-cp config/application.example.yml config/application-pro.yml
+cp config/application.example.yml config/application-test.yml
 
 mkdir logs        # Windows 先手动建日志目录（Spring Boot 不会自动创建父目录）
 mvn clean package -DskipTests
 java -jar target/c2c-monolith.jar
-# 默认激活 pro profile（读取 config/application-pro.yml）；本地开发也可 --spring.profiles.active=test
+# 默认激活 test profile（读取 config/application-test.yml）；生产用 SPRING_PROFILES_ACTIVE=prod + config/application-pro.yml
 # 启动后访问 http://localhost:8080/api/v1/swagger-ui/index.html 查看接口文档
 ```
 
@@ -146,14 +147,24 @@ cd frontend && npm run lint   # ESLint 检查 Vue 项目
 
 ## ☁️ 部署（生产）
 
-1. `mvn clean package -DskipTests` 打包后端；`npm run build` 构建用户端前端；`cd admin-frontend && npm run build` 构建管理端
-2. 后端 jar 与 `config/application-prod.yml` 放到服务器，`SPRING_PROFILES_ACTIVE=prod` 启动（参考 `deploy/start-backend.sh`）
-3. 前端 `frontend/dist/` 和 `admin-frontend/dist/` 分别交由 Nginx 托管（参考 `deploy/` 下示例配置）
+> 现役生产环境的**正式发布入口**是 `deploy-tools/deploy.py`，命令、凭据约束、发布校验与回滚详见 [deploy-tools/README.md](deploy-tools/README.md)。以下为通用步骤，旧的手工脚本 `deploy/` 仅作历史参考。
+
+1. 本地用 **JDK 17** 构建：`mvn clean package -DskipTests`；用户端 `cd frontend && npm run build`；管理端 `cd admin-frontend && npm run build`
+2. 在项目根设置临时环境变量 `C2C_SSH_PASSWORD`（不要写入文件），然后按需发布：
+   ```bash
+   uv run --with paramiko python deploy-tools/deploy.py verify
+   uv run --with paramiko python deploy-tools/deploy.py backend   # jar 校验/备份/替换/重启/健康检查
+   uv run --with paramiko python deploy-tools/deploy.py frontend  # 用户端 dist
+   uv run --with paramiko python deploy-tools/deploy.py admin     # 管理端 dist
+   uv run --with paramiko python deploy-tools/deploy.py all       # 三端一键
+   ```
+3. 生产服务器外部配置位于 `/softservice/c2c/config/application-pro.yml`（服务器本地文件，不在 Git）；`SPRING_PROFILES_ACTIVE=prod`
+4. 前端 `frontend/dist/` 和 `admin-frontend/dist/` 由 Nginx 托管（参考 `deploy/` 下示例配置）
 
 ### 日志
 
 - 生产日志默认写入 **项目根 `logs/app.log`**（即 `/softservice/c2c/logs/app.log`，绝对路径，与启动目录无关）。
-- `deploy/start-backend.sh` 启动前会自动 `mkdir -p logs` 并注入 `APP_LOG_FILE`；如使用 systemd/宝塔 自定义启动，请确保日志目录存在，或显式设置环境变量 `APP_LOG_FILE=/绝对路径/logs/app.log`、`APP_LOG_DIR=/绝对路径/logs`。
+- 如使用 systemd/宝塔自定义启动，请确保日志目录存在，或显式设置环境变量 `APP_LOG_FILE=/绝对路径/logs/app.log`、`APP_LOG_DIR=/绝对路径/logs`（历史脚本 `deploy/start-backend.sh` 会 `mkdir -p logs` 并注入）。
 - Spring Boot 的文件日志不会自动创建父目录，这是部署后「没有日志文件」最常见原因。
 
 ### 管理端安全（三级权限体系）
@@ -189,7 +200,7 @@ cd frontend && npm run lint   # ESLint 检查 Vue 项目
 
 ## 📊 数据库表结构
 
-共 25 张表，279 个字段。
+共 25 张表，280 个字段。
 
 ### 关系图（E-R图）
 
@@ -442,7 +453,7 @@ flowchart LR
 |`total_amount`|decimal(10,2)|订单总额|N||
 |`address_id`|bigint(20)|地址ID|N||
 |`address_snapshot`|json|地址快照JSON|Y||
-|`status`|tinyint(4)|状态 0待支付1已支付2已发货3已收货4已完成5已取消|N|0|
+|`status`|tinyint(4)|状态 0待支付1已支付2已发货3已收货(枚举保留)4已完成5已取消|N|0|
 |`payment_method`|varchar(20)|支付方式|Y||
 |`escrow`|decimal(10,2)|平台托管金|Y||
 |`payment_time`|datetime|支付时间|Y||
@@ -472,7 +483,7 @@ flowchart LR
 |`price`|decimal(10,2)|售价|N||
 |`original_price`|decimal(10,2)|原价|Y||
 |`condition`|tinyint(4)|成色 1全新2几乎全新3轻微使用4明显使用|N||
-|`status`|tinyint(4)|状态 1在售2下架3违规4已售|Y|1|
+|`status`|tinyint(4)|状态 1在售2已预订3已售4已下架5违规下架|Y|1|
 |`review_reason`|varchar(500)|违规原因|Y||
 |`freight_type`|tinyint(4)|运费类型 1包邮2买家承担|Y|1|
 |`freight_amount`|decimal(10,2)|运费|Y|0.00|
@@ -669,7 +680,7 @@ flowchart LR
 |`id`|bigint(20)|ID|N||
 |`coupon_id`|bigint(20)|券模板ID(coupon_template.id)|N||
 |`user_id`|bigint(20)|持有人|N||
-|`status`|tinyint(4)|0未使用 1已使用 2已过期 3已作废|Y|0|
+|`status`|tinyint(4)|0未使用 1已使用 2已过期 3已作废 4已锁定(待支付占用)|Y|0|
 |`order_id`|bigint(20)|使用后回填订单ID|Y||
 |`discount_amount`|decimal(10,2)|本券抵扣金额(快照)|Y|0|
 |`receive_time`|datetime|领取时间|N|CURRENT_TIMESTAMP|

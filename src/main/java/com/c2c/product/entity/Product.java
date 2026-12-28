@@ -61,6 +61,11 @@ public class Product {
     /** 所在地区（展示用） */
     private String location;
 
+    /** 逻辑删除：0 正常 / 1 已删除（MyBatis-Plus 自动过滤与删除标记） */
+    @TableLogic(value = "0", delval = "1")
+    @TableField("is_deleted")
+    private Integer deleted;
+
     /** 发布时间（自动填充） */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;

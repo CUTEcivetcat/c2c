@@ -101,6 +101,13 @@ export const adminApi = {
   getAiChatLogs: (params) => request.get('/admin/ai/chat/list', { params }),
   getAiChatStats: () => request.get('/admin/ai/chat/stats'),
   exportAiChatLogs: (params) => request.get('/admin/ai/chat/export', { params }),
+  // AI 辅助发布日志与评测指标
+  getAiPublishLogs: (params) => request.get('/admin/ai/publish-logs', { params }),
+  getAiPublishStats: () => request.get('/admin/ai/publish-logs/stats'),
+  exportAiPublishLogs: (params) => request.get('/admin/ai/publish-logs/export', { params }),
+  // AI 配置（模型/提示词/发布限制，Key 脱敏）
+  getAiConfig: () => request.get('/admin/ai/config'),
+  updateAiConfig: (data) => request.put('/admin/ai/config', data),
   // 优惠券管理
   getCoupons: (params) => request.get('/admin/coupon/list', { params }),
   getCategoryTree: () => request.get('/product/category'),

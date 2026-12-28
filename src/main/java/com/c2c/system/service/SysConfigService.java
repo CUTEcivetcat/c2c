@@ -82,7 +82,10 @@ public class SysConfigService {
         config.setUpdatedBy(operatorId);
         sysConfigMapper.updateById(config);
         redisTemplate.opsForValue().set(CACHE_PREFIX + key, value);
-        log.info("sys_config 更新：key={}, value={}, operatorId={}", key, value, operatorId);
+        // 敏感配置（API Key）不写明文日志
+        String logValue = com.c2c.system.constant.SysConfigKey.AI_API_KEY.equals(key) && !value.isEmpty()
+                ? "******" : value;
+        log.info("sys_config 更新：key={}, value={}, operatorId={}", key, logValue, operatorId);
     }
 
     /** 全部配置（管理端面板展示） */

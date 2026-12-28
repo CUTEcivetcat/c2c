@@ -182,6 +182,8 @@ public interface ApiPath {
     // ==================== AI 智能发布 /ai（需登录） ====================
     String AI = "/ai";
     String AI_INTELLIGENT_PUBLISH = "/ai/intelligent-publish";
+    /** AI 辅助发布结果反馈（是否采纳/修改，用于评测指标） */
+    String AI_PUBLISH_FEEDBACK = "/ai/publish/feedback";
     /** AI 智能客服（登录用户；助手会话内发消息走此接口） */
     String AI_CHAT = "/ai/chat";
     String AI_CHAT_FAQ = "/ai/chat/faq-suggestions";
@@ -195,6 +197,12 @@ public interface ApiPath {
     String AI_CHAT_ADMIN_LIST = "/admin/ai/chat/list";
     String AI_CHAT_ADMIN_STATS = "/admin/ai/chat/stats";
     String AI_CHAT_ADMIN_EXPORT = "/admin/ai/chat/export";
+    /** 管理端 AI 配置（模型与提示词，Key 脱敏） */
+    String ADMIN_AI_CONFIG = "/admin/ai/config";
+    /** 管理端 AI 辅助发布日志与统计/导出（需管理员 ai 权限） */
+    String AI_PUBLISH_ADMIN_LIST = "/admin/ai/publish-logs";
+    String AI_PUBLISH_ADMIN_STATS = "/admin/ai/publish-logs/stats";
+    String AI_PUBLISH_ADMIN_EXPORT = "/admin/ai/publish-logs/export";
 
     // ==================== 低碳循环 /eco（用户统计需登录；/admin/eco 需管理端 DASHBOARD 权限） ====================
     String ECO_USER_STATS = "/eco/user/stats";

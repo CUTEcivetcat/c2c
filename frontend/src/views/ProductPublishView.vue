@@ -38,26 +38,79 @@
               <el-upload action="/api/v1/upload/image" :headers="uploadHeaders" list-type="picture-card" :on-success="onUploadSuccess" :on-remove="onRemove" :file-list="uploadFiles">
                 <el-icon><Plus /></el-icon>
               </el-upload>
-              <p class="upload-tip">支持 jpg/png/webp，单张最大 10MB，最多 9 张</p>
+              <p class="upload-tip">支持 jpg/png/webp，单张最大 10MB，最多 9 张{{ aiModelReady ? '；AI 将综合分析前 6 张图片' : '；未配置大模型，使用本地规则估价' }}</p>
 
-              <!-- AI 智能填写（参赛功能：多模态识别 + 自动生成 + 估价） -->
+              <!-- AI 智能填写：仅生成建议卡片，不在用户不知情时覆盖已填内容 -->
               <div v-if="images.length" class="ai-fill-bar">
-                <el-button type="primary" plain :loading="aiLoading" :disabled="aiLoading" @click="aiFill">
-                  {{ aiLoading ? 'AI 分析中…' : '✨ AI 智能填写' }}
+                <el-tag v-if="!aiModelReady" type="info" size="small">规则模式</el-tag>
+                <el-button type="primary" plain :loading="aiLoading" :disabled="aiLoading" @click="aiFill(false)">
+                  {{ aiLoading ? (aiModelReady ? 'AI 分析中…' : '规则估价中…') : (aiModelReady ? '✨ AI 智能填写' : '一键规则估价') }}
                 </el-button>
-                <span class="ai-fill-tip">根据首图自动生成标题、描述、分类与建议售价</span>
+                <el-button v-if="images.length && aiModelReady" text size="small" :disabled="aiLoading" @click="aiFill(true)">跳过缓存重新分析</el-button>
+                <span class="ai-fill-tip">{{ aiModelReady ? 'AI 结果仅作为建议展示，需点击「采用」才会填入表单' : '当前未配置/停用大模型，使用本地规则估价，结果仅供参考' }}</span>
               </div>
+
               <div v-if="aiSuggestion" class="ai-result-card">
-                <div v-if="aiSuggestion.priceMin != null && aiSuggestion.priceMax != null" class="ai-price-suggest">
-                  <span>AI 建议价：<b>¥{{ aiSuggestion.priceMin }} ~ ¥{{ aiSuggestion.priceMax }}</b></span>
-                  <el-button size="small" type="primary" link @click="applyAiPrice">采用</el-button>
-                  <el-button size="small" link @click="ignoreAiPrice">忽略</el-button>
+                <div class="ai-card-head">
+                  <span class="ai-source-tag" :class="'src-' + (aiSuggestion.source || 'rule')">{{ aiSourceLabel }}</span>
+                  <span v-if="aiSuggestion.cached" class="ai-mini-tag">缓存结果</span>
+                  <span v-if="aiSuggestion.adviceOnly" class="ai-warn-tag">仅供参考</span>
+                  <span v-if="aiSuggestion.latencyMs != null" class="ai-latency">{{ aiSuggestion.latencyMs }}ms</span>
                 </div>
-                <div v-else-if="aiSuggestion.source === 'rule'" class="ai-rule-tip">
-                  已按历史成交价给出建议区间（未匹配到分类时请手动选择）
+                <div v-if="aiSuggestion.notice" class="ai-notice">{{ aiSuggestion.notice }}</div>
+
+                <div class="ai-grid">
+                  <div v-if="aiSuggestion.itemName" class="ai-field"><label>识别主体</label><span>{{ aiSuggestion.itemName }}</span></div>
+                  <div class="ai-field"><label>品类</label><span>{{ aiSuggestion.categoryName || '未匹配' }}<em v-if="aiSuggestion.categoryId == null">（请手动选择）</em></span></div>
+                  <div class="ai-field"><label>成色</label><span>{{ conditionLabel(aiSuggestion.condition) }}</span></div>
+                  <div class="ai-field"><label>置信度</label><span>{{ confidenceText(aiSuggestion.confidence) }}</span></div>
                 </div>
-                <div v-if="aiSuggestion.categoryId == null && aiSuggestion.categoryName" class="ai-rule-tip">
-                  未匹配到分类「{{ aiSuggestion.categoryName }}」，请手动选择
+
+                <div v-if="aiSuggestion.visibleFlaws?.length" class="ai-tags">
+                  <label>可见瑕疵</label>
+                  <el-tag v-for="(f, i) in aiSuggestion.visibleFlaws" :key="'f' + i" size="small" type="warning">{{ f }}</el-tag>
+                </div>
+                <div v-if="aiSuggestion.accessories?.length" class="ai-tags">
+                  <label>可见配件</label>
+                  <el-tag v-for="(a, i) in aiSuggestion.accessories" :key="'a' + i" size="small" type="info">{{ a }}</el-tag>
+                </div>
+
+                <div v-if="aiSuggestion.title" class="ai-text-block">
+                  <label>建议标题</label>
+                  <div>{{ aiSuggestion.title }}</div>
+                </div>
+                <div v-if="aiSuggestion.description" class="ai-text-block">
+                  <label>建议描述</label>
+                  <div class="ai-desc">{{ aiSuggestion.description }}</div>
+                </div>
+
+                <div class="ai-price-box">
+                  <template v-if="hasAiPrice">
+                    <div class="ai-price-line">
+                      <span>价格区间：<b>¥{{ fmt(aiSuggestion.priceMin) }} ~ ¥{{ fmt(aiSuggestion.priceMax) }}</b></span>
+                      <span>建议价：<b>¥{{ fmt(aiSuggestion.priceSuggest) }}</b></span>
+                    </div>
+                    <div v-if="aiSuggestion.priceBasis" class="ai-basis">估价依据：{{ aiSuggestion.priceBasis }}</div>
+                    <div class="ai-price-actions">
+                      <el-radio-group v-model="aiPriceMode" size="small">
+                        <el-radio-button v-if="aiSuggestion.priceSuggest != null" value="suggest">建议价</el-radio-button>
+                        <el-radio-button v-if="aiSuggestion.priceMin != null" value="min">区间下限</el-radio-button>
+                        <el-radio-button v-if="aiSuggestion.priceMax != null" value="max">区间上限</el-radio-button>
+                        <el-radio-button value="custom">自定义</el-radio-button>
+                      </el-radio-group>
+                      <el-input-number v-if="aiPriceMode === 'custom'" v-model="aiCustomPrice" :min="0.01" :precision="2" size="small" style="width:130px" />
+                      <el-button size="small" type="primary" plain :disabled="aiSelectedPrice == null" @click="applyAiPriceOnly">
+                        采用价格{{ aiSelectedPrice != null ? ' ¥' + fmt(aiSelectedPrice) : '' }}
+                      </el-button>
+                    </div>
+                  </template>
+                  <div v-else class="ai-rule-tip">暂无可用价格参考，请手动填写售价</div>
+                </div>
+
+                <div class="ai-card-actions">
+                  <el-button size="small" type="primary" @click="applyAiAll">采用全部建议</el-button>
+                  <el-button size="small" plain @click="ignoreAi">忽略</el-button>
+                  <el-button v-if="aiUndo" size="small" plain @click="undoAi">撤销 AI 填写</el-button>
                 </div>
               </div>
             </el-form-item>
@@ -95,7 +148,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { getCategories, publishProduct, updateProduct, getProductDetail } from '@/api/product'
 import { getAnnouncementPublish } from '@/api/announcement'
-import { intelligentPublish } from '@/api/ai'
+import { intelligentPublish, submitAiPublishFeedback, getAssistantStatus } from '@/api/ai'
 import { getToken } from '@/utils/auth'
 import { ElMessage } from 'element-plus'
 
@@ -111,32 +164,123 @@ const uploadFiles = ref([])
 const form = ref({ title:'', description:'', categoryId:null, price:null, originalPrice:null, condition:2, freightType:1, location:'', images:[] })
 const uploadHeaders = { Authorization: `Bearer ${getToken()}` }
 
-// ============ AI 智能填写（参赛功能） ============
+// ============ AI 智能填写 ============
 const aiLoading = ref(false)
 const aiSuggestion = ref(null)
+const aiUndo = ref(null)
+const aiPriceMode = ref('suggest')
+const aiCustomPrice = ref(null)
+const aiRequestId = ref('')
+const aiAccepted = ref(false)
+const aiBaseline = ref(null)
+// 是否已配置并可调用大模型；false 时入口如实标注为规则模式（FR-S04）
+const aiModelReady = ref(true)
 
-// 根据首图调用 AI：回填标题/描述/分类/成色，建议价以提示条展示由用户决定是否采用
-const aiFill = async () => {
-  const first = images.value[0]
-  if (!first) { ElMessage.warning('请先上传商品图片'); return }
+const conditionLabel = (c) => ({ 1: '全新', 2: '几乎全新', 3: '轻微使用', 4: '明显使用' }[c] || '几乎全新')
+const confidenceText = (c) => c == null ? '—' : Math.round(Number(c) * 100) + '%'
+const fmt = (v) => v == null ? '—' : Number(v).toFixed(2).replace(/\.00$/, '')
+const aiSourceLabel = computed(() => {
+  const s = aiSuggestion.value
+  if (!s) return ''
+  if (s.source === 'rule') return '规则模式'
+  if (s.source === 'hybrid') return 'AI 识别 + 历史数据估价'
+  return 'AI 识别'
+})
+const hasAiPrice = computed(() => {
+  const s = aiSuggestion.value
+  return !!s && (s.priceMin != null || s.priceMax != null || s.priceSuggest != null)
+})
+const aiSelectedPrice = computed(() => {
+  const s = aiSuggestion.value
+  if (!s) return null
+  if (aiPriceMode.value === 'suggest') return s.priceSuggest ?? null
+  if (aiPriceMode.value === 'min') return s.priceMin ?? null
+  if (aiPriceMode.value === 'max') return s.priceMax ?? null
+  return aiCustomPrice.value ?? null
+})
+
+// 调用 AI：只展示建议卡片，不自动修改表单，避免静默覆盖用户已填内容
+const aiFill = async (forceRefresh = false) => {
+  const urls = images.value.slice(0, 6)
+  if (!urls.length) { ElMessage.warning('请先上传商品图片'); return }
   aiLoading.value = true
   try {
-    const res = await intelligentPublish(first, form.value.categoryId || null)
-    aiSuggestion.value = res || null
-    if (res?.title) form.value.title = res.title
-    if (res?.description) form.value.description = res.description
-    if (res?.categoryId != null) form.value.categoryId = res.categoryId
-    if (res?.condition) form.value.condition = res.condition
+    const res = await intelligentPublish({
+      imageUrls: urls,
+      categoryId: form.value.categoryId || null,
+      forceRefresh: !!forceRefresh
+    })
+    if (!res) return
+    if (res.source === 'rule' && ['model_not_configured', 'ai_disabled'].includes(res.fallbackReason)) {
+      aiModelReady.value = false
+    }
+    aiSuggestion.value = res
+    aiRequestId.value = res.requestId || ''
+    aiAccepted.value = false
+    aiBaseline.value = null
+    aiPriceMode.value = res.priceSuggest != null ? 'suggest' : (res.priceMin != null ? 'min' : 'custom')
+    aiCustomPrice.value = res.priceSuggest ?? res.priceMin ?? null
   } catch (e) { /* 拦截器已提示，不阻塞手动填写 */ } finally {
     aiLoading.value = false
   }
 }
-const applyAiPrice = () => {
-  if (aiSuggestion.value?.priceMin != null) form.value.price = aiSuggestion.value.priceMin
-  ElMessage.success('已采用 AI 建议价，可自行调整')
-  ignoreAiPrice()
+
+const snapshotForm = () => ({
+  title: form.value.title,
+  description: form.value.description,
+  categoryId: form.value.categoryId,
+  condition: form.value.condition,
+  price: form.value.price
+})
+
+const applyAiAll = () => {
+  const s = aiSuggestion.value
+  if (!s) return
+  aiUndo.value = snapshotForm()
+  if (s.title) form.value.title = s.title
+  if (s.description) form.value.description = s.description
+  if (s.categoryId != null) form.value.categoryId = s.categoryId
+  if (s.condition) form.value.condition = s.condition
+  if (aiSelectedPrice.value != null) form.value.price = aiSelectedPrice.value
+  aiAccepted.value = true
+  aiBaseline.value = snapshotForm()
+  submitAiPublishFeedback({ requestId: aiRequestId.value, accepted: true, userEdited: false })
+  ElMessage.success('已采用 AI 建议，可继续修改')
 }
-const ignoreAiPrice = () => { aiSuggestion.value = null }
+
+const applyAiPriceOnly = () => {
+  if (aiSelectedPrice.value == null) return
+  aiUndo.value = snapshotForm()
+  form.value.price = aiSelectedPrice.value
+  aiAccepted.value = true
+  aiBaseline.value = snapshotForm()
+  submitAiPublishFeedback({ requestId: aiRequestId.value, accepted: true, userEdited: false })
+  ElMessage.success('已采用 AI 建议价，可自行调整')
+}
+
+const ignoreAi = () => {
+  if (aiRequestId.value) {
+    submitAiPublishFeedback({ requestId: aiRequestId.value, accepted: false, userEdited: false })
+  }
+  aiAccepted.value = false
+  aiBaseline.value = null
+  aiSuggestion.value = null
+  aiUndo.value = null
+}
+
+const undoAi = () => {
+  if (!aiUndo.value) return
+  Object.assign(form.value, aiUndo.value)
+  aiUndo.value = null
+  aiAccepted.value = false
+  aiBaseline.value = null
+  ElMessage.info('已撤销 AI 填写')
+}
+
+const isFormEditedAfterApply = () => {
+  if (!aiBaseline.value) return true
+  return JSON.stringify(snapshotForm()) !== JSON.stringify(aiBaseline.value)
+}
 
 // 公告面板
 const publishAnn = ref([])
@@ -170,6 +314,10 @@ onMounted(async () => {
   }
   // 加载发布页公告
   getAnnouncementPublish().then(r => { publishAnn.value = r || [] }).catch(() => {})
+  // 查询模型配置状态：未配置/停用时入口标注规则模式，不把规则结果包装成大模型结果
+  getAssistantStatus().then(s => {
+    if (s) aiModelReady.value = !!s.modelConfigured
+  }).catch(() => {})
 })
 
 const onUploadSuccess = (res) => { if (res.code===200) { images.value.push(res.data.url); form.value.images = images.value } }
@@ -189,6 +337,17 @@ const submit = async () => {
       await publishProduct(form.value)
       ElMessage.success('发布成功')
     }
+    // 上报最终采用/修改情况（用于评测指标）
+    if (aiRequestId.value) {
+      await submitAiPublishFeedback({
+        requestId: aiRequestId.value,
+        accepted: aiAccepted.value,
+        userEdited: aiAccepted.value ? isFormEditedAfterApply() : true,
+        finalCategoryId: form.value.categoryId || null,
+        finalCondition: form.value.condition || null,
+        finalPrice: form.value.price || null
+      })
+    }
     router.push('/')
   } catch (e) { /* */ }
   loading.value = false
@@ -204,9 +363,29 @@ const submit = async () => {
 /* AI 智能填写 */
 .ai-fill-bar { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 .ai-fill-tip { font-size: 12px; color: var(--c2c-text-muted); }
-.ai-result-card { margin-top: 10px; background: #fff8f5; border: 1px dashed #ffb74d; border-radius: 10px; padding: 10px 12px; }
-.ai-price-suggest { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--c2c-text); }
-.ai-price-suggest b { color: var(--c2c-primary); }
+.ai-result-card { margin-top: 10px; background: var(--c2c-surface); border: 1px dashed var(--c2c-border, #ffb74d); border-radius: 12px; padding: 12px 14px; }
+.ai-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.ai-source-tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e8f4fd; color: #2980b9; }
+.ai-source-tag.src-rule { background: #fff4e6; color: #d35400; }
+.ai-source-tag.src-hybrid { background: #eafaf1; color: #1e8449; }
+.ai-mini-tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--c2c-bg-soft, #f5f5f5); color: var(--c2c-text-muted); }
+.ai-warn-tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #fff4e6; color: #d35400; }
+.ai-latency { font-size: 11px; color: var(--c2c-text-muted); margin-left: auto; }
+.ai-notice { font-size: 12px; color: #b25e00; background: #fff8f0; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; line-height: 1.6; }
+.ai-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 13px; margin-bottom: 6px; }
+.ai-field label { display: inline-block; color: var(--c2c-text-muted); margin-right: 6px; }
+.ai-field em { font-style: normal; color: #d35400; font-size: 12px; }
+.ai-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0; font-size: 12px; }
+.ai-tags label { color: var(--c2c-text-muted); }
+.ai-text-block { margin: 6px 0; font-size: 13px; }
+.ai-text-block label { display: block; color: var(--c2c-text-muted); font-size: 12px; margin-bottom: 2px; }
+.ai-desc { white-space: pre-wrap; line-height: 1.7; }
+.ai-price-box { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--c2c-line-soft, #eee); }
+.ai-price-line { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--c2c-text); }
+.ai-price-line b { color: var(--c2c-primary); }
+.ai-basis { font-size: 12px; color: var(--c2c-text-muted); margin-top: 4px; line-height: 1.6; }
+.ai-price-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.ai-card-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .ai-rule-tip { font-size: 12px; color: var(--c2c-text-muted); margin-top: 4px; }
 :deep(.el-form-item__label) { font-weight: 600; color: var(--c2c-text); }
 .img-preview-item { position:relative; width:100px; height:100px; border-radius:8px; overflow:hidden; display:inline-block }
@@ -231,6 +410,7 @@ const submit = async () => {
 @media (max-width: 768px) {
   .publish-layout { flex-direction: column; }
   .publish-right { width: 100%; position: static; }
+  .ai-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) { .publish-card { padding: 16px 12px; } }
 </style>

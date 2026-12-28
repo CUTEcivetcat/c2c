@@ -207,7 +207,7 @@ public class AiChatService {
         if (direct != null) {
             return direct;
         }
-        // 3) 引导语：未接入大模型时明确标注本地规则问答，避免与大模型回复口径混淆
+        // 3) 引导语：未接入大模型（或已被管理端停用）时明确标注本地规则问答，避免与大模型回复口径混淆
         String prefix = springAiClient.configured()
                 ? "我还不太理解你的问题～"
                 : "当前为本地规则问答，我还不太理解你的问题～";

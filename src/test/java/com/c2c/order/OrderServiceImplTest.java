@@ -53,6 +53,10 @@ class OrderServiceImplTest {
     private com.fasterxml.jackson.databind.ObjectMapper objectMapper;
     @Mock
     private RedisLock redisLock;
+    @Mock
+    private com.c2c.order.service.LogisticsSimulator logisticsSimulator;
+    @Mock
+    private com.c2c.system.service.SysConfigService sysConfigService;
 
     @InjectMocks
     private OrderServiceImpl orderService;

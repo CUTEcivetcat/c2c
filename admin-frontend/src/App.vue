@@ -71,6 +71,9 @@
         <el-tooltip :content="'对话看板'" placement="right" :disabled="!collapsed">
         <router-link v-if="hasPerm('ai')" to="/ai-chat" class="nav-item"><el-icon><ChatDotRound /></el-icon><span v-show="!collapsed">对话看板</span></router-link>
         </el-tooltip>
+        <el-tooltip :content="'发布日志'" placement="right" :disabled="!collapsed">
+        <router-link v-if="hasPerm('ai')" to="/ai-publish-logs" class="nav-item"><el-icon><Document /></el-icon><span v-show="!collapsed">发布日志</span></router-link>
+        </el-tooltip>
       </nav>
       <!-- 收起按钮（导航与退出之间，居中） -->
       <div class="sidebar-collapse">

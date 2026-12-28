@@ -38,13 +38,21 @@ public class AdminConfigController {
 
     /** 允许写空值的键：AI 接入键清空即退回规则引擎模式；提示词清空即回退内置默认 */
     private static final Set<String> AI_CONNECTION_KEYS =
-            Set.of(SysConfigKey.AI_BASE_URL, SysConfigKey.AI_API_KEY, SysConfigKey.AI_SYSTEM_PROMPT);
+            Set.of(SysConfigKey.AI_BASE_URL, SysConfigKey.AI_API_KEY,
+                    SysConfigKey.AI_SYSTEM_PROMPT, SysConfigKey.AI_PUBLISH_PROMPT);
 
-    @Operation(summary = "配置列表（总管理员）", description = "返回全部系统运行配置及说明")
+    @Operation(summary = "配置列表（总管理员）", description = "返回全部系统运行配置及说明；API Key 脱敏展示")
     @GetMapping(ApiPath.ADMIN_CONFIG)
     public R<List<SysConfig>> list(@Parameter(hidden = true) @RequestHeader("X-User-Id") Long userId) {
         requireTopAdmin(userId);
-        return R.ok(sysConfigService.listAll());
+        List<SysConfig> configs = sysConfigService.listAll();
+        for (SysConfig c : configs) {
+            if (SysConfigKey.AI_API_KEY.equals(c.getConfigKey())
+                    && c.getConfigValue() != null && !c.getConfigValue().isBlank()) {
+                c.setConfigValue("******");
+            }
+        }
+        return R.ok(configs);
     }
 
     @Operation(summary = "更新配置（总管理员）", description = "body: {key, value}；写库并刷新缓存，同时记录操作日志")
@@ -71,7 +79,10 @@ public class AdminConfigController {
         adminLog.setAction("CONFIG_UPDATE");
         adminLog.setTargetType("sys_config");
         adminLog.setTargetId(null);
-        adminLog.setDetail("更新系统配置 " + trimmedKey + " = " + (trimmedValue.isEmpty() ? "（已清空）" : trimmedValue));
+        String detailValue = trimmedValue.isEmpty()
+                ? "（已清空）"
+                : (SysConfigKey.AI_API_KEY.equals(trimmedKey) ? "******" : trimmedValue);
+        adminLog.setDetail("更新系统配置 " + trimmedKey + " = " + detailValue);
         adminLogMapper.insert(adminLog);
         return R.ok();
     }

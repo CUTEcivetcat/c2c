@@ -16,10 +16,8 @@ import org.springframework.ai.tool.ToolCallback;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.util.MimeTypeUtils;
 import org.springframework.web.client.RestClient;
 
-import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
@@ -48,16 +46,16 @@ public class SpringAiModelClient {
         this.config = config;
     }
 
-    /** 是否已配置可发起真实调用的模型 */
+    /** 是否已配置可发起真实调用的模型（总开关开启且 Base URL + Key 均非空） */
     public boolean configured() {
-        return config.configured();
+        return config.available();
     }
 
     /**
-     * 获取（按需构建/重建）聊天模型；未配置返回 null。
+     * 获取（按需构建/重建）聊天模型；未配置或被管理端停用返回 null。
      */
     public OpenAiChatModel model() {
-        if (!config.configured()) {
+        if (!config.available()) {
             return null;
         }
         String fingerprint = config.fingerprint();
@@ -136,42 +134,37 @@ public class SpringAiModelClient {
     }
 
     /**
-     * 多模态图片识别：系统提示词 + 商品图片，返回模型原始文本（JSON 字符串）；未配置/异常返回 null。
+     * 多模态图片识别（多图）：系统提示词 + 内联图片字节，返回模型原始文本。
+     *
+     * <p>图片已由上层从受控上传目录安全读取并校验真实 MIME，这里直接以字节构造媒体，
+     * 不发起任何远程 URL 拉取（避免 SSRF）。未配置/被停用返回 null；
+     * 调用失败（超时/连接拒绝/模型错误）向上抛异常，由调用方统一降级并置熔断。</p>
      */
-    public String chatWithImage(String systemPrompt, String imageUrl) {
+    public String chatWithImages(String systemPrompt, String userText, List<Media> images,
+                                 double temperature, int maxTokens) {
         OpenAiChatModel model = model();
-        if (model == null || StrUtil.isBlank(imageUrl)) {
+        if (model == null) {
             return null;
         }
-        try {
-            Media media = Media.builder()
-                    .mimeType(MimeTypeUtils.IMAGE_JPEG)
-                    .data(URI.create(imageUrl))
-                    .build();
-            UserMessage userMessage = UserMessage.builder()
-                    .text("请识别这张商品图片，按规则输出 JSON。")
-                    .media(media)
-                    .build();
-            Prompt prompt = new Prompt(
-                    List.of(new SystemMessage(systemPrompt), userMessage),
-                    OpenAiChatOptions.builder()
-                            .model(config.model())
-                            .temperature(0.3)
-                            .maxTokens(300)
-                            .build());
-            ChatResponse response = model.call(prompt);
-            if (response == null || response.getResult() == null) {
-                return null;
-            }
-            String content = response.getResult().getOutput().getText();
-            if (StrUtil.isBlank(content)) {
-                return null;
-            }
-            // 兼容部分模型输出带 ```json 包裹
-            return content.replaceAll("(?s)^```(?:json)?\\s*|\\s*```$", "").trim();
-        } catch (Exception e) {
-            log.warn("Spring AI 多模态识别失败: {}", e.getMessage());
+        UserMessage.Builder userBuilder = UserMessage.builder().text(userText);
+        if (images != null && !images.isEmpty()) {
+            userBuilder.media(images);
+        }
+        Prompt prompt = new Prompt(
+                List.of(new SystemMessage(systemPrompt), userBuilder.build()),
+                OpenAiChatOptions.builder()
+                        .model(config.model())
+                        .temperature(temperature)
+                        .maxTokens(maxTokens)
+                        .build());
+        ChatResponse response = model.call(prompt);
+        if (response == null || response.getResult() == null) {
             return null;
         }
+        String content = response.getResult().getOutput().getText();
+        if (StrUtil.isBlank(content)) {
+            return null;
+        }
+        return content.replaceAll("(?s)^```(?:json)?\\s*|\\s*```$", "").trim();
     }
 }

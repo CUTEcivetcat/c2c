@@ -4,6 +4,7 @@ import com.c2c.common.constant.ApiPath;
 import com.c2c.common.ratelimit.RateLimit;
 import com.c2c.common.result.R;
 import com.c2c.product.service.FileStorageService;
+import com.c2c.product.service.UploadOwnershipService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,6 +28,7 @@ import java.util.*;
 public class UploadController {
 
     private final FileStorageService storageService;
+    private final UploadOwnershipService ownershipService;
 
     /**
      * 上传单张图片 → 本地存储
@@ -34,10 +36,12 @@ public class UploadController {
     @Operation(summary = "上传单张图片")
     @RateLimit(limit = 20, windowSec = 60, message = "上传过于频繁，请 {minutes} 分钟后重试")
     @PostMapping(ApiPath.UPLOAD_IMAGE)
-    public R<Map<String, String>> uploadImage(@Parameter(description = "图片文件（multipart）") @RequestParam("file") MultipartFile file) {
+    public R<Map<String, String>> uploadImage(@Parameter(hidden = true) @RequestHeader("X-User-Id") Long userId,
+                                              @Parameter(description = "图片文件（multipart）") @RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) return R.badRequest("文件不能为空");
         try {
             FileStorageService.UploadedImage uploaded = storageService.uploadWithThumb(file);
+            ownershipService.recordOwner(uploaded.getUrl(), userId);
             Map<String, String> result = new HashMap<>();
             result.put("url", uploaded.getUrl());
             result.put("thumbUrl", uploaded.getThumbUrl());
@@ -53,11 +57,14 @@ public class UploadController {
      */
     @Operation(summary = "批量上传图片", description = "逐张上传，单张失败不影响其余，返回成功 URL 列表")
     @PostMapping(ApiPath.UPLOAD_IMAGES)
-    public R<List<String>> uploadImages(@Parameter(description = "图片文件数组（multipart）") @RequestParam("files") List<MultipartFile> files) {
+    public R<List<String>> uploadImages(@Parameter(hidden = true) @RequestHeader("X-User-Id") Long userId,
+                                        @Parameter(description = "图片文件数组（multipart）") @RequestParam("files") List<MultipartFile> files) {
         List<String> urls = new ArrayList<>();
         for (MultipartFile file : files) {
             try {
-                urls.add(storageService.upload(file));
+                String url = storageService.upload(file);
+                ownershipService.recordOwner(url, userId);
+                urls.add(url);
             } catch (Exception e) {
                 log.warn("文件上传失败: {}", file.getOriginalFilename());
             }
