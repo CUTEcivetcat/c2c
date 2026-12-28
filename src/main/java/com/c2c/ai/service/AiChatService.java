@@ -82,17 +82,20 @@ public class AiChatService {
         // 1. 用户消息落库（复用 IM，自动更新会话与未读）
         imService.sendMessage(conv.getId(), userId, ASSISTANT_ID, req.getContent(), 1, null);
 
-        // 2. 生成回复：确定性高频问题直答（在售商品数量）→ 模型优先 → 规则兜底
+        // 2. 生成回复：确定性高频问题直答（在售数量/找商品）→ 模型优先 → 规则兜底
         String reply;
         String source;
-        String countReply = null;
+        String directReply = null;
         try {
-            countReply = toolExecutor.directCountReply(req.getContent(), userId);
+            directReply = toolExecutor.directCountReply(req.getContent(), userId);
+            if (directReply == null) {
+                directReply = toolExecutor.directProductSearchReply(req.getContent());
+            }
         } catch (Exception e) {
-            log.warn("AI 在售商品数量直答失败，回退模型/规则: {}", e.getMessage());
+            log.warn("AI 确定性直答失败，回退模型/规则: {}", e.getMessage());
         }
-        if (countReply != null) {
-            reply = countReply;
+        if (directReply != null) {
+            reply = directReply;
             source = "rule";
         } else {
             try {

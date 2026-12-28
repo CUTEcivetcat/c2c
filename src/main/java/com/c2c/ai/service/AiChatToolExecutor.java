@@ -50,6 +50,7 @@ public class AiChatToolExecutor {
 
     public static final String TOOL_ORDER = "query_order_status";
     public static final String TOOL_PRODUCT = "query_product";
+    public static final String TOOL_PRODUCT_SEARCH = "search_products";
     public static final String TOOL_PRODUCT_COUNT = "count_onsale_products";
     public static final String TOOL_ANNOUNCEMENT = "list_announcements";
     public static final String TOOL_WALLET = "query_wallet";
@@ -102,6 +103,8 @@ public class AiChatToolExecutor {
                         "{\"type\":\"object\",\"properties\":{\"orderNo\":{\"type\":\"string\",\"description\":\"22位订单号，可空\"}}}"),
                 new ToolSpec(TOOL_PRODUCT, "查询商品详情与在售状态。参数 productId 为商品ID。",
                         "{\"type\":\"object\",\"properties\":{\"productId\":{\"type\":\"integer\"}},\"required\":[\"productId\"]}"),
+                new ToolSpec(TOOL_PRODUCT_SEARCH, "按关键词搜索在售商品（最多5条）。用户描述想买/想找某类商品时，提取核心关键词（如 自行车、手机）调用。",
+                        "{\"type\":\"object\",\"properties\":{\"keyword\":{\"type\":\"string\",\"description\":\"核心商品关键词\"}},\"required\":[\"keyword\"]}"),
                 new ToolSpec(TOOL_PRODUCT_COUNT, "统计在售商品数量。问平台在售商品有多少直接调用；问“我的在售商品”时传 mine=true 只统计当前登录用户的商品。",
                         "{\"type\":\"object\",\"properties\":{\"mine\":{\"type\":\"boolean\",\"description\":\"是否只统计当前登录用户自己的在售商品，默认 false\"}}}"),
                 new ToolSpec(TOOL_ANNOUNCEMENT, "列出平台最新公告（最多5条）。无参数。", "{\"type\":\"object\",\"properties\":{}}"),
@@ -127,6 +130,12 @@ public class AiChatToolExecutor {
                     return queryOrder(jsonArg(argumentsJson, "orderNo"), currentUserId);
                 case TOOL_PRODUCT:
                     return queryProduct(Long.valueOf(jsonArg(argumentsJson, "productId")), currentUserId);
+                case TOOL_PRODUCT_SEARCH:
+                    String keyword = jsonArg(argumentsJson, "keyword");
+                    if (keyword == null || keyword.trim().isEmpty()) {
+                        return "请提供要搜索的商品关键词（例如：自行车、手机）。";
+                    }
+                    return searchProducts(keyword.trim());
                 case TOOL_PRODUCT_COUNT:
                     return countOnSaleReply(Boolean.TRUE.equals(jsonBool(argumentsJson, "mine")) && currentUserId != null, currentUserId);
                 case TOOL_ANNOUNCEMENT:
@@ -161,10 +170,22 @@ public class AiChatToolExecutor {
         if (countReply != null) {
             return countReply;
         }
-        if (text.contains("商品") || text.contains("搜一下") || text.contains("搜索")) {
+        if (text.contains("商品") || isShoppingSearchIntent(text)) {
             return productFromText(text);
         }
         return null;
+    }
+
+    /**
+     * 本地规则的“找商品”意图：如“我想要自行车”“想买个手机”“有没有台灯”。
+     * 排除订单/退款/规则等平台流程类问题，避免误判为商品搜索。
+     */
+    private boolean isShoppingSearchIntent(String userText) {
+        String text = userText == null ? "" : userText.replaceAll("\\s", "");
+        if (!text.matches(".*(想买|想找|想要|我要|求购|有没有|推荐|买个|买一个|买台|买辆|买部|找|搜).*")) {
+            return false;
+        }
+        return !text.matches(".*(订单|退款|退货|取消|支付|付款|发货|收货|投诉|举报|人工|客服|联系|帮助|建议|反馈|评价|余额|钱包|公告|申诉|账号|密码|登录|注册|规则|流程|怎么|如何|为什么|多久|违规|下架|物流|快递|售后|发票|地址).*");
     }
 
     /**
@@ -193,6 +214,15 @@ public class AiChatToolExecutor {
         return countOnSaleReply(mine, currentUserId);
     }
 
+    /** 自然语言找商品确定性直答（如“我想要个自行车”“想买个手机”“搜一下 iPhone”） */
+    public String directProductSearchReply(String userText) {
+        String text = userText == null ? "" : userText.replaceAll("\\s", "");
+        if (!isShoppingSearchIntent(text)) {
+            return null;
+        }
+        return productFromText(text);
+    }
+
     private String countOnSaleReply(boolean mine, Long currentUserId) {
         LambdaQueryWrapper<Product> qw = new LambdaQueryWrapper<Product>()
                 .eq(Product::getStatus, com.c2c.common.enums.ProductStatus.ON_SALE.getCode());
@@ -216,7 +246,8 @@ public class AiChatToolExecutor {
             String id = m.group(1) != null ? m.group(1) : m.group(2);
             return queryProduct(Long.valueOf(id), null);
         }
-        String keyword = text.replaceAll("(帮|我|查|找|搜|搜一下|搜索|一下|有|没有|吗|呢|的|商品|东西|物品)", "")
+        String keyword = text.replaceAll(
+                        "(搜一下|搜索|帮我|我想要|我想买|我想找|我想|我要|想买|想找|想要|求购|有没有|推荐|买一个|买个|买台|买辆|买部|买|便宜点的?|一下|帮|我|查|找|搜|有|没有|吗|呢|的|商品|东西|物品|请|给|什么|一个|一台|一辆|一部|一款|一件|个|台|辆|部|款|件)", "")
                 .replaceAll("[\\s,，。？?！!]+", "").trim();
         if (keyword.isEmpty()) {
             return "请告诉我商品名称（例如\"搜一下 自行车\"）或商品ID（例如\"商品12\"）。";

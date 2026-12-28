@@ -9,6 +9,9 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.content.Media;
+import org.springframework.ai.model.tool.DefaultToolCallingManager;
+import org.springframework.ai.model.tool.ToolCallingManager;
+import org.springframework.ai.model.tool.ToolExecutionResult;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
@@ -37,6 +40,11 @@ import java.util.Map;
 public class SpringAiModelClient {
 
     private final AiRuntimeConfig config;
+
+    /** 工具调用循环上限：最多执行 2 轮工具调用，防止小模型重复调用导致请求无限挂起 */
+    private static final int MAX_TOOL_ROUNDS = 2;
+
+    private final ToolCallingManager toolCallingManager = DefaultToolCallingManager.builder().build();
 
     /** 缓存的模型实例与其配置指纹 */
     private volatile OpenAiChatModel cachedModel;
@@ -107,6 +115,8 @@ public class SpringAiModelClient {
                 .maxTokens(maxTokens);
         if (callbacks != null && !callbacks.isEmpty()) {
             builder.toolCallbacks(callbacks);
+            // 关闭 Spring AI 内置的无上限递归工具循环，改为本类 chatText 中有界手动循环
+            builder.internalToolExecutionEnabled(false);
         }
         if (toolContext != null && !toolContext.isEmpty()) {
             builder.toolContext(toolContext);
@@ -125,12 +135,61 @@ public class SpringAiModelClient {
         if (model == null) {
             return null;
         }
-        ChatResponse response = model.call(new Prompt(messages, options));
+        boolean hasTools = options != null && options.getToolCallbacks() != null && !options.getToolCallbacks().isEmpty();
+        if (!hasTools) {
+            return extractText(model.call(new Prompt(messages, options)));
+        }
+        Prompt prompt = new Prompt(messages, options);
+        java.util.Set<String> calledSignatures = new java.util.HashSet<>();
+        for (int round = 0; round <= MAX_TOOL_ROUNDS; round++) {
+            ChatResponse response = model.call(prompt);
+            if (response == null || response.getResult() == null) {
+                return null;
+            }
+            if (!response.hasToolCalls()) {
+                return extractText(response);
+            }
+            if (round == MAX_TOOL_ROUNDS) {
+                log.warn("AI 工具调用达到上限 {} 轮，降级本地规则兜底", MAX_TOOL_ROUNDS);
+                return null;
+            }
+            String signature = toolCallSignature(response);
+            if (!calledSignatures.add(signature)) {
+                log.warn("AI 重复调用工具 [{}]，降级本地规则兜底", signature);
+                return null;
+            }
+            ToolExecutionResult result = toolCallingManager.executeToolCalls(prompt, response);
+            if (result.returnDirect()) {
+                ChatResponse direct = ChatResponse.builder().from(response)
+                        .generations(ToolExecutionResult.buildGenerations(result)).build();
+                return extractText(direct);
+            }
+            prompt = new Prompt(result.conversationHistory(), options);
+        }
+        return null;
+    }
+
+    private String extractText(ChatResponse response) {
         if (response == null || response.getResult() == null) {
             return null;
         }
         String text = response.getResult().getOutput().getText();
         return StrUtil.isBlank(text) ? null : text.trim();
+    }
+
+    /** 本轮模型请求的全部工具调用（名称+参数）签名，用于识别重复调用 */
+    private String toolCallSignature(ChatResponse response) {
+        List<org.springframework.ai.chat.messages.AssistantMessage.ToolCall> calls =
+                response.getResult().getOutput().getToolCalls();
+        if (calls == null || calls.isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (org.springframework.ai.chat.messages.AssistantMessage.ToolCall call : calls) {
+            if (sb.length() > 0) sb.append('|');
+            sb.append(call.name()).append(':').append(call.arguments());
+        }
+        return sb.toString();
     }
 
     /**
